@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\DesignerStorefrontController;
+use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
 use App\Http\Middleware\EnsureUserIsDesigner;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('designer/business-profile', 'pages::designer.business-profile')
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.business-profile');
+
+    Route::middleware(EnsureUserCanReviewDesignerApplications::class)
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function (): void {
+            Route::livewire('designer-applications', 'pages::admin.designers.index')
+                ->name('designer-applications.index');
+            Route::livewire('designer-applications/{designerApplication}', 'pages::admin.designers.show')
+                ->name('designer-applications.show');
+        });
 });
 
 require __DIR__.'/settings.php';

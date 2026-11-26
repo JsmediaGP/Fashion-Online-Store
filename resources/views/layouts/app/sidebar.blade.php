@@ -16,7 +16,11 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
-                    @if (auth()->user()->role === \App\Enums\UserRole::Designer)
+                    @if (auth()->user()->canReviewDesignerApplications())
+                        <flux:sidebar.item icon="clipboard-document-check" :href="route('admin.designer-applications.index')" :current="request()->routeIs('admin.designer-applications.*')" wire:navigate>
+                            {{ __('Designer reviews') }}
+                        </flux:sidebar.item>
+                    @elseif (auth()->user()->role === \App\Enums\UserRole::Designer)
                         <flux:sidebar.item icon="building-storefront" :href="route('designer.studio')" :current="request()->routeIs('designer.studio')" wire:navigate>
                             {{ __('Designer studio') }}
                         </flux:sidebar.item>
