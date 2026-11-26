@@ -1,12 +1,36 @@
-<x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+@php($isDesigner = request()->query('type') === 'designer')
+
+<x-layouts::auth :title="$isDesigner ? __('Join as a designer') : __('Create your account')">
+    <div class="registration-surface flex flex-col gap-6 [--color-accent:#70263d] [--color-accent-content:#70263d] [--color-accent-foreground:#ffffff]">
+        <div class="grid grid-cols-2 rounded-xl border border-[#ded9d2] bg-[#eeebe6] p-1 text-sm font-semibold">
+            <a href="{{ route('register') }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'text-[#6f6863] hover:text-[#201c1a]' : 'bg-[#201c1a] text-white shadow-sm' }}">Shop fashion</a>
+            <a href="{{ route('register', ['type' => 'designer']) }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'bg-[#201c1a] text-white shadow-sm' : 'text-[#6f6863] hover:text-[#201c1a]' }}">Sell as a designer</a>
+        </div>
+
+        <x-auth-header
+            :title="$isDesigner ? __('Build your designer presence') : __('Find fashion made for you')"
+            :description="$isDesigner ? __('Create your account first. We will guide you through the designer verification application next.') : __('Join to shop ready-to-wear pieces, save measurements and commission designers.')"
+        />
 
         <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
+        @unless ($isDesigner)
+            <a href="{{ route('auth.google.redirect') }}" class="flex w-full items-center justify-center gap-3 rounded-xl border border-[#d8d2cb] bg-white px-4 py-3 text-sm font-semibold text-[#201c1a] shadow-sm transition hover:border-[#9e938a] hover:bg-[#fdfcfb]">
+                <x-google-icon class="size-5" />
+                Sign up with Google
+            </a>
+
+            <div class="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8a817a]">
+                <span class="h-px flex-1 bg-[#ded9d2]"></span>
+                Or use email
+                <span class="h-px flex-1 bg-[#ded9d2]"></span>
+            </div>
+        @endunless
+
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
             @csrf
+            <input type="hidden" name="onboarding_path" value="{{ $isDesigner ? 'designer' : 'customer' }}" />
             <!-- Name -->
             <flux:input
                 name="name"
@@ -55,13 +79,17 @@
             />
 
             <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
+                <flux:button type="submit" variant="primary" class="w-full !rounded-xl" data-test="register-user-button">
+                    {{ $isDesigner ? __('Continue to designer application') : __('Create customer account') }}
                 </flux:button>
             </div>
         </form>
 
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
+        @if ($isDesigner)
+            <p class="rounded-xl border border-[#dfd2c3] bg-[#f2ece4] px-4 py-3 text-sm leading-6 text-[#675345]">Designer accounts are reviewed before products or custom services can be published. Creating an account does not guarantee approval.</p>
+        @endif
+
+        <div class="space-x-1 text-center text-sm text-[#6f6863] rtl:space-x-reverse">
             <span>{{ __('Already have an account?') }}</span>
             <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
         </div>

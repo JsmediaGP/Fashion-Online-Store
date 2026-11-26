@@ -10,6 +10,26 @@
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+
+    --color-plum-50: #fbf5f8;
+    --color-plum-100: #f5e5ed;
+    --color-plum-200: #eac9d9;
+    --color-plum-300: #dba4bf;
+    --color-plum-400: #c6789d;
+    --color-plum-500: #ae537e;
+    --color-plum-600: #913961;
+    --color-plum-700: #742c4c;
+    --color-plum-800: #5e263f;
+    --color-plum-900: #3b172b;
+    --color-plum-950: #260d1b;
+
+    --color-clay-400: #dd805c;
+    --color-clay-500: #c86643;
+    --color-clay-600: #aa4f31;
+    --color-saffron-400: #f5b942;
+    --color-ivory: #fff9f1;
+    --color-forest-700: #244e3b;
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -23,8 +43,8 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    --color-accent: var(--color-plum-900);
+    --color-accent-content: var(--color-plum-900);
     --color-accent-foreground: var(--color-white);
 }
 
@@ -45,6 +65,11 @@
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
     }
+
+    ::selection {
+        background: #f5b942;
+        color: #260d1b;
+    }
 }
 
 [data-flux-field]:not(ui-radio, ui-checkbox) {
@@ -59,6 +84,52 @@ input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* Registration is an intentionally light editorial surface, independent of the
+   signed-in dashboard appearance preference. Keep every form state legible. */
+.registration-surface {
+    color: #201c1a;
+    color-scheme: light;
+}
+
+.registration-surface [data-flux-heading] {
+    color: #201c1a !important;
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+.registration-surface [data-flux-subheading] {
+    color: #6f6863 !important;
+}
+
+.registration-surface [data-flux-label] {
+    color: #342e2b !important;
+    font-weight: 600;
+}
+
+.registration-surface input[data-flux-control] {
+    border-color: #d8d2cb !important;
+    background-color: #ffffff !important;
+    color: #201c1a !important;
+    box-shadow: 0 1px 2px rgb(32 28 26 / 0.04);
+}
+
+.registration-surface input[data-flux-control]::placeholder {
+    color: #9a928c !important;
+    opacity: 1;
+}
+
+.registration-surface input[data-flux-control]:hover {
+    border-color: #b8aea6 !important;
+}
+
+.registration-surface input[data-flux-control]:focus {
+    border-color: #70263d !important;
+}
+
+.registration-surface [data-flux-error] {
+    color: #a13232 !important;
 }
 
 /* \[:where(&)\]:size-4 {

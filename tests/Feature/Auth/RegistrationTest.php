@@ -38,4 +38,23 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
     }
+
+    public function test_designer_registration_records_the_onboarding_path(): void
+    {
+        $response = $this->post(route('register.store'), [
+            'name' => 'Ada Designer',
+            'email' => 'ada@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'onboarding_path' => 'designer',
+        ]);
+
+        $response->assertSessionHasNoErrors()
+            ->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'ada@example.com',
+            'onboarding_path' => 'designer',
+        ]);
+    }
 }
