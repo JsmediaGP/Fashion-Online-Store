@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Actions\Designers;
+
+use App\Enums\DesignerApplicationStatus;
+use App\Models\AuditLog;
+use App\Models\DesignerApplication;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class SubmitDesignerApplication
+{
+    /** @param array<string, mixed> $data */
+    public function handle(User $user, array $data): DesignerApplication
+    {
+        return DB::transaction(function () use ($user, $data): DesignerApplication {
+            $application = $user->designerApplication;
+
+            abort_if($application && ! $application->status->canBeEdited(), 422, 'This application cannot be edited now.');
+
+            $application ??= new DesignerApplication(['user_id' => $user->id]);
+            $application->fill($data);
+            $application->slug = $this->uniqueSlug($data['brand_name'], $application->id);
+            $application->status = DesignerApplicationStatus::UnderReview;
+            $application->submitted_at = now();
+            $application->review_notes = null;
+            $application->save();
+
+            AuditLog::create([
+                'actor_id' => $user->id,
+                'event' => 'designer_application.submitted',
+                'auditable_type' => $application->getMorphClass(),
+                'auditable_id' => $application->id,
+                'ip_address' => request()->ip(),
+            ]);
+
+            return $application;
+        });
+    }
+
+    private function uniqueSlug(string $brandName, ?int $exceptId): string
+    {
+        $base = Str::slug($brandName) ?: 'designer';
+        $slug = $base;
+        $suffix = 2;
+
+        while (DesignerApplication::query()
+            ->when($exceptId, fn ($query) => $query->whereKeyNot($exceptId))
+            ->where('slug', $slug)
+            ->exists()) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
+    }
+}
