@@ -20,6 +20,7 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('cart', 'pages::cart.index')->name('cart.index');
     Route::livewire('designer/application', 'pages::designer.apply')->name('designer.application');
     Route::view('designer/studio', 'designer.studio')
         ->middleware(EnsureUserIsDesigner::class)

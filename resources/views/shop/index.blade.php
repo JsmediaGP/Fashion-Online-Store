@@ -9,7 +9,7 @@
             <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
                 <a href="{{ route('home') }}" class="flex items-center gap-3"><span class="flex size-10 items-center justify-center rounded-full bg-[#201c1a] text-[#c7a06a]"><x-app-logo-icon class="size-6" /></span><span><span class="block font-display text-xl font-semibold leading-none">FashionHub</span><span class="mt-1 block text-[0.6rem] font-bold uppercase tracking-[0.25em] text-[#8b5e3c]">Nigeria</span></span></a>
                 <nav class="hidden items-center gap-7 text-sm font-semibold md:flex"><a href="{{ route('shop') }}" class="text-[#70263d]">Shop</a><a href="{{ route('home') }}#custom">Custom orders</a><a href="{{ route('home') }}#designers">Designers</a></nav>
-                @auth<a href="{{ route('dashboard') }}" class="rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold">Dashboard</a>@else<div class="flex items-center gap-4"><a href="{{ route('login') }}" class="hidden text-sm font-semibold sm:block">Log in</a><a href="{{ route('register') }}" class="rounded-full bg-[#201c1a] px-5 py-2.5 text-sm font-semibold text-white">Create account</a></div>@endauth
+                @auth<div class="flex items-center gap-3"><livewire:cart.indicator /><a href="{{ route('dashboard') }}" class="rounded-full bg-[#201c1a] px-5 py-2.5 text-sm font-semibold text-white">Dashboard</a></div>@else<div class="flex items-center gap-4"><a href="{{ route('login') }}" class="hidden text-sm font-semibold sm:block">Log in</a><a href="{{ route('register') }}" class="rounded-full bg-[#201c1a] px-5 py-2.5 text-sm font-semibold text-white">Create account</a></div>@endauth
             </div>
         </header>
 

@@ -5,7 +5,15 @@
         <header class="border-b border-black/10 bg-white/90 backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
                 <a href="{{ route('home') }}" class="flex items-center gap-3"><span class="flex size-9 items-center justify-center rounded-full bg-[#201c1a] text-[#c7a06a]"><x-app-logo-icon class="size-6" /></span><span class="font-display text-xl font-semibold">FashionHub NG</span></a>
-                @auth<a href="{{ route('dashboard') }}" class="text-sm font-semibold">Dashboard</a>@else<a href="{{ route('login') }}" class="text-sm font-semibold">Sign in</a>@endauth
+                <div class="flex items-center gap-5 text-sm font-semibold">
+                    <a href="{{ route('shop') }}">Shop</a>
+                    @auth
+                        <livewire:cart.indicator />
+                        <a href="{{ route('dashboard') }}">Dashboard</a>
+                    @else
+                        <a href="{{ route('login') }}">Sign in</a>
+                    @endauth
+                </div>
             </div>
         </header>
 
@@ -31,23 +39,7 @@
                     </div>
 
                     @if ($product->type === \App\Enums\ProductType::ReadyToWear)
-                        @php
-                            $availableVariants = $product->variants->where('stock_quantity', '>', 0);
-                            $sizes = $product->variants->pluck('size')->unique()->values();
-                            $colours = $product->variants->unique('color_name')->values();
-                        @endphp
-                        <div class="mt-7 rounded-2xl bg-white p-5 ring-1 ring-black/5">
-                            <div class="flex items-center justify-between"><p class="font-semibold">Available options</p><span class="text-sm {{ $availableVariants->isEmpty() ? 'text-red-600' : 'text-emerald-700' }}">{{ $availableVariants->isEmpty() ? 'Sold out' : $availableVariants->sum('stock_quantity').' available' }}</span></div>
-                            <div class="mt-5">
-                                <p class="text-sm text-black/50">Sizes</p>
-                                <div class="mt-2 flex flex-wrap gap-2">@foreach ($sizes as $size)<span class="min-w-10 rounded-lg border border-black/15 px-3 py-2 text-center text-sm font-semibold">{{ $size }}</span>@endforeach</div>
-                            </div>
-                            <div class="mt-5">
-                                <p class="text-sm text-black/50">Colours</p>
-                                <div class="mt-2 flex flex-wrap gap-3">@foreach ($colours as $variant)<span class="inline-flex items-center gap-2 text-sm font-medium"><span class="size-5 rounded-full border border-black/15" style="background-color: {{ $variant->color_hex ?: '#d4d4d4' }}"></span>{{ $variant->color_name }}</span>@endforeach</div>
-                            </div>
-                        </div>
-                        <button disabled class="mt-4 w-full rounded-xl bg-[#201c1a] px-5 py-4 text-sm font-semibold text-white opacity-50">Add to bag — checkout coming next</button>
+                        <livewire:products.add-to-cart :product="$product" />
                     @else
                         <button disabled class="mt-7 w-full rounded-xl bg-[#201c1a] px-5 py-4 text-sm font-semibold text-white opacity-50">Request made-to-order piece — coming next</button>
                     @endif
@@ -55,5 +47,13 @@
                 </aside>
             </div>
         </main>
+
+        @persist('toast')
+            <flux:toast.group>
+                <flux:toast />
+            </flux:toast.group>
+        @endpersist
+
+        @fluxScripts
     </body>
 </html>

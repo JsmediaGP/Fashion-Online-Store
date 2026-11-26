@@ -4,11 +4,19 @@ namespace App\Models;
 
 use App\Enums\DesignerProfileStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property DesignerProfileStatus $status
+ * @property string $brand_name
+ * @property string $slug
+ * @property array<int, string> $categories
+ * @property bool $is_published
+ */
 #[Fillable([
     'user_id', 'designer_application_id', 'status', 'brand_name', 'slug', 'bio',
     'city', 'state', 'categories', 'business_email', 'business_phone', 'website_url',
@@ -19,8 +27,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class DesignerProfile extends Model
 {
-    use HasFactory;
-
     protected function casts(): array
     {
         return [
@@ -51,16 +57,19 @@ class DesignerProfile extends Model
             && ($this->pickup_available || $this->delivery_available);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<DesignerApplication, $this> */
     public function application(): BelongsTo
     {
         return $this->belongsTo(DesignerApplication::class, 'designer_application_id');
     }
 
+    /** @return HasMany<Product, $this> */
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);

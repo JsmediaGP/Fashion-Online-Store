@@ -54,11 +54,11 @@ class CatalogManagementTest extends TestCase
 
         Livewire::actingAs($designer->refresh())
             ->test('pages::designer.products.form')
-            ->set('name', 'Adire Wrap Dress')
-            ->set('category_id', $category->id)
-            ->set('type', 'ready_to_wear')
-            ->set('description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
-            ->set('price', '25000.00')
+            ->set('form.name', 'Adire Wrap Dress')
+            ->set('form.categoryId', $category->id)
+            ->set('form.type', 'ready_to_wear')
+            ->set('form.description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
+            ->set('form.price', '25000.00')
             ->call('saveDraft')
             ->assertHasNoErrors()
             ->assertRedirect(route('designer.products.index'));
@@ -119,12 +119,12 @@ class CatalogManagementTest extends TestCase
 
         Livewire::actingAs($designer->refresh())
             ->test('pages::designer.products.form')
-            ->set('name', 'Adire Wrap Dress')
-            ->set('category_id', $category->id)
-            ->set('type', 'ready_to_wear')
-            ->set('description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
-            ->set('price', '25000.00')
-            ->set('variants', [[
+            ->set('form.name', 'Adire Wrap Dress')
+            ->set('form.categoryId', $category->id)
+            ->set('form.type', 'ready_to_wear')
+            ->set('form.description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
+            ->set('form.price', '25000.00')
+            ->set('form.variants', [[
                 'id' => null,
                 'size' => 'M',
                 'color_name' => 'Indigo',
@@ -136,7 +136,7 @@ class CatalogManagementTest extends TestCase
                 'weight_grams' => 550,
             ]])
             ->call('publish')
-            ->assertHasErrors(['images']);
+            ->assertHasErrors(['form.images']);
     }
 
     public function test_uploaded_product_images_show_a_preview_before_saving(): void
@@ -146,7 +146,7 @@ class CatalogManagementTest extends TestCase
 
         Livewire::actingAs($designer->refresh())
             ->test('pages::designer.products.form')
-            ->set('images', [UploadedFile::fake()->image('preview.jpg', 900, 1200)])
+            ->set('form.images', [UploadedFile::fake()->image('preview.jpg', 900, 1200)])
             ->assertSee('1 image uploaded')
             ->assertSee('Ready to save');
     }
@@ -170,9 +170,9 @@ class CatalogManagementTest extends TestCase
 
         Livewire::actingAs($designer->refresh())
             ->test('pages::designer.products.form', ['product' => $product])
-            ->set('images', [UploadedFile::fake()->image('ankara-set.jpg', 900, 1200)])
+            ->set('form.images', [UploadedFile::fake()->image('ankara-set.jpg', 900, 1200)])
             ->assertHasNoErrors()
-            ->assertSet('images', []);
+            ->assertSet('form.images', []);
 
         $image = $product->images()->sole();
 
@@ -188,13 +188,13 @@ class CatalogManagementTest extends TestCase
 
         Livewire::actingAs($designer->refresh())
             ->test('pages::designer.products.form')
-            ->set('name', 'Adire Wrap Dress')
-            ->set('category_id', $category->id)
-            ->set('type', 'ready_to_wear')
-            ->set('description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
-            ->set('price', '25000.00')
-            ->set('images', [UploadedFile::fake()->image('dress.jpg', 900, 1200)])
-            ->set('variants', [[
+            ->set('form.name', 'Adire Wrap Dress')
+            ->set('form.categoryId', $category->id)
+            ->set('form.type', 'ready_to_wear')
+            ->set('form.description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
+            ->set('form.price', '25000.00')
+            ->set('form.images', [UploadedFile::fake()->image('dress.jpg', 900, 1200)])
+            ->set('form.variants', [[
                 'id' => null,
                 'size' => 'M',
                 'color_name' => 'Indigo',
@@ -226,13 +226,13 @@ class CatalogManagementTest extends TestCase
 
         Livewire::actingAs($designer->refresh())
             ->test('pages::designer.products.form')
-            ->set('name', 'Adire Wrap Dress')
-            ->set('category_id', $category->id)
-            ->set('type', 'ready_to_wear')
-            ->set('description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
-            ->set('price', '25000.00')
-            ->set('images', [UploadedFile::fake()->image('dress.jpg', 900, 1200)])
-            ->set('variants', [[
+            ->set('form.name', 'Adire Wrap Dress')
+            ->set('form.categoryId', $category->id)
+            ->set('form.type', 'ready_to_wear')
+            ->set('form.description', 'A contemporary wrap dress cut from hand-dyed adire cotton with a soft waist tie and considered finishing for versatile everyday styling.')
+            ->set('form.price', '25000.00')
+            ->set('form.images', [UploadedFile::fake()->image('dress.jpg', 900, 1200)])
+            ->set('form.variants', [[
                 'id' => null,
                 'size' => 'M',
                 'color_name' => 'Indigo',
@@ -244,7 +244,7 @@ class CatalogManagementTest extends TestCase
                 'weight_grams' => 550,
             ]])
             ->call('publish')
-            ->assertHasErrors(['variants']);
+            ->assertHasErrors(['form.variants']);
     }
 
     public function test_a_designer_cannot_edit_another_designers_product(): void

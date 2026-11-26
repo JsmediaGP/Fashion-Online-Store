@@ -28,6 +28,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
  * @property string|null $remember_token
+ * @property UserRole $role
+ * @property AccountStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -56,14 +58,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         ];
     }
 
+    /** @return HasOne<DesignerApplication, $this> */
     public function designerApplication(): HasOne
     {
         return $this->hasOne(DesignerApplication::class);
     }
 
+    /** @return HasOne<DesignerProfile, $this> */
     public function designerProfile(): HasOne
     {
         return $this->hasOne(DesignerProfile::class);
+    }
+
+    /** @return HasOne<Cart, $this> */
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
     }
 
     public function canReviewDesignerApplications(): bool
