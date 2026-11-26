@@ -37,6 +37,12 @@ class ReviewDesignerApplication
                     'city' => $application->city,
                     'state' => $application->state,
                     'categories' => $application->categories,
+                    'business_email' => $application->user->email,
+                    'business_phone' => $application->business_phone,
+                    'website_url' => $application->portfolio_url,
+                    'instagram_handle' => $application->instagram_handle,
+                    'offers_ready_to_wear' => in_array('Ready-to-wear', $application->categories, true),
+                    'offers_custom_orders' => in_array('Custom orders', $application->categories, true),
                     'approved_at' => now(),
                 ],
             );

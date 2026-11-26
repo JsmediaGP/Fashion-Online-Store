@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Controllers\DesignerStorefrontController;
+use App\Http\Middleware\EnsureUserIsDesigner;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::get('designers/{designerProfile:slug}', [DesignerStorefrontController::class, 'show'])->name('designers.show');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
@@ -12,6 +15,13 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::livewire('designer/application', 'pages::designer.apply')->name('designer.application');
+    Route::view('designer/studio', 'designer.studio')
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.studio');
+    Route::livewire('designer/business-profile', 'pages::designer.business-profile')
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.business-profile');
 });
 
 require __DIR__.'/settings.php';

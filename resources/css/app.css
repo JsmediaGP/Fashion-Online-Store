@@ -86,50 +86,60 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
 }
 
-/* Registration is an intentionally light editorial surface, independent of the
-   signed-in dashboard appearance preference. Keep every form state legible. */
-.registration-surface {
+/* Authentication is an intentionally light editorial surface, independent of
+   the signed-in dashboard appearance preference. Keep every form state legible. */
+.auth-editorial-surface {
     color: #201c1a;
     color-scheme: light;
 }
 
-.registration-surface [data-flux-heading] {
+.auth-editorial-surface [data-flux-heading] {
     color: #201c1a !important;
     font-family: var(--font-display);
     font-weight: 600;
 }
 
-.registration-surface [data-flux-subheading] {
+.auth-editorial-surface [data-flux-subheading] {
     color: #6f6863 !important;
 }
 
-.registration-surface [data-flux-label] {
+.auth-editorial-surface [data-flux-label] {
     color: #342e2b !important;
     font-weight: 600;
 }
 
-.registration-surface input[data-flux-control] {
+.auth-editorial-surface input[data-flux-control] {
     border-color: #d8d2cb !important;
     background-color: #ffffff !important;
     color: #201c1a !important;
     box-shadow: 0 1px 2px rgb(32 28 26 / 0.04);
 }
 
-.registration-surface input[data-flux-control]::placeholder {
+.auth-editorial-surface input[data-flux-control]::placeholder {
     color: #9a928c !important;
     opacity: 1;
 }
 
-.registration-surface input[data-flux-control]:hover {
+.auth-editorial-surface input[data-flux-control]:hover {
     border-color: #b8aea6 !important;
 }
 
-.registration-surface input[data-flux-control]:focus {
+.auth-editorial-surface input[data-flux-control]:focus {
     border-color: #70263d !important;
 }
 
-.registration-surface [data-flux-error] {
+.auth-editorial-surface [data-flux-error] {
     color: #a13232 !important;
+}
+
+.auth-editorial-surface [data-flux-checkbox-indicator] {
+    border-color: #b8aea6 !important;
+    background-color: #ffffff !important;
+}
+
+.auth-editorial-surface [data-flux-checkbox][data-checked] [data-flux-checkbox-indicator] {
+    border-color: #70263d !important;
+    background-color: #70263d !important;
 }
 
 /* \[:where(&)\]:size-4 {

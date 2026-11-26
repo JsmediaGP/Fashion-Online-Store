@@ -1,7 +1,7 @@
 @php($isDesigner = request()->query('type') === 'designer')
 
 <x-layouts::auth :title="$isDesigner ? __('Join as a designer') : __('Create your account')">
-    <div class="registration-surface flex flex-col gap-6 [--color-accent:#70263d] [--color-accent-content:#70263d] [--color-accent-foreground:#ffffff]">
+    <div class="auth-editorial-surface flex flex-col gap-6 [--color-accent:#70263d] [--color-accent-content:#70263d] [--color-accent-foreground:#ffffff]">
         <div class="grid grid-cols-2 rounded-xl border border-[#ded9d2] bg-[#eeebe6] p-1 text-sm font-semibold">
             <a href="{{ route('register') }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'text-[#6f6863] hover:text-[#201c1a]' : 'bg-[#201c1a] text-white shadow-sm' }}">Shop fashion</a>
             <a href="{{ route('register', ['type' => 'designer']) }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'bg-[#201c1a] text-white shadow-sm' : 'text-[#6f6863] hover:text-[#201c1a]' }}">Sell as a designer</a>
