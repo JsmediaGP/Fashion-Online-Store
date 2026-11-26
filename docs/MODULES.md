@@ -107,7 +107,7 @@ This is a responsibility map, not a requirement to create empty folders before c
 
 **MVP:** Required.
 
-### Module 5: Catalogue and product moderation
+### Module 5: Catalogue and product publishing
 
 **Purpose:** Publish discoverable ready-to-wear products.
 
@@ -117,9 +117,9 @@ This is a responsibility map, not a requirement to create empty folders before c
 - products and variants;
 - sizes, colours, price, compare-at price, weight, fabric, and care instructions;
 - product media;
-- draft, review, approved, rejected, archived, and suspended states;
+- draft, published, archived, and suspended states;
 - search, filtering, sorting, and public product pages;
-- moderation history.
+- publishing history and administrative takedown controls.
 
 **Depends on:** Designer storefronts, media, administration.
 
@@ -386,7 +386,7 @@ This is a responsibility map, not a requirement to create empty folders before c
 
 - actionable work queues;
 - user and designer management;
-- product moderation;
+- product takedown and policy enforcement;
 - order intervention;
 - refund and dispute tools;
 - configuration for categories, measurements, policies, fees, and commissions;

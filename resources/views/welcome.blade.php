@@ -22,7 +22,7 @@
                 </a>
 
                 <nav class="hidden items-center gap-8 text-sm font-medium lg:flex" aria-label="Main navigation">
-                    <a href="#collections" class="transition hover:text-clay-600">Ready to wear</a>
+                    <a href="{{ route('shop') }}" class="transition hover:text-clay-600">Shop</a>
                     <a href="#custom" class="transition hover:text-clay-600">Made to measure</a>
                     <a href="#designers" class="transition hover:text-clay-600">For designers</a>
                     <a href="#how-it-works" class="transition hover:text-clay-600">How it works</a>
@@ -55,7 +55,7 @@
                                 Discover ready-to-wear collections and commission one-of-one pieces from Nigerian designers—without losing the personal touch.
                             </p>
                             <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-                                <a href="#collections" class="rounded-full bg-plum-900 px-7 py-3.5 text-center text-sm font-bold text-white transition hover:bg-plum-800">Explore collections</a>
+                                <a href="{{ route('shop') }}" class="rounded-full bg-plum-900 px-7 py-3.5 text-center text-sm font-bold text-white transition hover:bg-plum-800">Explore collections</a>
                                 <a href="#custom" class="rounded-full border border-plum-900/25 px-7 py-3.5 text-center text-sm font-bold transition hover:border-plum-900 hover:bg-white">Commission a designer</a>
                             </div>
                             <div class="mt-10 flex flex-wrap gap-x-7 gap-y-3 text-sm text-plum-900/65">
@@ -194,7 +194,7 @@
                     <p class="mt-4 max-w-md text-sm leading-6 text-plum-900/60">A trusted marketplace for ready-to-wear and made-to-measure fashion by Nigerian designers.</p>
                 </div>
                 <div class="flex flex-wrap gap-x-7 gap-y-3 text-sm font-medium">
-                    <a href="#collections">Shop</a>
+                    <a href="{{ route('shop') }}">Shop</a>
                     <a href="#custom">Custom orders</a>
                     <a href="#designers">Join as a designer</a>
                     <a href="{{ route('login') }}">Log in</a>

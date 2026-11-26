@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'user_id', 'designer_application_id', 'status', 'brand_name', 'slug', 'bio',
@@ -58,5 +59,10 @@ class DesignerProfile extends Model
     public function application(): BelongsTo
     {
         return $this->belongsTo(DesignerApplication::class, 'designer_application_id');
+    }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
     }
 }

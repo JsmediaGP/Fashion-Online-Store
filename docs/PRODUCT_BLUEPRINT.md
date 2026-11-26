@@ -49,7 +49,7 @@ The first system will be one Laravel application with well-defined domain module
 
 ### 3.1 Guest
 
-A guest can browse approved products and public designer profiles, search the catalogue, view policies, and begin registration.
+A guest can browse published products from approved designers, search the catalogue, view policies, and begin registration.
 
 ### 3.2 Customer
 
@@ -133,8 +133,8 @@ Administrators manage the marketplace configuration, categories, users, designer
 1. Designer creates a draft product.
 2. Designer adds description, category, fabric details, care instructions, images, price, variants, weight, and fulfilment time.
 3. The platform validates required information.
-4. Depending on marketplace policy, the product is approved automatically for trusted designers or enters moderation.
-5. The product becomes searchable only after approval and while it has sellable inventory.
+4. Because the designer has already passed marketplace verification, the designer publishes the product directly.
+5. The product becomes searchable only while published, the designer account is active, and it has sellable inventory.
 
 ### 5.2 Purchase and fulfilment
 
@@ -309,9 +309,9 @@ Refunds can be full or partial. The system records the initiating staff member, 
 
 The application collects identity, business, address, portfolio, production-category, bank-settlement, and policy-agreement information. Verification documents are private and have stricter access rules than storefront content.
 
-### 11.2 Product moderation
+### 11.2 Product publishing and enforcement
 
-Listings must use accurate photos and descriptions. The platform should support rejection reasons, revision requests, takedowns, and an audit trail.
+Approved designers publish listings without a second administrative approval step. Listings must still use accurate photos and descriptions. The platform should support reports, administrative takedowns, designer suspension, and an audit trail for policy enforcement.
 
 ### 11.3 Performance controls
 
@@ -345,7 +345,7 @@ Messages should be scoped to an order or custom request. Attachments use private
 The administration interface must support operational work rather than merely expose database tables. Important queues include:
 
 - designer applications awaiting review;
-- products awaiting moderation;
+- reported or policy-violating products requiring takedown;
 - paid orders awaiting designer confirmation;
 - orders approaching or exceeding deadlines;
 - failed payments and unmatched webhooks;

@@ -50,13 +50,20 @@
                     <section class="mt-14 border-t border-black/10 pt-10">
                         <div class="flex items-end justify-between gap-4">
                             <div><p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Collection</p><h2 class="mt-2 font-display text-3xl font-semibold">Ready-to-wear pieces</h2></div>
-                            <span class="text-sm text-black/50">Products coming next</span>
+                            <span class="text-sm text-black/50">{{ $designerProfile->products->count() }} approved {{ Str::plural('piece', $designerProfile->products->count()) }}</span>
                         </div>
-                        <div class="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">
-                            @foreach (range(1, 3) as $item)
-                                <div><div class="aspect-[3/4] rounded-2xl bg-[#ebe5dd]"></div><div class="mt-3 h-3 w-2/3 rounded bg-black/10"></div></div>
-                            @endforeach
-                        </div>
+                        @if ($designerProfile->products->isEmpty())
+                            <div class="mt-7 rounded-2xl border border-dashed border-black/15 px-6 py-12 text-center text-sm text-black/50">The designer's first collection is being prepared.</div>
+                        @else
+                            <div class="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                                @foreach ($designerProfile->products as $product)
+                                    <a href="{{ route('products.show', $product) }}" class="group">
+                                        <div class="aspect-[3/4] overflow-hidden rounded-2xl bg-[#ebe5dd]">@if ($product->primaryImage)<img src="{{ asset('storage/'.$product->primaryImage->path) }}" alt="{{ $product->name }}" class="size-full object-cover transition duration-500 group-hover:scale-[1.03]" />@endif</div>
+                                        <p class="mt-3 font-semibold">{{ $product->name }}</p><p class="mt-1 text-sm text-black/55">{{ $product->formattedPrice() }}</p>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @endif
                     </section>
                 </div>
 

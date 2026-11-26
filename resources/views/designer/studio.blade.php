@@ -12,12 +12,12 @@
                 @if ($profile->is_published)
                     <flux:button :href="route('designers.show', $profile)" variant="filled" target="_blank">View storefront</flux:button>
                 @endif
-                <flux:button :href="route('designer.business-profile')" variant="primary" wire:navigate>Edit business profile</flux:button>
+                <flux:button :href="route('designer.products.create')" variant="primary" wire:navigate>Add product</flux:button>
             </div>
         </header>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ([['Products', '0'], ['Open orders', '0'], ['Custom requests', '0'], ['Available balance', '₦0']] as [$label, $value])
+            @foreach ([['Products', (string) $profile->products()->count()], ['Open orders', '0'], ['Custom requests', '0'], ['Available balance', '₦0']] as [$label, $value])
                 <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                     <p class="text-sm font-medium text-zinc-500">{{ $label }}</p>
                     <p class="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $value }}</p>
@@ -40,7 +40,7 @@
                         ['Designer application approved', true],
                         ['Complete your business profile', (bool) $profile->profile_completed_at],
                         ['Publish your public storefront', $profile->is_published],
-                        ['Create your first product', false],
+                        ['Create your first product', $profile->products()->exists()],
                     ] as [$step, $complete])
                         <div class="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                             <span class="flex size-7 items-center justify-center rounded-full {{ $complete ? 'bg-emerald-600 text-white' : 'border border-zinc-300 text-zinc-400 dark:border-zinc-600' }}">{{ $complete ? '✓' : '' }}</span>

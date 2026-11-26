@@ -20,12 +20,18 @@
                         <flux:sidebar.item icon="clipboard-document-check" :href="route('admin.designer-applications.index')" :current="request()->routeIs('admin.designer-applications.*')" wire:navigate>
                             {{ __('Designer reviews') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="squares-2x2" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.*')" wire:navigate>
+                            {{ __('Product categories') }}
+                        </flux:sidebar.item>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Designer)
                         <flux:sidebar.item icon="building-storefront" :href="route('designer.studio')" :current="request()->routeIs('designer.studio')" wire:navigate>
                             {{ __('Designer studio') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="identification" :href="route('designer.business-profile')" :current="request()->routeIs('designer.business-profile')" wire:navigate>
                             {{ __('Business profile') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="shopping-bag" :href="route('designer.products.index')" :current="request()->routeIs('designer.products.*')" wire:navigate>
+                            {{ __('Products') }}
                         </flux:sidebar.item>
                     @else
                         <flux:sidebar.item icon="document-text" :href="route('designer.application')" :current="request()->routeIs('designer.application')" wire:navigate>

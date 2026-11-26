@@ -77,7 +77,7 @@ Customers can discover approved designers and browse products that are actually 
 - product drafts;
 - variants, prices, sizes, colours, and stock;
 - image processing;
-- product moderation;
+- direct publishing by approved designers;
 - public catalogue and product pages;
 - designer storefront catalogue;
 - search, filter, and sort;
@@ -86,7 +86,7 @@ Customers can discover approved designers and browse products that are actually 
 
 ### Exit criteria
 
-- Only approved products from active designers are public.
+- Only published products from active, approved designers are public.
 - Price and inventory updates are validated and audited where necessary.
 - Concurrent stock changes cannot create invalid quantities.
 - Catalogue pages work on small mobile screens.
