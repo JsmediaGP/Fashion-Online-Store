@@ -15,7 +15,24 @@ class ProfileUpdateTest extends TestCase
     {
         $this->actingAs($user = User::factory()->create());
 
-        $this->get(route('profile.edit'))->assertOk();
+        $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('My account')
+            ->assertSee('marketplace-search', escape: false)
+            ->assertDontSee('Dashboard')
+            ->assertDontSee('Designer application');
+    }
+
+    public function test_designer_profile_settings_keep_the_management_layout(): void
+    {
+        $designer = User::factory()->designer()->create();
+
+        $this->actingAs($designer)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Overview')
+            ->assertSee('Orders')
+            ->assertDontSee('>Shop<', false);
     }
 
     public function test_profile_information_can_be_updated(): void

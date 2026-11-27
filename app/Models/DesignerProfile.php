@@ -74,4 +74,10 @@ class DesignerProfile extends Model
     {
         return $this->hasMany(Product::class);
     }
+
+    /** @return HasMany<DesignerOrder, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(DesignerOrder::class);
+    }
 }

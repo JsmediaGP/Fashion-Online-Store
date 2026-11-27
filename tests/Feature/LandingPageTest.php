@@ -2,18 +2,22 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
 {
-    public function test_landing_page_presents_buyer_and_designer_paths(): void
+    use RefreshDatabase;
+
+    public function test_landing_page_is_the_customer_marketplace(): void
     {
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('FashionHub')
-            ->assertSee('Explore collections')
-            ->assertSee('Commission a designer')
-            ->assertSee('Apply as a designer');
+            ->assertSee('Products from Nigerian designers')
+            ->assertSee('Ready-to-wear')
+            ->assertSee('Made-to-order')
+            ->assertSee('Sell on FashionHub');
     }
 
     public function test_designer_registration_has_a_distinct_onboarding_experience(): void

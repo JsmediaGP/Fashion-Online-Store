@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\FulfilmentMethod;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Models\DesignerOrder;
+use App\Models\Order;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class DesignerOrderWorkflow
+{
+    /**
+     * @param  array{tracking_reference?: string|null, fulfilment_note?: string|null, cancellation_reason?: string|null}  $data
+     */
+    public function transition(DesignerOrder $designerOrder, OrderStatus $nextStatus, array $data): DesignerOrder
+    {
+        return DB::transaction(function () use ($designerOrder, $nextStatus, $data): DesignerOrder {
+            $lockedOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($designerOrder->id);
+            $parentOrder = Order::query()->lockForUpdate()->findOrFail($lockedOrder->order_id);
+
+            if ($parentOrder->payment_status !== PaymentStatus::Paid) {
+                throw ValidationException::withMessages([
+                    'status' => 'This order cannot be fulfilled until its payment is confirmed.',
+                ]);
+            }
+
+            if (! in_array($nextStatus, $this->availableTransitions($lockedOrder), true)) {
+                throw ValidationException::withMessages([
+                    'status' => "This order cannot move from {$lockedOrder->status->label()} to {$nextStatus->label()}.",
+                ]);
+            }
+
+            $attributes = [
+                'status' => $nextStatus,
+                'fulfilment_note' => $this->nullableTrim($data['fulfilment_note'] ?? null),
+            ];
+
+            if ($nextStatus === OrderStatus::Shipped) {
+                $attributes['tracking_reference'] = $this->nullableTrim($data['tracking_reference'] ?? null);
+            }
+
+            if ($nextStatus === OrderStatus::Cancelled) {
+                $reason = trim((string) ($data['cancellation_reason'] ?? ''));
+
+                if ($reason === '') {
+                    throw ValidationException::withMessages([
+                        'cancellation_reason' => 'Explain why this order is being cancelled.',
+                    ]);
+                }
+
+                $attributes['cancellation_reason'] = $reason;
+            }
+
+            $attributes[$this->timestampColumn($nextStatus)] = now();
+            $lockedOrder->update($attributes);
+            $this->synchronizeParentStatus($parentOrder);
+
+            return $lockedOrder->refresh()->load(['order', 'items']);
+        });
+    }
+
+    /** @return array<int, OrderStatus> */
+    public function availableTransitions(DesignerOrder $designerOrder): array
+    {
+        return match ($designerOrder->status) {
+            OrderStatus::Confirmed => [OrderStatus::Processing, OrderStatus::Cancelled],
+            OrderStatus::Processing => [
+                $designerOrder->fulfilment_method === FulfilmentMethod::Delivery
+                    ? OrderStatus::Shipped
+                    : OrderStatus::ReadyForPickup,
+                OrderStatus::Cancelled,
+            ],
+            OrderStatus::Shipped, OrderStatus::ReadyForPickup => [OrderStatus::Delivered],
+            default => [],
+        };
+    }
+
+    private function timestampColumn(OrderStatus $status): string
+    {
+        return match ($status) {
+            OrderStatus::Processing => 'processing_at',
+            OrderStatus::Shipped => 'shipped_at',
+            OrderStatus::ReadyForPickup => 'ready_for_pickup_at',
+            OrderStatus::Delivered => 'delivered_at',
+            OrderStatus::Cancelled => 'cancelled_at',
+            default => throw ValidationException::withMessages(['status' => 'That order status cannot be set manually.']),
+        };
+    }
+
+    private function synchronizeParentStatus(Order $order): void
+    {
+        /** @var Collection<int, OrderStatus> $statuses */
+        $statuses = $order->designerOrders()->get(['status'])->map(
+            fn (DesignerOrder $designerOrder): OrderStatus => $designerOrder->status,
+        );
+        $activeStatuses = $statuses->reject(
+            fn (OrderStatus $status): bool => $status === OrderStatus::Cancelled,
+        )->values();
+
+        $status = match (true) {
+            $activeStatuses->isEmpty() => OrderStatus::Cancelled,
+            $activeStatuses->every(fn (OrderStatus $item): bool => $item === OrderStatus::Delivered) => OrderStatus::Delivered,
+            $activeStatuses->contains(OrderStatus::AwaitingPayment) => OrderStatus::AwaitingPayment,
+            $activeStatuses->contains(OrderStatus::Confirmed) => OrderStatus::Confirmed,
+            $activeStatuses->every(fn (OrderStatus $item): bool => $item === OrderStatus::Shipped) => OrderStatus::Shipped,
+            $activeStatuses->every(fn (OrderStatus $item): bool => $item === OrderStatus::ReadyForPickup) => OrderStatus::ReadyForPickup,
+            default => OrderStatus::Processing,
+        };
+
+        $order->update(['status' => $status]);
+    }
+
+    private function nullableTrim(?string $value): ?string
+    {
+        $value = trim((string) $value);
+
+        return $value === '' ? null : $value;
+    }
+}

@@ -1,5 +1,3 @@
-@php($profile = auth()->user()->designerProfile)
-
 <x-layouts::app :title="__('Designer studio')">
     <div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
         <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
@@ -17,7 +15,7 @@
         </header>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ([['Products', (string) $profile->products()->count()], ['Open orders', '0'], ['Custom requests', '0'], ['Available balance', '₦0']] as [$label, $value])
+            @foreach ([['Products', (string) $productsCount], ['Open orders', (string) $openOrdersCount], ['Custom requests', '0'], ['Available balance', '₦0']] as [$label, $value])
                 <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                     <p class="text-sm font-medium text-zinc-500">{{ $label }}</p>
                     <p class="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $value }}</p>
@@ -40,7 +38,7 @@
                         ['Designer application approved', true],
                         ['Complete your business profile', (bool) $profile->profile_completed_at],
                         ['Publish your public storefront', $profile->is_published],
-                        ['Create your first product', $profile->products()->exists()],
+                        ['Create your first product', $hasProducts],
                     ] as [$step, $complete])
                         <div class="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
                             <span class="flex size-7 items-center justify-center rounded-full {{ $complete ? 'bg-emerald-600 text-white' : 'border border-zinc-300 text-zinc-400 dark:border-zinc-600' }}">{{ $complete ? '✓' : '' }}</span>
@@ -63,5 +61,38 @@
                 </div>
             </aside>
         </div>
+
+        <section class="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+            <div class="flex items-center justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-700">
+                <div>
+                    <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Recent orders</h2>
+                    <p class="mt-1 text-sm text-zinc-500">The latest purchases assigned to your brand.</p>
+                </div>
+                <flux:button :href="route('designer.orders.index')" variant="ghost" wire:navigate>View all orders</flux:button>
+            </div>
+
+            @if ($recentOrders->isEmpty())
+                <div class="px-6 py-10 text-center">
+                    <p class="font-medium text-zinc-900 dark:text-white">No orders yet</p>
+                    <p class="mt-2 text-sm text-zinc-500">New customer purchases will appear here automatically.</p>
+                </div>
+            @else
+                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                    @foreach ($recentOrders as $order)
+                        <a href="{{ route('designer.orders.show', $order->reference) }}" class="grid gap-3 px-6 py-4 transition hover:bg-zinc-50 sm:grid-cols-[1fr_1fr_auto] sm:items-center dark:hover:bg-zinc-800/60">
+                            <div>
+                                <p class="font-semibold text-zinc-950 dark:text-white">{{ $order->reference }}</p>
+                                <p class="mt-1 text-sm text-zinc-500">{{ $order->order->contact_name }}</p>
+                            </div>
+                            <div class="text-sm text-zinc-500">{{ $order->order->placed_at->format('d M Y, g:i A') }}</div>
+                            <div class="sm:text-right">
+                                <p class="font-semibold text-zinc-950 dark:text-white">{{ $order->formattedTotal() }}</p>
+                                <p class="mt-1 text-sm text-[#8b5e3c]">{{ $order->status->label() }}</p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        </section>
     </div>
 </x-layouts::app>

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
@@ -29,9 +30,39 @@ class AuthenticationTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('home', absolute: false));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_designers_are_sent_to_their_management_workspace_after_login(): void
+    {
+        $designer = User::factory()->designer()->create();
+
+        $this->post(route('login.store'), [
+            'email' => $designer->email,
+            'password' => 'password',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertAuthenticatedAs($designer);
+    }
+
+    public function test_customer_cannot_open_the_internal_dashboard(): void
+    {
+        $customer = User::factory()->create(['role' => UserRole::Customer]);
+
+        $this->actingAs($customer)
+            ->get(route('dashboard'))
+            ->assertRedirect(route('home'));
+    }
+
+    public function test_designer_can_open_the_internal_dashboard(): void
+    {
+        $designer = User::factory()->designer()->create();
+
+        $this->actingAs($designer)
+            ->get(route('dashboard'))
+            ->assertOk();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

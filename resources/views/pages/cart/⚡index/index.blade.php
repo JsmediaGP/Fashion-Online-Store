@@ -1,78 +1,110 @@
-<div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
-    <header class="flex flex-col gap-4 border-b border-zinc-200 pb-7 dark:border-zinc-700 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Your selection</p>
-            <h1 class="mt-2 flex items-center gap-3 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white"><flux:icon.shopping-cart class="size-9 text-[#70263d]" /> Shopping cart</h1>
-            <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">{{ $this->totalQuantity }} {{ \Illuminate\Support\Str::plural('item', $this->totalQuantity) }} selected</p>
-        </div>
-        <flux:button :href="route('shop')" variant="filled">Continue shopping</flux:button>
-    </header>
-
-    @if ($this->items->isEmpty())
-        <section class="rounded-3xl border border-dashed border-zinc-300 bg-white px-6 py-20 text-center dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-[#f2ece4] text-[#70263d]"><flux:icon.shopping-bag class="size-7" /></div>
-            <h2 class="mt-5 font-display text-3xl font-semibold text-zinc-950 dark:text-white">Your cart is ready for something special</h2>
-            <p class="mx-auto mt-2 max-w-md text-base leading-7 text-zinc-500">Explore ready-to-wear pieces from Nigerian designers and add your preferred size and colour.</p>
-            <flux:button :href="route('shop')" variant="primary" class="mt-7">Explore the shop</flux:button>
-        </section>
-    @else
-        <div class="grid gap-8 lg:grid-cols-[1fr_22rem]">
-            <section class="space-y-4" aria-label="Bag items">
-                @foreach ($this->items as $item)
-                    @php
-                        $variant = $item->variant;
-                        $product = $variant->product;
-                        $isAvailable = $variant->canAddToCart();
-                    @endphp
-                    <article wire:key="cart-item-{{ $item->id }}" class="grid gap-5 rounded-3xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 sm:grid-cols-[9rem_1fr] sm:p-5">
-                        <a href="{{ route('products.show', $product) }}" class="aspect-[3/4] overflow-hidden rounded-2xl bg-[#eee8e1]">
-                            @if ($product->primaryImage)
-                                <img src="{{ asset('storage/'.$product->primaryImage->path) }}" alt="{{ $product->primaryImage->alt_text ?: $product->name }}" class="size-full object-cover" />
-                            @endif
-                        </a>
-
-                        <div class="flex min-w-0 flex-col justify-between gap-5">
-                            <div class="flex items-start justify-between gap-5">
-                                <div class="min-w-0">
-                                    <p class="text-sm font-semibold text-[#8b5e3c]">{{ $product->designerProfile->brand_name }}</p>
-                                    <a href="{{ route('products.show', $product) }}" class="mt-1 block truncate text-lg font-semibold text-zinc-950 hover:text-[#70263d] dark:text-white">{{ $product->name }}</a>
-                                    <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-zinc-500">
-                                        <span>Size {{ $variant->size }}</span>
-                                        <span class="inline-flex items-center gap-1.5"><span class="size-3.5 rounded-full border border-black/10" style="background-color: {{ $variant->color_hex ?: '#d4d4d4' }}"></span>{{ $variant->color_name }}</span>
-                                    </div>
-                                </div>
-                                <p class="shrink-0 font-semibold text-zinc-950 dark:text-white">₦{{ number_format($item->subtotalMinor() / 100, 2) }}</p>
-                            </div>
-
-                            <div class="flex flex-wrap items-center justify-between gap-4">
-                                <div>
-                                    <div class="inline-flex items-center rounded-xl border border-zinc-200 dark:border-zinc-700">
-                                        <button wire:click="decrease({{ $item->id }})" wire:loading.attr="disabled" type="button" class="flex size-11 items-center justify-center text-xl font-semibold transition hover:bg-zinc-100 dark:hover:bg-zinc-800" aria-label="Decrease quantity">−</button>
-                                        <span class="min-w-11 text-center text-base font-semibold tabular-nums" aria-label="Quantity">{{ $item->quantity }}</span>
-                                        <button wire:click="increase({{ $item->id }})" wire:loading.attr="disabled" type="button" class="flex size-11 items-center justify-center text-xl font-semibold transition hover:bg-zinc-100 disabled:opacity-40 dark:hover:bg-zinc-800" aria-label="Increase quantity" @disabled(! $isAvailable || $item->quantity >= $variant->stock_quantity)>+</button>
-                                    </div>
-                                    <p class="mt-2 text-xs {{ $isAvailable ? 'text-zinc-500' : 'font-semibold text-red-600' }}">{{ $isAvailable ? $variant->stock_quantity.' currently available' : 'This option is no longer available' }}</p>
-                                </div>
-                                <button wire:click="remove({{ $item->id }})" wire:confirm="Remove this item from your bag?" type="button" class="text-sm font-semibold text-red-600 hover:text-red-800">Remove</button>
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
+<div class="min-h-[60vh] bg-[#f1f1f2]">
+    <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        @if ($this->items->isEmpty())
+            <section class="mx-auto max-w-2xl rounded-md bg-white px-6 py-20 text-center shadow-sm">
+                <div class="mx-auto flex size-16 items-center justify-center rounded-full bg-[#f7ecef] text-[#70263d]"><flux:icon.shopping-cart class="size-8" /></div>
+                <h1 class="mt-6 text-2xl font-semibold text-[#211c19]">Your cart is empty</h1>
+                <p class="mx-auto mt-3 max-w-md text-base leading-7 text-black/55">Browse ready-to-wear pieces from Nigerian designers and add your preferred size and colour.</p>
+                <a href="{{ route('home') }}" class="mt-7 inline-flex rounded-md bg-[#70263d] px-8 py-3 text-sm font-bold uppercase text-white shadow-sm transition hover:bg-[#5d1f34]">Continue shopping</a>
             </section>
+        @else
+            <div class="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between rounded-md bg-white px-4 py-4 shadow-sm sm:px-5">
+                        <h1 class="text-xl font-semibold text-[#211c19]">Cart ({{ $this->totalQuantity }})</h1>
+                        <a href="{{ route('home') }}" class="text-sm font-bold uppercase text-[#70263d] transition hover:text-[#501a2c]">Continue shopping</a>
+                    </div>
 
-            <aside class="h-fit rounded-3xl bg-[#201c1a] p-6 text-white lg:sticky lg:top-8">
-                <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#c7a06a]">Order summary</p>
-                <div class="mt-6 space-y-4 text-sm">
-                    <div class="flex justify-between gap-4"><span class="text-white/60">Subtotal</span><span class="font-semibold">₦{{ number_format($this->subtotalMinor / 100, 2) }}</span></div>
-                    <div class="flex justify-between gap-4"><span class="text-white/60">Delivery</span><span class="text-right text-white/75">Calculated at checkout</span></div>
+                    @foreach ($this->items->groupBy(fn ($item) => $item->variant->product->designer_profile_id) as $designerItems)
+                        @php
+                            $designer = $designerItems->first()->variant->product->designerProfile;
+                        @endphp
+
+                        <section class="overflow-hidden rounded-md bg-white shadow-sm" aria-label="Items from {{ $designer->brand_name }}">
+                            <div class="flex items-center justify-between border-b border-black/10 px-4 py-3 sm:px-5">
+                                <div class="flex min-w-0 items-center gap-2">
+                                    <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#f7ecef] text-[#70263d]"><flux:icon.building-storefront class="size-4" /></span>
+                                    <p class="truncate text-sm text-black/55">Seller: <a href="{{ route('designers.show', $designer) }}" class="font-semibold text-[#211c19] hover:text-[#70263d]">{{ $designer->brand_name }}</a></p>
+                                </div>
+                                <span class="hidden items-center gap-1 text-xs font-medium text-[#487451] sm:flex"><flux:icon.check-badge class="size-4" /> Verified designer</span>
+                            </div>
+
+                            <div class="divide-y divide-black/10">
+                                @foreach ($designerItems as $item)
+                                    @php
+                                        $variant = $item->variant;
+                                        $product = $variant->product;
+                                        $isAvailable = $variant->canAddToCart();
+                                    @endphp
+
+                                    <article wire:key="cart-item-{{ $item->id }}" wire:loading.class="opacity-60" class="p-4 transition sm:p-5">
+                                        <div class="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 sm:grid-cols-[7.5rem_minmax(0,1fr)_10rem] sm:gap-5">
+                                            <a href="{{ route('products.show', $product) }}" class="row-span-2 aspect-square overflow-hidden rounded bg-[#eee9e3] sm:row-span-1">
+                                                @if ($product->primaryImage)
+                                                    <img src="{{ asset('storage/'.$product->primaryImage->path) }}" alt="{{ $product->primaryImage->alt_text ?: $product->name }}" class="size-full object-cover transition duration-300 hover:scale-[1.03]" />
+                                                @else
+                                                    <span class="flex size-full items-center justify-center text-black/20"><flux:icon.photo class="size-8" /></span>
+                                                @endif
+                                            </a>
+
+                                            <div class="min-w-0">
+                                                <a href="{{ route('products.show', $product) }}" class="block text-base font-medium leading-6 text-[#211c19] hover:text-[#70263d] sm:text-lg">{{ $product->name }}</a>
+                                                <p class="mt-1 text-sm text-black/50">{{ $product->category->name }}</p>
+                                                <p aria-label="Size {{ $variant->size }}" class="mt-2 text-sm text-black/55">Size: <span class="font-medium text-[#211c19]">{{ $variant->size }}</span> &nbsp;|&nbsp; Colour: <span class="font-medium text-[#211c19]">{{ $variant->color_name }}</span></p>
+                                                <p class="mt-2 flex items-center gap-1.5 text-sm {{ $isAvailable ? 'text-[#487451]' : 'font-semibold text-red-600' }}">
+                                                    @if ($isAvailable)<flux:icon.check-circle class="size-4" /> In stock @else<flux:icon.exclamation-circle class="size-4" /> This option is no longer available @endif
+                                                </p>
+                                            </div>
+
+                                            <div class="col-start-2 text-left sm:col-start-3 sm:row-start-1 sm:text-right">
+                                                <p class="text-lg font-bold text-[#211c19]">₦{{ number_format($item->subtotalMinor() / 100, 2) }}</p>
+                                                @if ($item->quantity > 1)<p class="mt-1 text-sm text-black/45">₦{{ number_format($variant->effectivePriceMinor() / 100, 2) }} each</p>@endif
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-4 flex items-center justify-between gap-4 sm:ml-[8.75rem]">
+                                            <button wire:click="remove({{ $item->id }})" wire:loading.attr="disabled" wire:confirm="Remove this item from your cart?" type="button" class="inline-flex items-center gap-2 rounded px-2 py-2 text-sm font-bold uppercase text-[#70263d] transition hover:bg-[#f8eeee] disabled:opacity-50">
+                                                <flux:icon.trash class="size-5" /> Remove
+                                            </button>
+
+                                            <div class="flex items-center gap-3">
+                                                <button wire:click="decrease({{ $item->id }})" wire:loading.attr="disabled" type="button" class="flex size-9 items-center justify-center rounded bg-[#70263d] text-xl font-medium text-white shadow-sm transition hover:bg-[#5d1f34] disabled:cursor-wait disabled:opacity-50" aria-label="Decrease quantity">−</button>
+                                                <span class="min-w-5 text-center text-base font-semibold tabular-nums" aria-label="Quantity">{{ $item->quantity }}</span>
+                                                <button wire:click="increase({{ $item->id }})" wire:loading.attr="disabled" type="button" class="flex size-9 items-center justify-center rounded bg-[#70263d] text-xl font-medium text-white shadow-sm transition hover:bg-[#5d1f34] disabled:cursor-not-allowed disabled:bg-black/15 disabled:shadow-none" aria-label="Increase quantity" @disabled(! $isAvailable || $item->quantity >= $variant->stock_quantity)>+</button>
+                                            </div>
+                                        </div>
+                                    </article>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endforeach
                 </div>
-                <div class="mt-6 flex items-end justify-between gap-4 border-t border-white/15 pt-5">
-                    <span class="font-semibold">Estimated total</span>
-                    <span class="text-2xl font-semibold">₦{{ number_format($this->subtotalMinor / 100, 2) }}</span>
-                </div>
-                <flux:button disabled variant="primary" class="mt-6 w-full">Checkout comes next</flux:button>
-                <p class="mt-4 text-xs leading-5 text-white/50">Stock is confirmed again before payment. Items in your bag are not reserved yet.</p>
-            </aside>
-        </div>
-    @endif
+
+                <aside class="overflow-hidden rounded-md bg-white shadow-sm lg:sticky lg:top-36">
+                    <div class="border-b border-black/10 px-5 py-4">
+                        <h2 class="text-sm font-semibold uppercase text-[#211c19]">Cart summary</h2>
+                    </div>
+
+                    <div class="border-b border-black/10 px-5 py-5">
+                        <div class="flex items-center justify-between gap-4">
+                            <span class="text-base text-black/65">Subtotal</span>
+                            <span class="text-xl font-bold text-[#211c19]">₦{{ number_format($this->subtotalMinor / 100, 2) }}</span>
+                        </div>
+                        <p class="mt-3 text-sm leading-5 text-black/50">Delivery fees are not included yet.</p>
+                    </div>
+
+                    <div class="p-5">
+                        <a href="{{ route('checkout.index') }}" class="block w-full rounded bg-[#70263d] px-5 py-3.5 text-center text-sm font-bold uppercase text-white shadow-sm transition hover:bg-[#5d1f34]">Checkout (₦{{ number_format($this->subtotalMinor / 100, 2) }})</a>
+                        <p class="mt-3 text-center text-sm text-black/45">Delivery or pickup is selected at checkout.</p>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="mt-5 grid gap-3 rounded-md bg-white px-5 py-4 text-sm text-black/60 shadow-sm sm:grid-cols-3">
+                <p class="flex items-center gap-2"><flux:icon.shield-check class="size-5 text-[#487451]" /><span><strong class="text-[#211c19]">Secure shopping</strong><br>Protected account details</span></p>
+                <p class="flex items-center gap-2"><flux:icon.truck class="size-5 text-[#8b5e3c]" /><span><strong class="text-[#211c19]">Flexible fulfilment</strong><br>Delivery or pickup</span></p>
+                <p class="flex items-center gap-2"><flux:icon.credit-card class="size-5 text-[#70263d]" /><span><strong class="text-[#211c19]">Easy payment</strong><br>Pay securely at checkout</span></p>
+            </div>
+        @endif
+    </div>
 </div>

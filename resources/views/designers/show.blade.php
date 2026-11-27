@@ -1,22 +1,4 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>@include('partials.head')</head>
-    <body class="min-h-screen bg-[#f8f6f2] text-[#201c1a] antialiased">
-        <header class="border-b border-black/10 bg-white/90 backdrop-blur">
-            <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-3">
-                    <span class="flex size-9 items-center justify-center rounded-full bg-[#201c1a] text-[#c7a06a]"><x-app-logo-icon class="size-6" /></span>
-                    <span class="font-display text-xl font-semibold">FashionHub NG</span>
-                </a>
-                @auth
-                    <a href="{{ route('dashboard') }}" class="text-sm font-semibold">Dashboard</a>
-                @else
-                    <a href="{{ route('login') }}" class="text-sm font-semibold">Sign in</a>
-                @endauth
-            </div>
-        </header>
-
-        <main>
+<x-layouts::marketplace :title="$designerProfile->brand_name">
             <div class="relative h-[20rem] overflow-hidden bg-[#201c1a] sm:h-[28rem]">
                 @if ($designerProfile->cover_image_path)
                     <img src="{{ asset('storage/'.$designerProfile->cover_image_path) }}" alt="{{ $designerProfile->brand_name }} cover" class="size-full object-cover" />
@@ -82,6 +64,4 @@
                     </div>
                 </aside>
             </div>
-        </main>
-    </body>
-</html>
+</x-layouts::marketplace>

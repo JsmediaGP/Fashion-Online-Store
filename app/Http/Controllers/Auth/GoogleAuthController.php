@@ -6,10 +6,11 @@ use App\Enums\AccountStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
+use App\Services\AuthenticationRedirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Socialite;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
 
 class GoogleAuthController extends Controller
@@ -23,7 +24,7 @@ class GoogleAuthController extends Controller
         return Socialite::driver('google')->redirect();
     }
 
-    public function callback(): RedirectResponse
+    public function callback(AuthenticationRedirector $redirector): RedirectResponse
     {
         try {
             $googleUser = Socialite::driver('google')->user();
@@ -77,6 +78,6 @@ class GoogleAuthController extends Controller
         Auth::login($user, remember: true);
         request()->session()->regenerate();
 
-        return redirect()->intended(route('dashboard'));
+        return redirect()->to($redirector->destination($user));
     }
 }

@@ -1,3 +1,5 @@
+@php($isDesigner = auth()->user()->role === \App\Enums\UserRole::Designer)
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
@@ -6,20 +8,21 @@
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                <x-app-logo :sidebar="true" href="{{ $isDesigner ? route('designer.studio') : route('dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="building-storefront" :href="route('shop')">
-                        {{ __('Shop') }}
-                    </flux:sidebar.item>
-                    <livewire:cart.indicator context="sidebar" />
-
+                    @if ($isDesigner)
+                        <flux:sidebar.item icon="home" :href="route('designer.studio')" :current="request()->routeIs('designer.studio')" wire:navigate>
+                            {{ __('Overview') }}
+                        </flux:sidebar.item>
+                    @else
+                        <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                            {{ __('Dashboard') }}
+                        </flux:sidebar.item>
+                    @endif
                     @if (auth()->user()->canReviewDesignerApplications())
                         <flux:sidebar.item icon="clipboard-document-check" :href="route('admin.designer-applications.index')" :current="request()->routeIs('admin.designer-applications.*')" wire:navigate>
                             {{ __('Designer reviews') }}
@@ -28,14 +31,14 @@
                             {{ __('Product categories') }}
                         </flux:sidebar.item>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Designer)
-                        <flux:sidebar.item icon="building-storefront" :href="route('designer.studio')" :current="request()->routeIs('designer.studio')" wire:navigate>
-                            {{ __('Designer studio') }}
-                        </flux:sidebar.item>
                         <flux:sidebar.item icon="identification" :href="route('designer.business-profile')" :current="request()->routeIs('designer.business-profile')" wire:navigate>
                             {{ __('Business profile') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="shopping-bag" :href="route('designer.products.index')" :current="request()->routeIs('designer.products.*')" wire:navigate>
                             {{ __('Products') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('designer.orders.index')" :current="request()->routeIs('designer.orders.*')" wire:navigate>
+                            {{ __('Orders') }}
                         </flux:sidebar.item>
                     @else
                         <flux:sidebar.item icon="document-text" :href="route('designer.application')" :current="request()->routeIs('designer.application')" wire:navigate>

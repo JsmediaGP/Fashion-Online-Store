@@ -1,23 +1,5 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>@include('partials.head')</head>
-    <body class="min-h-screen bg-[#f8f6f2] text-[#201c1a] antialiased">
-        <header class="border-b border-black/10 bg-white/90 backdrop-blur">
-            <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-3"><span class="flex size-9 items-center justify-center rounded-full bg-[#201c1a] text-[#c7a06a]"><x-app-logo-icon class="size-6" /></span><span class="font-display text-xl font-semibold">FashionHub NG</span></a>
-                <div class="flex items-center gap-5 text-sm font-semibold">
-                    <a href="{{ route('shop') }}">Shop</a>
-                    @auth
-                        <livewire:cart.indicator />
-                        <a href="{{ route('dashboard') }}">Dashboard</a>
-                    @else
-                        <a href="{{ route('login') }}">Sign in</a>
-                    @endauth
-                </div>
-            </div>
-        </header>
-
-        <main class="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-14">
+<x-layouts::marketplace :title="$product->name">
+        <div class="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-14">
             <div class="mb-7 text-sm text-black/55"><a href="{{ route('designers.show', $product->designerProfile) }}" class="font-semibold text-[#70263d]">{{ $product->designerProfile->brand_name }}</a> / {{ $product->category->name }}</div>
             <div class="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -46,14 +28,5 @@
                     @if ($product->care_instructions)<div class="mt-7 rounded-2xl bg-white p-5 ring-1 ring-black/5"><p class="font-semibold">Care instructions</p><p class="mt-2 text-sm leading-6 text-black/60">{{ $product->care_instructions }}</p></div>@endif
                 </aside>
             </div>
-        </main>
-
-        @persist('toast')
-            <flux:toast.group>
-                <flux:toast />
-            </flux:toast.group>
-        @endpersist
-
-        @fluxScripts
-    </body>
-</html>
+        </div>
+</x-layouts::marketplace>

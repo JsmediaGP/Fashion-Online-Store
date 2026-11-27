@@ -30,7 +30,7 @@ class GoogleAuthenticationTest extends TestCase
         ]));
 
         $this->get(route('auth.google.callback'))
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('home'));
 
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [

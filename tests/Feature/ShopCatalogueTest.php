@@ -16,6 +16,28 @@ class ShopCatalogueTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_marketplace_catalogue_is_the_public_homepage(): void
+    {
+        $product = $this->publishedProduct();
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Products from Nigerian designers')
+            ->assertSee($product->name)
+            ->assertSee($product->designerProfile->brand_name);
+    }
+
+    public function test_authenticated_customer_sees_the_marketplace_without_a_dashboard_link(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('My account')
+            ->assertDontSee('Dashboard');
+    }
+
     public function test_guests_can_browse_published_products(): void
     {
         $product = $this->publishedProduct();

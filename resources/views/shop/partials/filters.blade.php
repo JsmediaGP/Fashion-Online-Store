@@ -1,4 +1,4 @@
-<form action="{{ route('shop') }}" method="GET" class="space-y-6">
+<form action="{{ route('home') }}" method="GET" class="space-y-6">
     <input type="hidden" name="q" value="{{ $filters['q'] }}" />
     <input type="hidden" name="sort" value="{{ $filters['sort'] }}" />
 
@@ -36,6 +36,6 @@
 
     <div class="grid grid-cols-2 gap-3">
         <button type="submit" class="rounded-xl bg-[#201c1a] px-4 py-3 text-sm font-semibold text-white">Apply filters</button>
-        <a href="{{ route('shop') }}" class="rounded-xl border border-black/15 px-4 py-3 text-center text-sm font-semibold">Clear</a>
+        <a href="{{ route('home') }}" class="rounded-xl border border-black/15 px-4 py-3 text-center text-sm font-semibold">Clear</a>
     </div>
 </form>

@@ -79,6 +79,7 @@ class CartService
                 'items' => fn ($query) => $query->oldest('id'),
                 'items.variant.product.primaryImage',
                 'items.variant.product.designerProfile',
+                'items.variant.product.category',
             ])
             ->first();
     }

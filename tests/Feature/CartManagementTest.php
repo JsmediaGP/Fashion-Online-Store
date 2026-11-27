@@ -135,6 +135,19 @@ class CartManagementTest extends TestCase
             ->assertSee('₦90,000.00');
     }
 
+    public function test_cart_page_uses_the_marketplace_layout_without_customer_sidebar(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)
+            ->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('Shopping cart')
+            ->assertSee('Continue shopping')
+            ->assertDontSee('Dashboard')
+            ->assertDontSee('Designer application');
+    }
+
     public function test_cart_indicator_displays_total_quantity(): void
     {
         [, $variant] = $this->publishedProduct();
