@@ -9,6 +9,10 @@ use App\Http\Controllers\DesignerOrderController;
 use App\Http\Controllers\DesignerOrderStatusController;
 use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
+use App\Http\Controllers\OrderPaymentVerificationController;
+use App\Http\Controllers\PaymentInitiationController;
+use App\Http\Controllers\PaystackCallbackController;
+use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ShopController;
 use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
@@ -19,6 +23,11 @@ Route::get('/', ShopController::class)->name('home');
 Route::get('shop', ShopController::class)->name('shop');
 Route::get('designers/{designerProfile:slug}', [DesignerStorefrontController::class, 'show'])->name('designers.show');
 Route::get('products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('payments/paystack/callback', PaystackCallbackController::class)
+    ->middleware('throttle:30,1')
+    ->name('payments.paystack.callback');
+Route::post('payments/paystack/webhook', PaystackWebhookController::class)
+    ->name('payments.paystack.webhook');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
@@ -33,6 +42,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('cart', 'pages::cart.index')->name('cart.index');
     Route::get('checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('account/orders/{order}/payment', PaymentInitiationController::class)
+        ->middleware('throttle:10,1')
+        ->name('account.orders.payment.store');
+    Route::post('account/orders/{order}/payment/verify', OrderPaymentVerificationController::class)
+        ->middleware('throttle:10,1')
+        ->name('account.orders.payment.verify');
     Route::livewire('designer/application', 'pages::designer.apply')->name('designer.application');
     Route::get('designer/studio', DesignerStudioController::class)
         ->middleware(EnsureUserIsDesigner::class)

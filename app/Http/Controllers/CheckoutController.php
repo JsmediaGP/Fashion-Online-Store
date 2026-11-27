@@ -47,6 +47,6 @@ class CheckoutController extends Controller
         $order = $orders->place($user, $request->validated());
 
         return to_route('account.orders.show', $order->order_number)
-            ->with('status', 'Your order was created. Payment setup is the next step.');
+            ->with('status', 'Your order was created. Complete payment to send it to the designer.');
     }
 }

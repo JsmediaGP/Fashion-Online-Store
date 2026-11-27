@@ -105,7 +105,7 @@ class CheckoutTest extends TestCase
         $order = Order::query()->sole();
         $response
             ->assertRedirect(route('account.orders.show', $order->order_number))
-            ->assertSessionHas('status', 'Your order was created. Payment setup is the next step.');
+            ->assertSessionHas('status', 'Your order was created. Complete payment to send it to the designer.');
         $this->assertSame($customer->id, $order->user_id);
         $this->assertSame(9000000, $order->subtotal_minor);
         $this->assertSame('customer@example.com', $order->contact_email);

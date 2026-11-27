@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -63,6 +64,18 @@ class Order extends Model
     public function designerOrders(): HasMany
     {
         return $this->hasMany(DesignerOrder::class);
+    }
+
+    /** @return HasMany<PaymentTransaction, $this> */
+    public function paymentTransactions(): HasMany
+    {
+        return $this->hasMany(PaymentTransaction::class);
+    }
+
+    /** @return HasOne<PaymentTransaction, $this> */
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(PaymentTransaction::class)->latestOfMany();
     }
 
     public function formattedTotal(): string

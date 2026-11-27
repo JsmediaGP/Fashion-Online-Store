@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\User;
+use App\Rules\PaystackEmail;
 use App\Services\AuthenticationRedirector;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -43,9 +44,13 @@ class AccountOrderController extends Controller
         $order = Order::query()
             ->whereBelongsTo($user)
             ->where('order_number', $order)
-            ->with(['designerOrders.items'])
+            ->with(['designerOrders.items', 'latestPayment'])
             ->firstOrFail();
 
-        return view('account.orders.show', compact('order'));
+        $paymentEmail = PaystackEmail::accepts($order->contact_email)
+            ? mb_strtolower($order->contact_email)
+            : '';
+
+        return view('account.orders.show', compact('order', 'paymentEmail'));
     }
 }
