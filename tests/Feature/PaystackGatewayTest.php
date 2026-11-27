@@ -9,6 +9,7 @@ use App\Models\PaymentTransaction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class PaystackGatewayTest extends TestCase
@@ -17,6 +18,8 @@ class PaystackGatewayTest extends TestCase
 
     public function test_initializes_transaction_with_server_controlled_order_values(): void
     {
+        config()->set('app.url', 'https://fashionhub.test');
+        URL::forceRootUrl('https://fashionhub.test');
         config()->set('services.paystack.secret_key', 'sk_test_secret');
         config()->set('services.paystack.base_url', 'https://api.paystack.co');
         Http::preventStrayRequests();
@@ -53,7 +56,7 @@ class PaystackGatewayTest extends TestCase
                 && $request['amount'] === 7250000
                 && $request['currency'] === 'NGN'
                 && $request['reference'] === 'FH-PAY-TEST123'
-                && ! isset($request['callback_url'])
+                && $request['callback_url'] === 'https://fashionhub.test/payments/paystack/callback'
                 && $request['metadata']['order_number'] === 'FH-ORDER-1001';
         });
     }
