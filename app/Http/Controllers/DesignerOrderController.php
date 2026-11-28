@@ -42,7 +42,7 @@ class DesignerOrderController extends Controller
         $profile = $this->profileFor($request);
         $order = $profile->orders()
             ->where('reference', $designerOrder)
-            ->with(['order.user', 'items'])
+            ->with(['order.user', 'items', 'deliveryQuote', 'fulfilment', 'review.user'])
             ->firstOrFail();
 
         return view('designer.orders.show', [

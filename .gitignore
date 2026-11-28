@@ -7,7 +7,8 @@
 /storage/*.key
 /storage/pail
 /vendor
-.env
+.env 
+/branding/
 .env.backup
 .env.production
 .phpactor.json

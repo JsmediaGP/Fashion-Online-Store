@@ -31,6 +31,12 @@ class PaymentService
                 throw ValidationException::withMessages(['payment' => 'This order has already been paid.']);
             }
 
+            if ($currentOrder->status !== OrderStatus::AwaitingPayment) {
+                throw ValidationException::withMessages([
+                    'payment' => 'Accept every delivery quote before starting payment.',
+                ]);
+            }
+
             $payment = $currentOrder->paymentTransactions()
                 ->whereIn('status', [PaymentTransactionStatus::Pending, PaymentTransactionStatus::Initialized])
                 ->latest()

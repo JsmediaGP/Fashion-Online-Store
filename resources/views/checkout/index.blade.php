@@ -28,14 +28,16 @@
                             @foreach ($designerGroups as $profileId => $groupItems)
                                 @php
                                     $profile = $groupItems->first()->variant->product->designerProfile;
-                                    $defaultMethod = $profile->delivery_available ? 'delivery' : 'pickup';
+                                    $defaultMethod = $profile->delivery_available ? 'local_delivery' : 'pickup';
                                 @endphp
                                 <div class="px-5 py-5">
                                     <p class="font-semibold text-[#211c19]">{{ $profile->brand_name }}</p>
                                     <p class="mt-1 text-sm text-black/45">{{ $groupItems->sum('quantity') }} {{ \Illuminate\Support\Str::plural('item', $groupItems->sum('quantity')) }}</p>
                                     <div class="mt-4 grid gap-3 sm:grid-cols-2">
                                         @if ($profile->delivery_available)
-                                            <label class="flex cursor-pointer gap-3 rounded border border-black/15 p-4 has-checked:border-[#70263d] has-checked:bg-[#fcf6f8]"><input type="radio" name="fulfilment_methods[{{ $profileId }}]" value="delivery" @checked(old("fulfilment_methods.{$profileId}", $defaultMethod) === 'delivery') class="mt-1 text-[#70263d] focus:ring-[#70263d]" /><span><strong class="block text-sm text-[#211c19]">Home delivery</strong><span class="mt-1 block text-sm text-black/50">Delivery fee confirmed before payment</span></span></label>
+                                            <label class="flex cursor-pointer gap-3 rounded border border-black/15 p-4 has-checked:border-[#70263d] has-checked:bg-[#fcf6f8]"><input type="radio" name="fulfilment_methods[{{ $profileId }}]" value="local_delivery" @checked(old("fulfilment_methods.{$profileId}", $defaultMethod) === 'local_delivery') class="mt-1 text-[#70263d] focus:ring-[#70263d]" /><span><strong class="block text-sm text-[#211c19]">Local rider</strong><span class="mt-1 block text-sm text-black/50">Only when the designer confirms your exact town or area</span></span></label>
+                                            <label class="flex cursor-pointer gap-3 rounded border border-black/15 p-4 has-checked:border-[#70263d] has-checked:bg-[#fcf6f8]"><input type="radio" name="fulfilment_methods[{{ $profileId }}]" value="terminal_delivery" @checked(old("fulfilment_methods.{$profileId}", $defaultMethod) === 'terminal_delivery') class="mt-1 text-[#70263d] focus:ring-[#70263d]" /><span><strong class="block text-sm text-[#211c19]">Terminal / park waybill</strong><span class="mt-1 block text-sm text-black/50">Collect from an agreed destination terminal</span></span></label>
+                                            <label class="flex cursor-pointer gap-3 rounded border border-black/15 p-4 has-checked:border-[#70263d] has-checked:bg-[#fcf6f8]"><input type="radio" name="fulfilment_methods[{{ $profileId }}]" value="courier_delivery" @checked(old("fulfilment_methods.{$profileId}", $defaultMethod) === 'courier_delivery') class="mt-1 text-[#70263d] focus:ring-[#70263d]" /><span><strong class="block text-sm text-[#211c19]">Courier / logistics</strong><span class="mt-1 block text-sm text-black/50">Doorstep or service-point delivery where available</span></span></label>
                                         @endif
                                         @if ($profile->pickup_available)
                                             <label class="flex cursor-pointer gap-3 rounded border border-black/15 p-4 has-checked:border-[#70263d] has-checked:bg-[#fcf6f8]"><input type="radio" name="fulfilment_methods[{{ $profileId }}]" value="pickup" @checked(old("fulfilment_methods.{$profileId}", $defaultMethod) === 'pickup') class="mt-1 text-[#70263d] focus:ring-[#70263d]" /><span><strong class="block text-sm text-[#211c19]">Designer pickup</strong><span class="mt-1 block text-sm text-black/50">{{ $profile->pickup_address ?: $profile->city.', '.$profile->state }}</span></span></label>
@@ -48,12 +50,12 @@
                     </section>
 
                     <section class="rounded-md bg-white shadow-sm">
-                        <div class="border-b border-black/10 px-5 py-4"><h2 class="font-semibold text-[#211c19]">3. Delivery address</h2><p class="mt-1 text-sm text-black/50">Required when any designer will deliver your order.</p></div>
+                        <div class="border-b border-black/10 px-5 py-4"><h2 class="font-semibold text-[#211c19]">3. Destination</h2><p class="mt-1 text-sm text-black/50">Required for rider, terminal and courier quotations. All Nigerian states and the FCT are supported for quote requests.</p></div>
                         <div class="grid gap-4 px-5 py-5 sm:grid-cols-2">
                             <div class="sm:col-span-2"><label for="address_line_one" class="text-sm font-semibold text-[#211c19]">Street address</label><input id="address_line_one" name="address_line_one" value="{{ old('address_line_one') }}" class="mt-2 w-full rounded border border-black/15 px-3.5 py-3 text-sm focus:border-[#70263d] focus:ring-[#70263d]" />@error('address_line_one')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div class="sm:col-span-2"><label for="address_line_two" class="text-sm font-semibold text-[#211c19]">Apartment, suite or landmark <span class="font-normal text-black/40">(optional)</span></label><input id="address_line_two" name="address_line_two" value="{{ old('address_line_two') }}" class="mt-2 w-full rounded border border-black/15 px-3.5 py-3 text-sm focus:border-[#70263d] focus:ring-[#70263d]" /></div>
                             <div><label for="city" class="text-sm font-semibold text-[#211c19]">City</label><input id="city" name="city" value="{{ old('city') }}" class="mt-2 w-full rounded border border-black/15 px-3.5 py-3 text-sm focus:border-[#70263d] focus:ring-[#70263d]" />@error('city')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
-                            <div><label for="state" class="text-sm font-semibold text-[#211c19]">State</label><input id="state" name="state" value="{{ old('state') }}" class="mt-2 w-full rounded border border-black/15 px-3.5 py-3 text-sm focus:border-[#70263d] focus:ring-[#70263d]" />@error('state')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
+                            <div><label for="state" class="text-sm font-semibold text-[#211c19]">State</label><select id="state" name="state" class="mt-2 w-full appearance-none rounded border border-black/15 bg-white px-3.5 py-3 text-sm focus:border-[#70263d] focus:ring-[#70263d]"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->value }}" @selected(old('state') === $state->value)>{{ $state->value }}</option>@endforeach</select>@error('state')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div class="sm:col-span-2"><label for="delivery_instructions" class="text-sm font-semibold text-[#211c19]">Delivery instructions <span class="font-normal text-black/40">(optional)</span></label><textarea id="delivery_instructions" name="delivery_instructions" rows="3" class="mt-2 w-full rounded border border-black/15 px-3.5 py-3 text-sm focus:border-[#70263d] focus:ring-[#70263d]">{{ old('delivery_instructions') }}</textarea></div>
                         </div>
                     </section>
@@ -74,10 +76,10 @@
                     </div>
                     <div class="space-y-4 border-t border-black/10 px-5 py-5 text-sm">
                         <div class="flex justify-between gap-4"><span class="text-black/55">Items subtotal</span><span class="font-semibold">₦{{ number_format($subtotalMinor / 100, 2) }}</span></div>
-                        <div class="flex justify-between gap-4"><span class="text-black/55">Delivery</span><span class="text-right text-black/45">Confirmed before payment</span></div>
+                        <div class="flex justify-between gap-4"><span class="text-black/55">Delivery</span><span class="text-right text-black/45">Designer quote required unless collecting</span></div>
                         <div class="flex items-end justify-between gap-4 border-t border-black/10 pt-4"><span class="font-semibold">Items total</span><span class="text-xl font-bold">₦{{ number_format($subtotalMinor / 100, 2) }}</span></div>
-                        <button type="submit" class="w-full rounded bg-[#70263d] px-5 py-3.5 text-sm font-bold uppercase text-white transition hover:bg-[#5d1f34]">Place order</button>
-                        <p class="text-center text-xs leading-5 text-black/45">Payment is not charged yet. You will continue to payment after the order is created.</p>
+                        <button type="submit" class="w-full rounded bg-[#70263d] px-5 py-3.5 text-sm font-bold uppercase text-white transition hover:bg-[#5d1f34]">Continue order</button>
+                        <p class="text-center text-xs leading-5 text-black/45">Pickup orders can proceed to payment. For delivery, you will pay only after accepting the designer's route-specific quote.</p>
                     </div>
                 </aside>
             </form>

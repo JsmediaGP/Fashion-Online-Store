@@ -1,14 +1,22 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomerDeliveryConfirmationController;
+use App\Http\Controllers\CustomerDeliveryQuoteController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DesignerDeliveryConfirmationController;
+use App\Http\Controllers\DesignerDeliveryQuoteController;
 use App\Http\Controllers\DesignerOrderController;
+use App\Http\Controllers\DesignerOrderDispatchController;
 use App\Http\Controllers\DesignerOrderStatusController;
+use App\Http\Controllers\DesignerReviewController;
 use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
+use App\Http\Controllers\FulfilmentProofController;
 use App\Http\Controllers\OrderPaymentVerificationController;
 use App\Http\Controllers\PaymentInitiationController;
 use App\Http\Controllers\PaystackCallbackController;
@@ -38,6 +46,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account', AccountController::class)->name('account.overview');
     Route::get('account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
     Route::get('account/orders/{order}', [AccountOrderController::class, 'show'])->name('account.orders.show');
+    Route::get('account/notifications', [AccountNotificationController::class, 'index'])
+        ->name('account.notifications.index');
+    Route::post('account/notifications/read', [AccountNotificationController::class, 'markAllRead'])
+        ->name('account.notifications.read');
+    Route::post('account/notifications/{notification}/open', [AccountNotificationController::class, 'open'])
+        ->name('account.notifications.open');
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::livewire('cart', 'pages::cart.index')->name('cart.index');
     Route::get('checkout', [CheckoutController::class, 'index'])->name('checkout.index');
@@ -48,6 +62,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('account/orders/{order}/payment/verify', OrderPaymentVerificationController::class)
         ->middleware('throttle:10,1')
         ->name('account.orders.payment.verify');
+    Route::post('account/orders/{order}/delivery-quotes/{deliveryQuote}/accept', CustomerDeliveryQuoteController::class)
+        ->middleware('throttle:20,1')
+        ->name('account.orders.delivery-quotes.accept');
+    Route::post('account/orders/{order}/designer-orders/{designerOrder}/confirm-delivery', CustomerDeliveryConfirmationController::class)
+        ->middleware('throttle:10,1')
+        ->name('account.orders.delivery-confirmation.store');
+    Route::post('account/orders/{order}/designer-orders/{designerOrder}/review', DesignerReviewController::class)
+        ->middleware('throttle:10,1')
+        ->name('account.orders.reviews.store');
+    Route::get('fulfilments/{fulfilment}/proof', FulfilmentProofController::class)
+        ->middleware('throttle:30,1')
+        ->name('fulfilments.proof');
     Route::livewire('designer/application', 'pages::designer.apply')->name('designer.application');
     Route::get('designer/studio', DesignerStudioController::class)
         ->middleware(EnsureUserIsDesigner::class)
@@ -73,6 +99,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('designer/orders/{designerOrder}/status', DesignerOrderStatusController::class)
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.status.update');
+    Route::post('designer/orders/{designerOrder}/dispatch', DesignerOrderDispatchController::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:10,1'])
+        ->name('designer.orders.dispatch.store');
+    Route::post('designer/orders/{designerOrder}/confirm-delivery', DesignerDeliveryConfirmationController::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:5,1'])
+        ->name('designer.orders.delivery-confirmation.store');
+    Route::patch('designer/orders/{designerOrder}/delivery-quote', DesignerDeliveryQuoteController::class)
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.orders.delivery-quote.update');
 
     Route::middleware(EnsureUserCanReviewDesignerApplications::class)
         ->prefix('admin')

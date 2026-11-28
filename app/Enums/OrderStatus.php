@@ -4,6 +4,7 @@ namespace App\Enums;
 
 enum OrderStatus: string
 {
+    case AwaitingDeliveryQuote = 'awaiting_delivery_quote';
     case AwaitingPayment = 'awaiting_payment';
     case Confirmed = 'confirmed';
     case Processing = 'processing';
@@ -15,6 +16,7 @@ enum OrderStatus: string
     public function label(): string
     {
         return match ($this) {
+            self::AwaitingDeliveryQuote => 'Awaiting delivery quote',
             self::AwaitingPayment => 'Awaiting payment',
             self::Confirmed => 'Confirmed',
             self::Processing => 'Processing',

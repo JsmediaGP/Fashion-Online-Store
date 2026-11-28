@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -76,6 +77,24 @@ class DesignerOrder extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /** @return HasOne<DeliveryQuote, $this> */
+    public function deliveryQuote(): HasOne
+    {
+        return $this->hasOne(DeliveryQuote::class);
+    }
+
+    /** @return HasOne<OrderFulfilment, $this> */
+    public function fulfilment(): HasOne
+    {
+        return $this->hasOne(OrderFulfilment::class);
+    }
+
+    /** @return HasOne<DesignerReview, $this> */
+    public function review(): HasOne
+    {
+        return $this->hasOne(DesignerReview::class);
     }
 
     public function formattedTotal(): string

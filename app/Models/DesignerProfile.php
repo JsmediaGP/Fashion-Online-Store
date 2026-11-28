@@ -80,4 +80,10 @@ class DesignerProfile extends Model
     {
         return $this->hasMany(DesignerOrder::class);
     }
+
+    /** @return HasMany<DesignerReview, $this> */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(DesignerReview::class);
+    }
 }

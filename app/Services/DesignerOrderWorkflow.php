@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\DesignerOrder;
@@ -69,12 +68,9 @@ class DesignerOrderWorkflow
         return match ($designerOrder->status) {
             OrderStatus::Confirmed => [OrderStatus::Processing, OrderStatus::Cancelled],
             OrderStatus::Processing => [
-                $designerOrder->fulfilment_method === FulfilmentMethod::Delivery
-                    ? OrderStatus::Shipped
-                    : OrderStatus::ReadyForPickup,
+                ...($designerOrder->fulfilment_method->requiresQuote() ? [] : [OrderStatus::ReadyForPickup]),
                 OrderStatus::Cancelled,
             ],
-            OrderStatus::Shipped, OrderStatus::ReadyForPickup => [OrderStatus::Delivered],
             default => [],
         };
     }
@@ -91,7 +87,7 @@ class DesignerOrderWorkflow
         };
     }
 
-    private function synchronizeParentStatus(Order $order): void
+    public function synchronizeParentStatus(Order $order): void
     {
         /** @var Collection<int, OrderStatus> $statuses */
         $statuses = $order->designerOrders()->get(['status'])->map(
@@ -104,6 +100,7 @@ class DesignerOrderWorkflow
         $status = match (true) {
             $activeStatuses->isEmpty() => OrderStatus::Cancelled,
             $activeStatuses->every(fn (OrderStatus $item): bool => $item === OrderStatus::Delivered) => OrderStatus::Delivered,
+            $activeStatuses->contains(OrderStatus::AwaitingDeliveryQuote) => OrderStatus::AwaitingDeliveryQuote,
             $activeStatuses->contains(OrderStatus::AwaitingPayment) => OrderStatus::AwaitingPayment,
             $activeStatuses->contains(OrderStatus::Confirmed) => OrderStatus::Confirmed,
             $activeStatuses->every(fn (OrderStatus $item): bool => $item === OrderStatus::Shipped) => OrderStatus::Shipped,

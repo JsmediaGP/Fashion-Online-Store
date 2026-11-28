@@ -83,6 +83,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Order::class);
     }
 
+    /** @return HasMany<DesignerReview, $this> */
+    public function designerReviews(): HasMany
+    {
+        return $this->hasMany(DesignerReview::class);
+    }
+
     public function canReviewDesignerApplications(): bool
     {
         return $this->role->canReviewDesignerApplications();

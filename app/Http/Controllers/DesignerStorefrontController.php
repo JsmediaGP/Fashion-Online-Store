@@ -19,7 +19,12 @@ class DesignerStorefrontController extends Controller
         $designerProfile->load(['products' => fn ($query) => $query
             ->where('status', ProductStatus::Published)
             ->with(['category', 'primaryImage'])
-            ->latest('published_at')]);
+            ->latest('published_at'), 'reviews' => fn ($query) => $query
+            ->with('user:id,name')
+            ->latest('published_at')
+            ->limit(6)])
+            ->loadCount('reviews')
+            ->loadAvg('reviews', 'rating');
 
         return view('designers.show', compact('designerProfile'));
     }

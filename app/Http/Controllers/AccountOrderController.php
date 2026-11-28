@@ -44,7 +44,13 @@ class AccountOrderController extends Controller
         $order = Order::query()
             ->whereBelongsTo($user)
             ->where('order_number', $order)
-            ->with(['designerOrders.items', 'latestPayment'])
+            ->with([
+                'designerOrders.items',
+                'designerOrders.deliveryQuote',
+                'designerOrders.fulfilment',
+                'designerOrders.review',
+                'latestPayment',
+            ])
             ->firstOrFail();
 
         $paymentEmail = PaystackEmail::accepts($order->contact_email)

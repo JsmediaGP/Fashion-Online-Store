@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Http\Requests\UpdateDesignerOrderStatusRequest;
 use App\Models\User;
 use App\Services\DesignerOrderWorkflow;
+use App\Services\OrderFulfilmentService;
 use Illuminate\Http\RedirectResponse;
 
 class DesignerOrderStatusController extends Controller
@@ -14,6 +15,7 @@ class DesignerOrderStatusController extends Controller
         UpdateDesignerOrderStatusRequest $request,
         string $designerOrder,
         DesignerOrderWorkflow $workflow,
+        OrderFulfilmentService $fulfilment,
     ): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
@@ -23,11 +25,14 @@ class DesignerOrderStatusController extends Controller
             ->where('reference', $designerOrder)
             ->firstOrFail();
 
-        $workflow->transition(
-            $order,
-            OrderStatus::from($request->string('status')->toString()),
-            $request->safe()->only(['tracking_reference', 'fulfilment_note', 'cancellation_reason']),
-        );
+        $nextStatus = OrderStatus::from($request->string('status')->toString());
+        $data = $request->safe()->only(['tracking_reference', 'fulfilment_note', 'cancellation_reason']);
+
+        if ($nextStatus === OrderStatus::ReadyForPickup) {
+            $fulfilment->readyForPickup($order, $data);
+        } else {
+            $workflow->transition($order, $nextStatus, $data);
+        }
 
         return to_route('designer.orders.show', $order->reference)
             ->with('status', 'Order status updated successfully.');

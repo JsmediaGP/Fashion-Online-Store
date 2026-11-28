@@ -40,6 +40,9 @@
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('designer.orders.index')" :current="request()->routeIs('designer.orders.*')" wire:navigate>
                             {{ __('Orders') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="bell" :href="route('account.notifications.index')" :current="request()->routeIs('account.notifications.*')">
+                            {{ __('Notifications') }}@if(auth()->user()->unreadNotifications()->exists()) ({{ auth()->user()->unreadNotifications()->count() }})@endif
+                        </flux:sidebar.item>
                     @else
                         <flux:sidebar.item icon="document-text" :href="route('designer.application')" :current="request()->routeIs('designer.application')" wire:navigate>
                             {{ auth()->user()->designerApplication ? __('Designer application') : __('Become a designer') }}

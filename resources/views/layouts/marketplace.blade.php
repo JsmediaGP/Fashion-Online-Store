@@ -33,6 +33,10 @@
                 <div class="flex shrink-0 items-center gap-1 sm:gap-2">
                     @auth
                         @php($usesMarketplace = auth()->user()->role === \App\Enums\UserRole::Customer && auth()->user()->onboarding_path !== 'designer')
+                        <a href="{{ route('account.notifications.index') }}" class="relative flex size-10 items-center justify-center rounded-xl transition hover:bg-black/5" aria-label="Notifications">
+                            <flux:icon.bell class="size-5" />
+                            @if (auth()->user()->unreadNotifications()->exists())<span class="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-[#70263d] px-1 text-[0.6rem] font-bold leading-4 text-white">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif
+                        </a>
                         <a href="{{ $usesMarketplace ? route('account.overview') : route('dashboard') }}" class="hidden rounded-xl px-3 py-2 text-sm font-semibold transition hover:bg-black/5 md:flex md:items-center md:gap-2">
                             <flux:icon.user-circle class="size-5" />
                             <span>{{ $usesMarketplace ? 'My account' : 'Workspace' }}</span>

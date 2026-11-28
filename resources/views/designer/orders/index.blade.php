@@ -15,8 +15,8 @@
                 <p class="mt-3 text-3xl font-semibold text-zinc-950 dark:text-white">{{ $statusCounts->sum() }}</p>
             </div>
             <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="text-sm font-medium text-zinc-500">Awaiting payment</p>
-                <p class="mt-3 text-3xl font-semibold text-zinc-950 dark:text-white">{{ $statusCounts->get(App\Enums\OrderStatus::AwaitingPayment->value, 0) }}</p>
+                <p class="text-sm font-medium text-zinc-500">Needs delivery quote</p>
+                <p class="mt-3 text-3xl font-semibold text-zinc-950 dark:text-white">{{ $statusCounts->get(App\Enums\OrderStatus::AwaitingDeliveryQuote->value, 0) }}</p>
             </div>
             <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
                 <p class="text-sm font-medium text-zinc-500">Needs fulfilment</p>

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\DeliveryQuoteStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -41,11 +42,16 @@ class OrderService
 
             $this->validateFulfilmentMethods($groups, $methods);
 
+            $awaitingDeliveryQuote = collect($methods)->contains(
+                fn (mixed $method): bool => is_string($method)
+                    && FulfilmentMethod::from($method)->requiresQuote(),
+            );
+
             $subtotal = (int) $lines->sum(fn (array $line): int => $line['unit_price_minor'] * $line['item']->quantity);
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_number' => $this->uniqueOrderNumber(),
-                'status' => OrderStatus::AwaitingPayment,
+                'status' => $awaitingDeliveryQuote ? OrderStatus::AwaitingDeliveryQuote : OrderStatus::AwaitingPayment,
                 'payment_status' => PaymentStatus::Pending,
                 'currency' => 'NGN',
                 'subtotal_minor' => $subtotal,
@@ -71,13 +77,24 @@ class OrderService
                     'designer_profile_id' => $profile->id,
                     'reference' => $order->order_number.'-'.str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
                     'designer_brand_name' => $profile->brand_name,
-                    'status' => OrderStatus::AwaitingPayment,
+                    'status' => $method->requiresQuote() ? OrderStatus::AwaitingDeliveryQuote : OrderStatus::AwaitingPayment,
                     'fulfilment_method' => $method,
                     'subtotal_minor' => $designerSubtotal,
                     'delivery_fee_minor' => 0,
                     'total_minor' => $designerSubtotal,
                     'pickup_address' => $method === FulfilmentMethod::Pickup ? $profile->pickup_address : null,
                 ]);
+
+                if ($method->requiresQuote()) {
+                    $designerOrder->deliveryQuote()->create([
+                        'status' => DeliveryQuoteStatus::Requested,
+                        'fulfilment_method' => $method,
+                        'origin_state' => $profile->state,
+                        'origin_city' => $profile->city,
+                        'destination_state' => $data['state'],
+                        'destination_city' => $data['city'],
+                    ]);
+                }
 
                 foreach ($designerLines as $line) {
                     $this->createItemSnapshot($designerOrder, $line);
@@ -143,7 +160,7 @@ class OrderService
                 throw ValidationException::withMessages(["fulfilment_methods.{$profileId}" => "Choose fulfilment for {$profile->brand_name}."]);
             }
 
-            if ($method === FulfilmentMethod::Delivery && ! $profile->delivery_available) {
+            if ($method->requiresQuote() && ! $profile->delivery_available) {
                 throw ValidationException::withMessages(["fulfilment_methods.{$profileId}" => "{$profile->brand_name} does not offer delivery."]);
             }
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\NigeriaState;
+use App\Enums\OrderStatus;
 use App\Http\Requests\PlaceOrderRequest;
 use App\Models\CartItem;
 use App\Models\User;
@@ -37,6 +39,7 @@ class CheckoutController extends Controller
             'items' => $items,
             'designerGroups' => $items->groupBy(fn (CartItem $item): int => $item->variant->product->designer_profile_id),
             'subtotalMinor' => $items->sum(fn (CartItem $item): int => $item->subtotalMinor()),
+            'states' => NigeriaState::cases(),
         ]);
     }
 
@@ -46,7 +49,10 @@ class CheckoutController extends Controller
         $user = $request->user();
         $order = $orders->place($user, $request->validated());
 
-        return to_route('account.orders.show', $order->order_number)
-            ->with('status', 'Your order was created. Complete payment to send it to the designer.');
+        $message = $order->status === OrderStatus::AwaitingDeliveryQuote
+            ? 'Your order was created. The designer will send the delivery quote before payment.'
+            : 'Your order was created. Complete payment to send it to the designer.';
+
+        return to_route('account.orders.show', $order->order_number)->with('status', $message);
     }
 }

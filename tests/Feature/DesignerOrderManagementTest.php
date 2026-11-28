@@ -10,9 +10,12 @@ use App\Enums\PaymentStatus;
 use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
+use App\Models\OrderFulfilment;
 use App\Models\OrderItem;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DesignerOrderManagementTest extends TestCase
@@ -107,23 +110,28 @@ class DesignerOrderManagementTest extends TestCase
 
     public function test_delivery_order_can_be_shipped_with_customer_update(): void
     {
+        Storage::fake('local');
         $profile = $this->designerProfile('Ayo Stitches');
         [$order, $designerOrder] = $this->paidOrderFor($profile, status: OrderStatus::Processing);
 
         $this->actingAs($profile->user)
-            ->patch(route('designer.orders.status.update', $designerOrder->reference), [
-                'status' => OrderStatus::Shipped->value,
+            ->post(route('designer.orders.dispatch.store', $designerOrder->reference), [
+                'provider_name' => 'GIG Logistics',
                 'tracking_reference' => 'GIG-123456',
+                'expected_delivery_at' => now()->addDays(3)->toDateString(),
                 'fulfilment_note' => 'Your order is on its way.',
+                'dispatch_proof' => UploadedFile::fake()->image('waybill.jpg'),
             ])
             ->assertRedirect(route('designer.orders.show', $designerOrder->reference));
 
         $designerOrder->refresh();
+        $fulfilment = $designerOrder->fulfilment()->sole();
         $this->assertSame(OrderStatus::Shipped, $designerOrder->status);
         $this->assertSame('GIG-123456', $designerOrder->tracking_reference);
         $this->assertSame('Your order is on its way.', $designerOrder->fulfilment_note);
         $this->assertNotNull($designerOrder->shipped_at);
         $this->assertSame(OrderStatus::Shipped, $order->refresh()->status);
+        Storage::disk('local')->assertExists((string) $fulfilment->proof_path);
     }
 
     public function test_pickup_order_moves_to_ready_for_pickup_instead_of_shipped(): void
@@ -168,10 +176,11 @@ class DesignerOrderManagementTest extends TestCase
     {
         $profile = $this->designerProfile('Ayo Stitches');
         [$order, $designerOrder] = $this->paidOrderFor($profile, status: OrderStatus::Shipped);
+        OrderFulfilment::factory()->for($designerOrder)->create();
 
         $this->actingAs($profile->user)
-            ->patch(route('designer.orders.status.update', $designerOrder->reference), [
-                'status' => OrderStatus::Delivered->value,
+            ->post(route('designer.orders.delivery-confirmation.store', $designerOrder->reference), [
+                'confirmation_code' => '123456',
             ])
             ->assertRedirect(route('designer.orders.show', $designerOrder->reference));
 

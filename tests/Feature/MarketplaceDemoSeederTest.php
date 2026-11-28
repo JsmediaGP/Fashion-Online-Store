@@ -2,22 +2,26 @@
 
 namespace Tests\Feature;
 
+use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\UserRole;
+use App\Models\Cart;
 use App\Models\DesignerProfile;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\MarketplaceDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MarketplaceDemoSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_creates_repeatable_marketplace_demo_data(): void
+    public function test_creates_complete_marketplace_demo_scenarios(): void
     {
-        $this->seed(MarketplaceDemoSeeder::class);
         $this->seed(MarketplaceDemoSeeder::class);
 
         $designerProfiles = DesignerProfile::query()
@@ -25,23 +29,39 @@ class MarketplaceDemoSeederTest extends TestCase
             ->withCount('products')
             ->get();
         $products = Product::query()->where('slug', 'like', 'demo-%');
-        $multiVariantProduct = Product::query()
-            ->where('slug', 'like', 'demo-%')
-            ->has('variants', '>=', 6)
-            ->with('variants')
-            ->firstOrFail();
+        $personalShopper = User::query()->where('email', 'you@fashionhub.test')->firstOrFail();
+        $personalCart = Cart::query()->whereBelongsTo($personalShopper)->with('items')->firstOrFail();
+        $administrator = User::query()->where('email', 'admin@fashionhub.test')->firstOrFail();
 
-        $this->assertCount(10, $designerProfiles);
-        $this->assertSame([50], $designerProfiles->pluck('products_count')->unique()->values()->all());
-        $this->assertSame(500, $products->count());
-        $this->assertSame(500, (clone $products)->where('status', ProductStatus::Published)->count());
-        $this->assertSame(300, (clone $products)->has('variants', '>=', 6)->count());
-        $this->assertGreaterThan(1, $multiVariantProduct->variants->map->effectivePriceMinor()->unique()->count());
-        $this->assertSame(10, User::query()->where('role', UserRole::Designer)->where('email', 'like', 'designer%@fashionhub.test')->count());
-        $this->assertSame(3, User::query()->where('role', UserRole::Customer)->where('email', 'like', 'shopper%@fashionhub.test')->count());
+        $this->assertCount(5, $designerProfiles);
+        $this->assertSame([10], $designerProfiles->pluck('products_count')->unique()->values()->all());
+        $this->assertSame(50, $products->count());
+        $this->assertSame(50, (clone $products)->where('status', ProductStatus::Published)->count());
+        $this->assertSame(50, (clone $products)->has('images', '>=', 6)->count());
+        $this->assertGreaterThan(0, (clone $products)->has('images', '>=', 8)->count());
+        $this->assertSame(50, (clone $products)->has('variants', '>=', 6)->count());
+        $this->assertSame(5, User::query()->where('role', UserRole::Designer)->count());
+        $this->assertSame(3, User::query()->where('role', UserRole::Customer)->count());
+        $this->assertSame(1, User::query()->where('role', UserRole::Administrator)->count());
+        $this->assertSame(UserRole::Administrator, $administrator->role);
+        $this->assertTrue(Hash::check(MarketplaceDemoSeeder::PASSWORD, $administrator->password));
+
+        $this->assertCount(5, $personalCart->items);
+        $this->assertSame(0, $personalShopper->orders()->count());
+        $this->assertSame(1, Order::query()->where('status', OrderStatus::AwaitingPayment)->count());
+        $this->assertSame(1, Order::query()->where('status', OrderStatus::Confirmed)->count());
+        $this->assertSame(1, Order::query()->where('status', OrderStatus::Processing)->count());
+        $this->assertSame(1, Order::query()->where('status', OrderStatus::Shipped)->count());
+        $this->assertSame(1, Order::query()->where('status', OrderStatus::ReadyForPickup)->count());
+        $this->assertSame(1, Order::query()->where('status', OrderStatus::Delivered)->count());
+        $this->assertDatabaseCount('payment_transactions', 5);
+        $this->assertDatabaseCount('order_fulfilments', 3);
+        $this->assertDatabaseCount('designer_reviews', 1);
+        Storage::disk('public')->assertExists('products/demo-seed/designer-01/product-01/image-01.jpg');
+        Storage::disk('local')->assertExists('fulfilment-proofs/demo/dispatch-proof.jpg');
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('500 products');
+            ->assertSee('50 products');
     }
 }

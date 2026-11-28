@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Actions\Designers\ReviewDesignerApplication;
 use App\Actions\Designers\SubmitDesignerApplication;
+use App\Enums\DeliveryQuoteStatus;
 use App\Enums\FulfilmentMethod;
+use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Models\Category;
@@ -65,7 +67,9 @@ class CheckoutTest extends TestCase
             ->assertOk()
             ->assertSee($product->name)
             ->assertSee($profile->brand_name)
-            ->assertSee('Home delivery')
+            ->assertSee('Local rider')
+            ->assertSee('Terminal / park waybill')
+            ->assertSee('Courier / logistics')
             ->assertSee('Designer pickup')
             ->assertSee('₦90,000.00');
     }
@@ -78,7 +82,7 @@ class CheckoutTest extends TestCase
 
         $this->actingAs($customer)
             ->from(route('checkout.index'))
-            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::Delivery, [
+            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::LocalDelivery, [
                 'address_line_one' => null,
                 'city' => null,
                 'state' => null,
@@ -100,21 +104,31 @@ class CheckoutTest extends TestCase
         app(CartService::class)->add($customer, $variant, 2);
 
         $response = $this->actingAs($customer)
-            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::Delivery));
+            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::LocalDelivery));
 
         $order = Order::query()->sole();
         $response
             ->assertRedirect(route('account.orders.show', $order->order_number))
-            ->assertSessionHas('status', 'Your order was created. Complete payment to send it to the designer.');
+            ->assertSessionHas('status', 'Your order was created. The designer will send the delivery quote before payment.');
         $this->assertSame($customer->id, $order->user_id);
+        $this->assertSame(OrderStatus::AwaitingDeliveryQuote, $order->status);
         $this->assertSame(9000000, $order->subtotal_minor);
         $this->assertSame('customer@example.com', $order->contact_email);
         $this->assertDatabaseHas('designer_orders', [
             'order_id' => $order->id,
             'designer_profile_id' => $profile->id,
             'designer_brand_name' => 'Ayo Stitches',
-            'fulfilment_method' => FulfilmentMethod::Delivery->value,
+            'status' => OrderStatus::AwaitingDeliveryQuote->value,
+            'fulfilment_method' => FulfilmentMethod::LocalDelivery->value,
             'total_minor' => 9000000,
+        ]);
+        $this->assertDatabaseHas('delivery_quotes', [
+            'status' => DeliveryQuoteStatus::Requested->value,
+            'fulfilment_method' => FulfilmentMethod::LocalDelivery->value,
+            'origin_state' => 'Lagos',
+            'origin_city' => 'Ikeja',
+            'destination_state' => 'Lagos',
+            'destination_city' => 'Ikeja',
         ]);
         $this->assertDatabaseHas('order_items', [
             'product_id' => $product->id,
@@ -160,7 +174,7 @@ class CheckoutTest extends TestCase
 
         $this->actingAs($customer)
             ->from(route('checkout.index'))
-            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::Delivery))
+            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::LocalDelivery))
             ->assertRedirect(route('checkout.index'))
             ->assertSessionHasErrors(['cart' => 'Only 1 unit of Adire Wrap Dress is available.']);
 

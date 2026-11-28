@@ -12,7 +12,7 @@
                         <div class="pb-1">
                             <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#e5c28d]">Verified Nigerian designer</p>
                             <h1 class="mt-2 font-display text-4xl font-semibold sm:text-6xl">{{ $designerProfile->brand_name }}</h1>
-                            <p class="mt-2 text-sm text-white/75">{{ $designerProfile->city }}, {{ $designerProfile->state }}</p>
+                            <p class="mt-2 text-sm text-white/75">{{ $designerProfile->city }}, {{ $designerProfile->state }}@if($designerProfile->reviews_count) · <span class="text-amber-300">★ {{ number_format((float) $designerProfile->reviews_avg_rating, 1) }}</span> from {{ $designerProfile->reviews_count }} verified {{ Str::plural('order', $designerProfile->reviews_count) }}@endif</p>
                         </div>
                     </div>
                 </div>
@@ -43,6 +43,19 @@
                                         <div class="aspect-[3/4] overflow-hidden rounded-2xl bg-[#ebe5dd]">@if ($product->primaryImage)<img src="{{ asset('storage/'.$product->primaryImage->path) }}" alt="{{ $product->name }}" class="size-full object-cover transition duration-500 group-hover:scale-[1.03]" />@endif</div>
                                         <p class="mt-3 font-semibold">{{ $product->name }}</p><p class="mt-1 text-sm text-black/55">{{ $product->formattedPrice() }}</p>
                                     </a>
+                                @endforeach
+                            </div>
+                        @endif
+                    </section>
+
+                    <section class="mt-14 border-t border-black/10 pt-10">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Verified customers</p><h2 class="mt-2 font-display text-3xl font-semibold">Designer ratings</h2></div>@if($designerProfile->reviews_count)<p class="text-sm font-semibold"><span class="text-amber-500">★ {{ number_format((float) $designerProfile->reviews_avg_rating, 1) }}</span> · {{ $designerProfile->reviews_count }} {{ Str::plural('rating', $designerProfile->reviews_count) }}</p>@endif</div>
+                        @if ($designerProfile->reviews->isEmpty())
+                            <div class="mt-7 rounded-2xl border border-dashed border-black/15 px-6 py-10 text-center text-sm text-black/50">Verified customer ratings will appear after completed orders.</div>
+                        @else
+                            <div class="mt-7 grid gap-4 sm:grid-cols-2">
+                                @foreach ($designerProfile->reviews as $review)
+                                    <article class="rounded-2xl border border-black/10 bg-white p-5"><div class="flex items-start justify-between gap-4"><div><p class="font-semibold">{{ $review->user->name }}</p><p class="mt-1 text-xs text-black/40">Verified purchase · {{ $review->published_at->format('d M Y') }}</p></div><p class="shrink-0 text-amber-500">{{ str_repeat('★', $review->rating) }}<span class="text-black/10">{{ str_repeat('★', 5 - $review->rating) }}</span></p></div>@if($review->comment)<p class="mt-4 text-sm leading-6 text-black/60">{{ $review->comment }}</p>@endif</article>
                                 @endforeach
                             </div>
                         @endif

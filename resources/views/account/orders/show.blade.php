@@ -1,6 +1,7 @@
 <x-layouts::account :title="'Order '.$order->order_number">
     @if (session('status'))<div class="mb-5 rounded border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">{{ session('status') }}</div>@endif
     @if (session('payment_error'))<div class="mb-5 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ session('payment_error') }}</div>@endif
+    @error('delivery_quote')<div class="mb-5 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ $message }}</div>@enderror
 
     <div class="mb-5 rounded-md bg-white px-5 py-5 shadow-sm sm:px-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div><a href="{{ route('account.orders.index') }}" class="text-sm font-semibold text-[#70263d]">My orders</a><h1 class="mt-2 text-2xl font-semibold text-[#211c19]">Order {{ $order->order_number }}</h1><p class="mt-1 text-sm text-black/50">Placed {{ $order->placed_at->format('d M Y, g:i A') }}</p></div><div class="sm:text-right"><span class="inline-flex rounded-full bg-[#f4ecdf] px-3 py-1.5 text-sm font-semibold text-[#8b5e3c]">{{ $order->status->label() }}</span><p class="mt-2 text-sm text-black/50">Payment: {{ $order->payment_status->label() }}</p></div></div>
@@ -16,6 +17,66 @@
                             <div class="flex gap-4 px-5 py-4"><div class="size-20 shrink-0 overflow-hidden rounded bg-[#eee9e3]">@if ($item->image_path)<img src="{{ asset('storage/'.$item->image_path) }}" alt="{{ $item->product_name }}" class="size-full object-cover" />@endif</div><div class="min-w-0 flex-1"><p class="font-medium">{{ $item->product_name }}</p><p class="mt-1 text-sm text-black/45">Size {{ $item->size }} · {{ $item->color_name }} · Qty {{ $item->quantity }}</p><p class="mt-2 font-semibold">₦{{ number_format($item->line_total_minor / 100, 2) }}</p></div></div>
                         @endforeach
                     </div>
+                    @if ($designerOrder->deliveryQuote)
+                        @php($quote = $designerOrder->deliveryQuote)
+                        <div class="border-t border-black/10 bg-[#fcf9f5] px-5 py-5">
+                            <div class="flex items-start justify-between gap-4"><div><p class="text-xs font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Delivery quote</p><h3 class="mt-1 font-semibold">{{ $designerOrder->fulfilment_method->label() }}</h3></div><span class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#70263d]">{{ $quote->status->label() }}</span></div>
+                            <p class="mt-3 text-sm text-black/55">{{ $quote->origin_city }}, {{ $quote->origin_state }} → {{ $quote->destination_city }}, {{ $quote->destination_state }}</p>
+                            @if ($quote->status === \App\Enums\DeliveryQuoteStatus::Requested)
+                                <p class="mt-3 text-sm leading-6 text-black/60">The designer is confirming the route, provider and actual cost. Payment will open after you accept the quote.</p>
+                            @else
+                                <div class="mt-4 grid gap-2 text-sm sm:grid-cols-2"><p><span class="text-black/45">Provider</span><br><strong>{{ $quote->provider_name }}</strong></p><p><span class="text-black/45">Estimate</span><br><strong>{{ $quote->estimated_min_days }}–{{ $quote->estimated_max_days }} days</strong></p>@if($quote->destination_terminal)<p class="sm:col-span-2"><span class="text-black/45">Collection terminal</span><br><strong>{{ $quote->destination_terminal }}</strong></p>@endif</div>
+                                <div class="mt-4 space-y-2 border-t border-black/10 pt-4 text-sm"><div class="flex justify-between"><span class="text-black/50">Transport</span><span>₦{{ number_format($quote->delivery_fee_minor / 100, 2) }}</span></div><div class="flex justify-between"><span class="text-black/50">Packaging</span><span>₦{{ number_format($quote->packaging_fee_minor / 100, 2) }}</span></div><div class="flex justify-between pt-1 font-bold"><span>Total delivery</span><span>{{ $quote->formattedTotal() }}</span></div></div>
+                                @if ($quote->designer_note)<p class="mt-3 text-sm leading-6 text-black/55">{{ $quote->designer_note }}</p>@endif
+                                @if ($quote->status === \App\Enums\DeliveryQuoteStatus::Quoted)
+                                    <p class="mt-3 text-xs text-black/45">Valid until {{ $quote->expires_at?->format('d M Y') }}</p>
+                                    <form method="POST" action="{{ route('account.orders.delivery-quotes.accept', [$order->order_number, $quote->id]) }}" class="mt-4">@csrf<button type="submit" class="w-full rounded bg-[#70263d] px-4 py-3 text-sm font-bold text-white hover:bg-[#5d1f34]">Accept delivery quote</button></form>
+                                @endif
+                            @endif
+                        </div>
+                    @endif
+                    @if ($designerOrder->fulfilment)
+                        @php($fulfilment = $designerOrder->fulfilment)
+                        <div class="border-t border-black/10 bg-white px-5 py-5">
+                            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                                <div><p class="text-xs font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">{{ $fulfilment->dispatched_at ? 'Shipment details' : 'Pickup handover' }}</p><h3 class="mt-1 font-semibold">{{ $fulfilment->provider_name ?: $designerOrder->fulfilment_method->label() }}</h3></div>
+                                @if ($fulfilment->expected_delivery_at)<span class="rounded-full bg-[#f4ecdf] px-3 py-1 text-xs font-semibold text-[#8b5e3c]">Expected {{ $fulfilment->expected_delivery_at->format('d M Y') }}</span>@endif
+                            </div>
+                            @if ($fulfilment->tracking_reference || $fulfilment->waybill_number)
+                                <dl class="mt-4 grid gap-3 text-sm sm:grid-cols-2">@if($fulfilment->tracking_reference)<div><dt class="text-black/45">Tracking reference</dt><dd class="mt-1 font-semibold">{{ $fulfilment->tracking_reference }}</dd></div>@endif @if($fulfilment->waybill_number)<div><dt class="text-black/45">Waybill number</dt><dd class="mt-1 font-semibold">{{ $fulfilment->waybill_number }}</dd></div>@endif</dl>
+                            @endif
+                            @if ($fulfilment->proof_path)<a href="{{ route('fulfilments.proof', $fulfilment->id) }}" class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#70263d]"><flux:icon.document-arrow-down class="size-4" /> Download dispatch proof</a>@endif
+
+                            @if (in_array($designerOrder->status, [\App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::ReadyForPickup], true))
+                                <div class="mt-5 rounded border border-[#70263d]/15 bg-[#fcf6f8] px-4 py-4">
+                                    <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#70263d]">Private handover code</p>
+                                    <p class="mt-2 font-mono text-3xl font-bold tracking-[0.28em] text-[#211c19]">{{ $fulfilment->confirmation_code }}</p>
+                                    <p class="mt-2 text-xs leading-5 text-black/50">Give this code only after receiving and checking your order. You may also confirm receipt yourself below.</p>
+                                </div>
+                                <form method="POST" action="{{ route('account.orders.delivery-confirmation.store', [$order->order_number, $designerOrder->reference]) }}" class="mt-4">@csrf<button type="submit" class="w-full rounded bg-[#211c19] px-4 py-3 text-sm font-bold text-white hover:bg-black">I have received this order</button></form>
+                            @elseif ($fulfilment->confirmed_at)
+                                <p class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700"><flux:icon.check-circle class="size-5" /> Receipt confirmed {{ $fulfilment->confirmed_at->format('d M Y, g:i A') }}</p>
+                            @endif
+                        </div>
+                    @endif
+                    @if ($designerOrder->status === \App\Enums\OrderStatus::Delivered)
+                        <div class="border-t border-black/10 bg-[#faf9f7] px-5 py-5">
+                            @if ($designerOrder->review)
+                                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Your verified rating</p>
+                                <p class="mt-2 text-xl tracking-wider text-amber-500">{{ str_repeat('★', $designerOrder->review->rating) }}<span class="text-black/15">{{ str_repeat('★', 5 - $designerOrder->review->rating) }}</span></p>
+                                @if($designerOrder->review->comment)<p class="mt-3 text-sm leading-6 text-black/60">{{ $designerOrder->review->comment }}</p>@endif
+                            @else
+                                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Rate {{ $designerOrder->designer_brand_name }}</p>
+                                <h3 class="mt-1 font-semibold">How was your order?</h3>
+                                @error('rating')<p class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p>@enderror
+                                <form method="POST" action="{{ route('account.orders.reviews.store', [$order->order_number, $designerOrder->reference]) }}" class="mt-4 space-y-4">@csrf
+                                    <fieldset><legend class="text-sm font-semibold">Rating</legend><div class="mt-2 flex flex-wrap gap-2">@foreach(range(5, 1) as $rating)<label class="cursor-pointer"><input type="radio" name="rating" value="{{ $rating }}" class="peer sr-only" @checked((int) old('rating') === $rating) required><span class="inline-flex rounded border border-black/15 bg-white px-3 py-2 text-sm font-bold peer-checked:border-[#70263d] peer-checked:bg-[#fcf6f8] peer-checked:text-[#70263d]">{{ $rating }} ★</span></label>@endforeach</div></fieldset>
+                                    <div><label for="review_comment_{{ $designerOrder->id }}" class="text-sm font-semibold">Review <span class="font-normal text-black/40">(optional)</span></label><textarea id="review_comment_{{ $designerOrder->id }}" name="comment" rows="3" maxlength="1000" class="mt-2 w-full rounded border border-black/20 bg-white px-3.5 py-3 text-sm outline-none focus:border-[#70263d] focus:ring-2 focus:ring-[#70263d]/15">{{ old('comment') }}</textarea></div>
+                                    <button type="submit" class="rounded bg-[#70263d] px-5 py-3 text-sm font-bold text-white hover:bg-[#5d1f34]">Publish verified rating</button>
+                                </form>
+                            @endif
+                        </div>
+                    @endif
                     @if ($designerOrder->fulfilment_method === \App\Enums\FulfilmentMethod::Pickup)<div class="border-t border-black/10 bg-[#faf9f7] px-5 py-4 text-sm"><strong class="block">Pickup location</strong><span class="mt-1 block text-black/55">{{ $designerOrder->pickup_address ?: 'The designer will confirm the pickup location.' }}</span></div>@endif
                     @if ($designerOrder->tracking_reference || $designerOrder->fulfilment_note || $designerOrder->cancellation_reason)
                         <div class="border-t border-black/10 bg-[#faf9f7] px-5 py-4 text-sm">
@@ -29,7 +90,9 @@
         </div>
 
         <aside class="rounded-md bg-white shadow-sm lg:sticky lg:top-36">
-            @if ($order->payment_status !== \App\Enums\PaymentStatus::Paid && $order->status === \App\Enums\OrderStatus::AwaitingPayment)
+            @if ($order->status === \App\Enums\OrderStatus::AwaitingDeliveryQuote)
+                <div class="border-b border-amber-200 bg-amber-50 px-5 py-5"><p class="text-sm font-bold uppercase tracking-wide text-amber-900">Delivery quote required</p><p class="mt-2 text-sm leading-6 text-amber-800">Review and accept each designer's delivery quote before payment becomes available.</p></div>
+            @elseif ($order->payment_status !== \App\Enums\PaymentStatus::Paid && $order->status === \App\Enums\OrderStatus::AwaitingPayment)
                 <div class="border-b border-black/10 bg-[#fcf6f8] px-5 py-5">
                     <p class="text-sm font-bold uppercase tracking-wide text-[#70263d]">Payment required</p>
                     <p class="mt-2 text-sm leading-6 text-black/60">Pay securely through Paystack before the designers begin fulfilment.</p>
@@ -78,7 +141,7 @@
                 <div class="border-b border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">Payment confirmed</div>
             @endif
             <div class="border-b border-black/10 px-5 py-4"><h2 class="font-semibold uppercase">Order summary</h2></div>
-            <div class="space-y-4 px-5 py-5 text-sm"><div class="flex justify-between gap-3"><span class="text-black/50">Items subtotal</span><span class="font-semibold">₦{{ number_format($order->subtotal_minor / 100, 2) }}</span></div><div class="flex justify-between gap-3"><span class="text-black/50">Delivery</span><span class="text-right text-black/50">Pending confirmation</span></div><div class="flex justify-between gap-3 border-t border-black/10 pt-4"><span class="font-semibold">Total so far</span><span class="text-lg font-bold">{{ $order->formattedTotal() }}</span></div></div>
+            <div class="space-y-4 px-5 py-5 text-sm"><div class="flex justify-between gap-3"><span class="text-black/50">Items subtotal</span><span class="font-semibold">₦{{ number_format($order->subtotal_minor / 100, 2) }}</span></div><div class="flex justify-between gap-3"><span class="text-black/50">Delivery</span><span class="text-right font-semibold">{{ $order->status === \App\Enums\OrderStatus::AwaitingDeliveryQuote ? 'Pending quote' : '₦'.number_format($order->delivery_fee_minor / 100, 2) }}</span></div><div class="flex justify-between gap-3 border-t border-black/10 pt-4"><span class="font-semibold">Total</span><span class="text-lg font-bold">{{ $order->formattedTotal() }}</span></div></div>
             <div class="border-t border-black/10 px-5 py-5 text-sm"><h3 class="font-semibold">Contact</h3><p class="mt-2 text-black/55">{{ $order->contact_name }}<br>{{ $order->contact_phone }}<br>{{ $order->contact_email }}</p>@if ($order->address_line_one)<h3 class="mt-5 font-semibold">Delivery address</h3><p class="mt-2 text-black/55">{{ $order->address_line_one }}@if($order->address_line_two), {{ $order->address_line_two }}@endif<br>{{ $order->city }}, {{ $order->state }}</p>@endif</div>
         </aside>
     </div>
