@@ -2,7 +2,7 @@
     <div class="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:py-10">
         <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Order management</p>
+                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Order management</p>
                 <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Orders</h1>
                 <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Review purchases and move every paid order through fulfilment.</p>
             </div>
@@ -31,9 +31,9 @@
 
         <section class="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex gap-2 overflow-x-auto border-b border-zinc-200 px-5 py-4 dark:border-zinc-700">
-                <a href="{{ route('designer.orders.index') }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $selectedStatus ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' : 'bg-[#70263d] text-white' }}">All</a>
+                <a href="{{ route('designer.orders.index') }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $selectedStatus ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' : 'bg-[#0B3D2E] text-white' }}">All</a>
                 @foreach (\App\Enums\OrderStatus::cases() as $status)
-                    <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $selectedStatus === $status ? 'bg-[#70263d] text-white' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' }}">{{ $status->label() }}</a>
+                    <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $selectedStatus === $status ? 'bg-[#0B3D2E] text-white' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' }}">{{ $status->label() }}</a>
                 @endforeach
             </div>
 

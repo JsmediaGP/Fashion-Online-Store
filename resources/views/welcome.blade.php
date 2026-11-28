@@ -11,12 +11,12 @@
 
         <header class="relative z-20 border-b border-plum-900/10 bg-ivory/95 backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 lg:px-8">
-                <a href="{{ route('home') }}" class="flex items-center gap-3" aria-label="FashionHub NG home">
+                <a href="{{ route('home') }}" class="flex items-center gap-3" aria-label="Asonex home">
                     <span class="flex size-11 items-center justify-center rounded-full bg-plum-900 text-saffron-400">
                         <x-app-logo-icon class="size-7" />
                     </span>
                     <span>
-                        <span class="block font-display text-xl font-semibold leading-none tracking-tight">FashionHub</span>
+                        <span class="asonex-wordmark block text-xl leading-none">Asonex</span>
                         <span class="mt-1 block text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-clay-600">Nigeria</span>
                     </span>
                 </a>
@@ -189,7 +189,7 @@
                 <div>
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-3">
                         <span class="flex size-10 items-center justify-center rounded-full bg-plum-900 text-saffron-400"><x-app-logo-icon class="size-6" /></span>
-                        <span class="font-display text-2xl font-semibold">FashionHub NG</span>
+                        <span class="asonex-wordmark text-2xl">Asonex</span>
                     </a>
                     <p class="mt-4 max-w-md text-sm leading-6 text-plum-900/60">A trusted marketplace for ready-to-wear and made-to-measure fashion by Nigerian designers.</p>
                 </div>
@@ -201,7 +201,7 @@
                 </div>
             </div>
             <div class="mx-auto mt-10 flex max-w-7xl flex-col gap-2 border-t border-plum-900/10 pt-6 text-xs text-plum-900/45 sm:flex-row sm:justify-between">
-                <p>&copy; {{ now()->year }} FashionHub NG. Working brand name pending availability review.</p>
+                <p>&copy; {{ now()->year }} Asonex. Nigerian fashion, thoughtfully connected.</p>
                 <p>Photography: Abdullahi Santuraki, Okiki Onipede and Taiye Salawu via Pexels.</p>
             </div>
         </footer>

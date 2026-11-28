@@ -131,7 +131,7 @@ class MarketplaceDemoSeeder extends Seeder
     private function superAdministrator(string $password): void
     {
         User::query()->create([
-            'name' => 'FashionHub Super Admin',
+            'name' => 'Asonex Super Admin',
             'email' => 'admin@fashionhub.test',
             'password' => $password,
             'phone' => '+2348000000001',

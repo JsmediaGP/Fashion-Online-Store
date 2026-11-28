@@ -32,7 +32,7 @@ class OrderReadyForPickup extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your FashionHub order is ready for pickup')
+            ->subject('Your Asonex order is ready for pickup')
             ->greeting('Your order is ready')
             ->line("{$this->brandName} has prepared {$this->designerOrderReference} for pickup.")
             ->line('Open the order in your account for the pickup location and private handover code.')

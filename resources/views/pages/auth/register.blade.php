@@ -1,10 +1,10 @@
 @php($isDesigner = request()->query('type') === 'designer')
 
 <x-layouts::auth :title="$isDesigner ? __('Join as a designer') : __('Create your account')">
-    <div class="auth-editorial-surface flex flex-col gap-6 [--color-accent:#70263d] [--color-accent-content:#70263d] [--color-accent-foreground:#ffffff]">
+    <div class="auth-editorial-surface flex flex-col gap-6 [--color-accent:#0B3D2E] [--color-accent-content:#0B3D2E] [--color-accent-foreground:#ffffff]">
         <div class="grid grid-cols-2 rounded-xl border border-[#ded9d2] bg-[#eeebe6] p-1 text-sm font-semibold">
-            <a href="{{ route('register') }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'text-[#6f6863] hover:text-[#201c1a]' : 'bg-[#201c1a] text-white shadow-sm' }}">Shop fashion</a>
-            <a href="{{ route('register', ['type' => 'designer']) }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'bg-[#201c1a] text-white shadow-sm' : 'text-[#6f6863] hover:text-[#201c1a]' }}">Sell as a designer</a>
+            <a href="{{ route('register') }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'text-[#555555] hover:text-[#1B1B1B]' : 'bg-[#0B3D2E] text-white shadow-sm' }}">Shop fashion</a>
+            <a href="{{ route('register', ['type' => 'designer']) }}" class="rounded-lg px-3 py-2.5 text-center transition {{ $isDesigner ? 'bg-[#0B3D2E] text-white shadow-sm' : 'text-[#555555] hover:text-[#1B1B1B]' }}">Sell as a designer</a>
         </div>
 
         <x-auth-header
@@ -16,7 +16,7 @@
         <x-auth-session-status class="text-center" :status="session('status')" />
 
         @unless ($isDesigner)
-            <a href="{{ route('auth.google.redirect') }}" class="flex w-full items-center justify-center gap-3 rounded-xl border border-[#d8d2cb] bg-white px-4 py-3 text-sm font-semibold text-[#201c1a] shadow-sm transition hover:border-[#9e938a] hover:bg-[#fdfcfb]">
+            <a href="{{ route('auth.google.redirect') }}" class="flex w-full items-center justify-center gap-3 rounded-xl border border-[#d8d2cb] bg-white px-4 py-3 text-sm font-semibold text-[#1B1B1B] shadow-sm transition hover:border-[#9e938a] hover:bg-[#fdfcfb]">
                 <x-google-icon class="size-5" />
                 Sign up with Google
             </a>
@@ -86,10 +86,10 @@
         </form>
 
         @if ($isDesigner)
-            <p class="rounded-xl border border-[#dfd2c3] bg-[#f2ece4] px-4 py-3 text-sm leading-6 text-[#675345]">Designer accounts are reviewed before products or custom services can be published. Creating an account does not guarantee approval.</p>
+            <p class="rounded-xl border border-asonex-gold/30 bg-asonex-gold/10 px-4 py-3 text-sm leading-6 text-asonex-charcoal">Designer accounts are reviewed before products or custom services can be published. Creating an account does not guarantee approval.</p>
         @endif
 
-        <div class="space-x-1 text-center text-sm text-[#6f6863] rtl:space-x-reverse">
+        <div class="space-x-1 text-center text-sm text-[#555555] rtl:space-x-reverse">
             <span>{{ __('Already have an account?') }}</span>
             <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
         </div>

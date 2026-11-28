@@ -151,13 +151,13 @@ new #[Title('Designer application')] class extends Component {
     @else
         <div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
             <aside class="lg:sticky lg:top-8 lg:self-start">
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Designer onboarding</p>
+                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Designer onboarding</p>
                 <h1 class="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight text-zinc-950 sm:text-5xl dark:text-white">Bring your fashion business online.</h1>
                 <p class="mt-5 text-base leading-7 text-zinc-600 dark:text-zinc-300">Tell us about your brand, your experience and the kind of work you create. We review every designer before they can sell.</p>
 
                 <div class="mt-8 space-y-5 border-t border-zinc-200 pt-7 dark:border-zinc-700">
                     <div class="flex gap-4">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#201c1a] text-sm font-bold text-white">1</span>
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1B1B1B] text-sm font-bold text-white">1</span>
                         <div><p class="font-semibold text-zinc-900 dark:text-white">Complete your profile</p><p class="mt-1 text-sm leading-6 text-zinc-500">Business details, categories and portfolio.</p></div>
                     </div>
                     <div class="flex gap-4">
@@ -201,8 +201,8 @@ new #[Title('Designer application')] class extends Component {
                     <p class="mt-1 text-sm text-zinc-500">Select every category that genuinely represents your work.</p>
                     <div class="mt-5 grid gap-3 sm:grid-cols-2">
                         @foreach ($categoryOptions as $category)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 has-checked:border-[#70263d] has-checked:bg-[#fbf5f8] has-checked:text-[#5e263f] dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500 dark:has-checked:border-rose-700 dark:has-checked:bg-rose-950/30">
-                                <input wire:model="categories" type="checkbox" value="{{ $category }}" class="size-4 rounded border-zinc-300 text-[#70263d] focus:ring-[#70263d]" />
+                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 has-checked:border-[#0B3D2E] has-checked:bg-[#fbf5f8] has-checked:text-[#5e263f] dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500 dark:has-checked:border-rose-700 dark:has-checked:bg-rose-950/30">
+                                <input wire:model="categories" type="checkbox" value="{{ $category }}" class="size-4 rounded border-zinc-300 text-[#0B3D2E] focus:ring-[#0B3D2E]" />
                                 {{ $category }}
                             </label>
                         @endforeach

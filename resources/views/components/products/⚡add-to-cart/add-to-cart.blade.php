@@ -13,7 +13,7 @@
         @foreach ($this->variants as $variant)
             <label wire:key="product-variant-{{ $variant->id }}" @class([
                 'relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition',
-                'border-[#70263d] bg-[#fbf2f5] ring-1 ring-[#70263d]' => (int) $form->variantId === $variant->id,
+                'border-[#0B3D2E] bg-[#fbf2f5] ring-1 ring-[#0B3D2E]' => (int) $form->variantId === $variant->id,
                 'border-black/10 hover:border-black/30' => (int) $form->variantId !== $variant->id && $variant->stock_quantity > 0,
                 'cursor-not-allowed border-black/5 bg-black/[0.03] opacity-55' => $variant->stock_quantity < 1,
             ])>
@@ -50,6 +50,6 @@
             </div>
         </div>
         <flux:error name="form.quantity" class="mt-3" />
-        <p wire:loading wire:target="add" class="mt-3 text-sm font-medium text-[#70263d]">Adding your selection…</p>
+        <p wire:loading wire:target="add" class="mt-3 text-sm font-medium text-[#0B3D2E]">Adding your selection…</p>
     @endif
 </div>

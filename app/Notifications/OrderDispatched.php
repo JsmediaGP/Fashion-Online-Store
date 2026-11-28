@@ -32,7 +32,7 @@ class OrderDispatched extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Your FashionHub order has been dispatched')
+            ->subject('Your Asonex order has been dispatched')
             ->greeting('Your order is on the way')
             ->line("{$this->brandName} has dispatched {$this->designerOrderReference}.")
             ->line('Track the shipment in your account and keep your private handover code secure until you receive the order.')

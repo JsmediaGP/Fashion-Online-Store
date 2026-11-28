@@ -42,7 +42,7 @@ class AuthenticationTest extends TestCase
         $this->post(route('login.store'), [
             'email' => $designer->email,
             'password' => 'password',
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertRedirect(route('designer.studio', absolute: false));
 
         $this->assertAuthenticatedAs($designer);
     }
@@ -56,13 +56,13 @@ class AuthenticationTest extends TestCase
             ->assertRedirect(route('home'));
     }
 
-    public function test_designer_can_open_the_internal_dashboard(): void
+    public function test_designer_is_redirected_from_the_internal_dashboard_to_their_studio(): void
     {
         $designer = User::factory()->designer()->create();
 
         $this->actingAs($designer)
             ->get(route('dashboard'))
-            ->assertOk();
+            ->assertRedirect(route('designer.studio'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

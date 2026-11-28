@@ -13,11 +13,11 @@ class LandingPageTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('FashionHub')
+            ->assertSee('Asonex')
             ->assertSee('Products from Nigerian designers')
             ->assertSee('Ready-to-wear')
             ->assertSee('Made-to-order')
-            ->assertSee('Sell on FashionHub');
+            ->assertSee('Sell on Asonex');
     }
 
     public function test_designer_registration_has_a_distinct_onboarding_experience(): void

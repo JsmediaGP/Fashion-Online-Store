@@ -6,7 +6,7 @@
 
         <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <a href="{{ route('designer.orders.index') }}" class="text-sm font-semibold text-[#70263d]">All orders</a>
+                <a href="{{ route('designer.orders.index') }}" class="text-sm font-semibold text-[#0B3D2E]">All orders</a>
                 <h1 class="mt-3 font-display text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-white">{{ $designerOrder->reference }}</h1>
                 <p class="mt-2 text-sm text-zinc-500">Marketplace order {{ $designerOrder->order->order_number }} · {{ $designerOrder->order->placed_at->format('d M Y, g:i A') }}</p>
             </div>
@@ -76,7 +76,7 @@
                     <h2 class="font-display text-xl font-semibold text-zinc-950 dark:text-white">Fulfilment action</h2>
 
                     @if ($designerOrder->status === \App\Enums\OrderStatus::AwaitingDeliveryQuote)
-                        <div class="mt-5 rounded-xl bg-[#fcf6f8] p-4 text-sm leading-6 text-[#70263d] dark:bg-[#70263d]/20 dark:text-[#f2c8d5]">
+                        <div class="mt-5 rounded-xl bg-[#fcf6f8] p-4 text-sm leading-6 text-[#0B3D2E] dark:bg-[#0B3D2E]/20 dark:text-[#f2c8d5]">
                             Confirm the actual route and cost. The customer cannot pay until they accept this quote.
                         </div>
                         @error('delivery_quote')<p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{{ $message }}</p>@enderror
@@ -108,14 +108,14 @@
                             </div>
                             <div><label for="expires_at" class="text-sm font-semibold text-zinc-900 dark:text-white">Quote valid until</label><input id="expires_at" name="expires_at" type="date" value="{{ old('expires_at', $designerOrder->deliveryQuote?->expires_at?->format('Y-m-d') ?? now()->addDays(3)->format('Y-m-d')) }}" required class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />@error('expires_at')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div><label for="designer_note" class="text-sm font-semibold text-zinc-900 dark:text-white">Customer note <span class="font-normal text-zinc-400">(optional)</span></label><textarea id="designer_note" name="designer_note" rows="3" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">{{ old('designer_note', $designerOrder->deliveryQuote?->designer_note) }}</textarea></div>
-                            <button type="submit" class="w-full rounded-xl bg-[#70263d] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5d1f34]">Send delivery quote</button>
+                            <button type="submit" class="w-full rounded-xl bg-[#0B3D2E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#082F24]">Send delivery quote</button>
                         </form>
                     @elseif ($designerOrder->status === \App\Enums\OrderStatus::AwaitingPayment)
                         <div class="mt-5 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                             Payment has not been confirmed. You can review this order now, but fulfilment actions remain locked.
                         </div>
                     @elseif ($designerOrder->status === \App\Enums\OrderStatus::Processing && $designerOrder->fulfilment_method->requiresQuote())
-                        <div class="mt-5 rounded-xl bg-[#fcf6f8] p-4 text-sm leading-6 text-[#70263d] dark:bg-[#70263d]/20 dark:text-[#f2c8d5]">Record the actual dispatch information and upload the waybill or handover evidence. The customer will receive a private six-digit confirmation code.</div>
+                        <div class="mt-5 rounded-xl bg-[#fcf6f8] p-4 text-sm leading-6 text-[#0B3D2E] dark:bg-[#0B3D2E]/20 dark:text-[#f2c8d5]">Record the actual dispatch information and upload the waybill or handover evidence. The customer will receive a private six-digit confirmation code.</div>
                         @error('dispatch')<p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{{ $message }}</p>@enderror
                         <form method="POST" action="{{ route('designer.orders.dispatch.store', $designerOrder->reference) }}" enctype="multipart/form-data" class="mt-5 space-y-4">@csrf
                             <div><label for="dispatch_provider" class="text-sm font-semibold text-zinc-900 dark:text-white">Rider, park or logistics provider</label><input id="dispatch_provider" name="provider_name" value="{{ old('provider_name', $designerOrder->deliveryQuote?->provider_name) }}" required class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />@error('provider_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
@@ -124,7 +124,7 @@
                             <div><label for="expected_delivery_at" class="text-sm font-semibold text-zinc-900 dark:text-white">Expected delivery date</label><input id="expected_delivery_at" name="expected_delivery_at" type="date" min="{{ now()->toDateString() }}" value="{{ old('expected_delivery_at') }}" required class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />@error('expected_delivery_at')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div><label for="dispatch_proof" class="text-sm font-semibold text-zinc-900 dark:text-white">Dispatch or waybill proof</label><input id="dispatch_proof" name="dispatch_proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="mt-2 block w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" /><p class="mt-1 text-xs text-zinc-500">JPG, PNG, WebP or PDF. Maximum 5 MB. Stored privately.</p>@error('dispatch_proof')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div><label for="dispatch_note" class="text-sm font-semibold text-zinc-900 dark:text-white">Customer update <span class="font-normal text-zinc-400">(optional)</span></label><textarea id="dispatch_note" name="fulfilment_note" rows="3" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">{{ old('fulfilment_note') }}</textarea></div>
-                            <button type="submit" class="w-full rounded-xl bg-[#70263d] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5d1f34]">Record dispatch and notify customer</button>
+                            <button type="submit" class="w-full rounded-xl bg-[#0B3D2E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#082F24]">Record dispatch and notify customer</button>
                         </form>
                         <details class="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-700"><summary class="cursor-pointer text-sm font-semibold text-red-600">Cancel this order</summary><form method="POST" action="{{ route('designer.orders.status.update', $designerOrder->reference) }}" class="mt-4 space-y-3">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><textarea name="cancellation_reason" rows="3" required class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" placeholder="Explain the cancellation to the customer."></textarea><button type="submit" class="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-700">Cancel order</button></form></details>
                     @elseif (in_array($designerOrder->status, [\App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::ReadyForPickup], true))
@@ -133,16 +133,16 @@
                                 @if($designerOrder->fulfilment->provider_name)<p><span class="text-zinc-500">Provider:</span> <strong>{{ $designerOrder->fulfilment->provider_name }}</strong></p>@endif
                                 @if($designerOrder->fulfilment->tracking_reference)<p><span class="text-zinc-500">Tracking:</span> <strong>{{ $designerOrder->fulfilment->tracking_reference }}</strong></p>@endif
                                 @if($designerOrder->fulfilment->waybill_number)<p><span class="text-zinc-500">Waybill:</span> <strong>{{ $designerOrder->fulfilment->waybill_number }}</strong></p>@endif
-                                @if($designerOrder->fulfilment->proof_path)<a href="{{ route('fulfilments.proof', $designerOrder->fulfilment->id) }}" class="inline-flex font-bold text-[#70263d] dark:text-[#f2c8d5]">Download dispatch proof</a>@endif
+                                @if($designerOrder->fulfilment->proof_path)<a href="{{ route('fulfilments.proof', $designerOrder->fulfilment->id) }}" class="inline-flex font-bold text-[#0B3D2E] dark:text-[#f2c8d5]">Download dispatch proof</a>@endif
                             </div>
                         @endif
                         <div class="mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">At handover, ask the customer for the private six-digit code shown in their account. Do not ask for it before they receive the order.</div>
-                        <form method="POST" action="{{ route('designer.orders.delivery-confirmation.store', $designerOrder->reference) }}" class="mt-5 space-y-4">@csrf<div><label for="confirmation_code" class="text-sm font-semibold text-zinc-900 dark:text-white">Customer handover code</label><input id="confirmation_code" name="confirmation_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 font-mono text-xl tracking-[0.25em] dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />@error('confirmation_code')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div><button type="submit" class="w-full rounded-xl bg-[#70263d] px-4 py-3 text-sm font-bold text-white">Confirm handover</button></form>
+                        <form method="POST" action="{{ route('designer.orders.delivery-confirmation.store', $designerOrder->reference) }}" class="mt-5 space-y-4">@csrf<div><label for="confirmation_code" class="text-sm font-semibold text-zinc-900 dark:text-white">Customer handover code</label><input id="confirmation_code" name="confirmation_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 font-mono text-xl tracking-[0.25em] dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />@error('confirmation_code')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div><button type="submit" class="w-full rounded-xl bg-[#0B3D2E] px-4 py-3 text-sm font-bold text-white">Confirm handover</button></form>
                     @elseif ($availableTransitions === [])
                         <div class="mt-5 rounded-xl bg-zinc-100 p-4 text-sm leading-6 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                             This order has reached its final status. No further action is required.
                         </div>
-                        @if ($designerOrder->review)<div class="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-700"><p class="text-xs font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Verified customer rating</p><p class="mt-2 text-xl text-amber-500">{{ str_repeat('★', $designerOrder->review->rating) }}<span class="text-zinc-200 dark:text-zinc-700">{{ str_repeat('★', 5 - $designerOrder->review->rating) }}</span></p>@if($designerOrder->review->comment)<p class="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $designerOrder->review->comment }}</p>@endif</div>@endif
+                        @if ($designerOrder->review)<div class="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-700"><p class="text-xs font-bold uppercase tracking-[0.14em] text-[#6A0D2B]">Verified customer rating</p><p class="mt-2 text-xl text-amber-500">{{ str_repeat('★', $designerOrder->review->rating) }}<span class="text-zinc-200 dark:text-zinc-700">{{ str_repeat('★', 5 - $designerOrder->review->rating) }}</span></p>@if($designerOrder->review->comment)<p class="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $designerOrder->review->comment }}</p>@endif</div>@endif
                     @else
                         @error('status')<p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{{ $message }}</p>@enderror
 
@@ -156,7 +156,7 @@
                                     @if ($nextStatus === \App\Enums\OrderStatus::Shipped)
                                         <div>
                                             <label for="tracking_reference" class="text-sm font-semibold text-zinc-900 dark:text-white">Tracking reference <span class="font-normal text-zinc-400">(optional)</span></label>
-                                            <input id="tracking_reference" name="tracking_reference" value="{{ old('tracking_reference') }}" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm text-zinc-950 focus:border-[#70263d] focus:ring-[#70263d] dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />
+                                            <input id="tracking_reference" name="tracking_reference" value="{{ old('tracking_reference') }}" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm text-zinc-950 focus:border-[#0B3D2E] focus:ring-[#0B3D2E] dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" />
                                             @error('tracking_reference')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                                         </div>
                                     @endif
@@ -164,12 +164,12 @@
                                     @if (in_array($nextStatus, [\App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::ReadyForPickup], true))
                                         <div>
                                             <label for="fulfilment_note" class="text-sm font-semibold text-zinc-900 dark:text-white">Customer update <span class="font-normal text-zinc-400">(optional)</span></label>
-                                            <textarea id="fulfilment_note" name="fulfilment_note" rows="3" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm text-zinc-950 focus:border-[#70263d] focus:ring-[#70263d] dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">{{ old('fulfilment_note') }}</textarea>
+                                            <textarea id="fulfilment_note" name="fulfilment_note" rows="3" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm text-zinc-950 focus:border-[#0B3D2E] focus:ring-[#0B3D2E] dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">{{ old('fulfilment_note') }}</textarea>
                                             @error('fulfilment_note')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                                         </div>
                                     @endif
 
-                                    <button type="submit" class="w-full rounded-xl bg-[#70263d] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#5d1f34]">
+                                    <button type="submit" class="w-full rounded-xl bg-[#0B3D2E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#082F24]">
                                         {{ match ($nextStatus) {
                                             \App\Enums\OrderStatus::Processing => 'Start processing',
                                             \App\Enums\OrderStatus::Shipped => 'Mark as shipped',
@@ -199,8 +199,8 @@
                     @endif
                 </section>
 
-                <section class="rounded-3xl bg-[#201c1a] p-6 text-white">
-                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#c7a06a]">Order progress</p>
+                <section class="rounded-3xl bg-[#1B1B1B] p-6 text-white">
+                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#D4AF37]">Order progress</p>
                     <div class="mt-5 space-y-4 text-sm">
                         <div class="flex items-center justify-between gap-3"><span class="text-white/60">Confirmed</span><span>{{ $designerOrder->confirmed_at?->format('d M, g:i A') ?: '—' }}</span></div>
                         <div class="flex items-center justify-between gap-3"><span class="text-white/60">Processing</span><span>{{ $designerOrder->processing_at?->format('d M, g:i A') ?: '—' }}</span></div>

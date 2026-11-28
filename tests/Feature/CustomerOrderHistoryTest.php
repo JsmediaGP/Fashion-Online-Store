@@ -58,14 +58,31 @@ class CustomerOrderHistoryTest extends TestCase
         OrderItem::factory()->for($designerOrder)->create([
             'product_name' => 'Adire Wrap Dress',
         ]);
+        OrderItem::factory()->for($designerOrder)->create([
+            'product_name' => 'Linen Two-Piece Set',
+        ]);
+        $secondDesignerOrder = DesignerOrder::factory()->for($order)->create([
+            'designer_brand_name' => 'Threaded Tales',
+            'reference' => 'FH-DETAIL-3003-02',
+        ]);
+        OrderItem::factory()->for($secondDesignerOrder)->create([
+            'product_name' => 'Cotton Everyday Shirt',
+        ]);
 
-        $this->actingAs($customer)
+        $response = $this->actingAs($customer)
             ->get(route('account.orders.show', $order->order_number))
             ->assertOk()
             ->assertSee('FH-DETAIL-3003')
             ->assertSee('Ayo Stitches')
+            ->assertSee('Threaded Tales')
+            ->assertSee('2 items')
+            ->assertSee('1 item')
             ->assertSee('Adire Wrap Dress')
+            ->assertSee('Linen Two-Piece Set')
+            ->assertSee('Cotton Everyday Shirt')
             ->assertSee('Ada Customer');
+
+        $this->assertSame(2, substr_count((string) $response->getContent(), '<details '));
     }
 
     public function test_customer_cannot_view_another_customers_order(): void

@@ -45,7 +45,7 @@ class AccountOrderController extends Controller
             ->whereBelongsTo($user)
             ->where('order_number', $order)
             ->with([
-                'designerOrders.items',
+                'designerOrders.items.review',
                 'designerOrders.deliveryQuote',
                 'designerOrders.fulfilment',
                 'designerOrders.review',

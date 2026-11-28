@@ -81,11 +81,11 @@ new #[Title('Designer applications')] class extends Component {
 <div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
     <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Marketplace operations</p>
+            <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Marketplace operations</p>
             <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Designer applications</h1>
             <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Review every designer before they can open a studio or sell.</p>
         </div>
-        <div class="rounded-2xl bg-[#201c1a] px-5 py-4 text-white">
+        <div class="rounded-2xl bg-[#1B1B1B] px-5 py-4 text-white">
             <p class="text-sm text-white/60">Awaiting decision</p>
             <p class="mt-1 text-3xl font-semibold">{{ $counts['under_review'] }}</p>
         </div>
@@ -93,8 +93,8 @@ new #[Title('Designer applications')] class extends Component {
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         @foreach ($filters as $value => $label)
-            <button wire:click="setStatus('{{ $value }}')" type="button" class="rounded-2xl border p-4 text-left transition {{ $status === $value ? 'border-[#70263d] bg-[#fbf5f8] ring-1 ring-[#70263d] dark:bg-rose-950/20' : 'border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900' }}">
-                <span class="block text-sm font-medium {{ $status === $value ? 'text-[#70263d] dark:text-rose-300' : 'text-zinc-500' }}">{{ $label }}</span>
+            <button wire:click="setStatus('{{ $value }}')" type="button" class="rounded-2xl border p-4 text-left transition {{ $status === $value ? 'border-[#0B3D2E] bg-[#fbf5f8] ring-1 ring-[#0B3D2E] dark:bg-rose-950/20' : 'border-zinc-200 bg-white hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900' }}">
+                <span class="block text-sm font-medium {{ $status === $value ? 'text-[#0B3D2E] dark:text-rose-300' : 'text-zinc-500' }}">{{ $label }}</span>
                 <span class="mt-2 block text-2xl font-semibold text-zinc-950 dark:text-white">{{ $counts[$value] }}</span>
             </button>
         @endforeach
@@ -140,7 +140,7 @@ new #[Title('Designer applications')] class extends Component {
                                 <span>Submitted {{ $application->submitted_at?->diffForHumans() }}</span>
                             </div>
                         </div>
-                        <span class="text-sm font-semibold text-[#70263d]">Review application</span>
+                        <span class="text-sm font-semibold text-[#0B3D2E]">Review application</span>
                     </a>
                 @endforeach
             </div>

@@ -190,7 +190,7 @@ new #[Title('Business profile')] class extends Component {
 
         <div class="flex items-center gap-3">
             @if ($this->profile->is_published)
-                <a href="{{ route('designers.show', $this->profile) }}" target="_blank" class="text-sm font-semibold text-[#70263d] hover:underline">View storefront</a>
+                <a href="{{ route('designers.show', $this->profile) }}" target="_blank" class="text-sm font-semibold text-[#0B3D2E] hover:underline">View storefront</a>
             @endif
             <flux:button wire:click="togglePublished" variant="{{ $this->profile->is_published ? 'filled' : 'primary' }}">
                 {{ $this->profile->is_published ? 'Unpublish' : 'Publish storefront' }}
@@ -241,7 +241,7 @@ new #[Title('Business profile')] class extends Component {
                         <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Categories</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($categoryOptions as $category)
-                                <label class="cursor-pointer rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 has-checked:border-[#70263d] has-checked:bg-[#fbf5f8] has-checked:text-[#70263d] dark:border-zinc-700 dark:text-zinc-300">
+                                <label class="cursor-pointer rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 has-checked:border-[#0B3D2E] has-checked:bg-[#fbf5f8] has-checked:text-[#0B3D2E] dark:border-zinc-700 dark:text-zinc-300">
                                     <input wire:model="categories" type="checkbox" value="{{ $category }}" class="sr-only" />{{ $category }}
                                 </label>
                             @endforeach
@@ -271,12 +271,12 @@ new #[Title('Business profile')] class extends Component {
                 <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Services and fulfilment</h2>
                 <div class="mt-6 grid gap-4 sm:grid-cols-2">
                     <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="offers_ready_to_wear" type="checkbox" class="mr-2 size-4 rounded text-[#70263d]" />
+                        <input wire:model="offers_ready_to_wear" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Ready-to-wear</span>
                         <p class="mt-2 text-sm leading-6 text-zinc-500">Sell finished pieces in standard sizes.</p>
                     </label>
                     <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="offers_custom_orders" type="checkbox" class="mr-2 size-4 rounded text-[#70263d]" />
+                        <input wire:model="offers_custom_orders" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Custom orders</span>
                         <p class="mt-2 text-sm leading-6 text-zinc-500">Accept made-to-measure requests.</p>
                     </label>
@@ -290,11 +290,11 @@ new #[Title('Business profile')] class extends Component {
 
                 <div class="mt-7 grid gap-4 sm:grid-cols-2">
                     <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="delivery_available" type="checkbox" class="mr-2 size-4 rounded text-[#70263d]" />
+                        <input wire:model="delivery_available" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Home delivery</span>
                     </label>
                     <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="pickup_available" type="checkbox" class="mr-2 size-4 rounded text-[#70263d]" />
+                        <input wire:model="pickup_available" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Customer pickup</span>
                     </label>
                 </div>
@@ -320,7 +320,7 @@ new #[Title('Business profile')] class extends Component {
 
         <aside class="xl:sticky xl:top-8 xl:self-start">
             <div class="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                <div class="aspect-[16/8] bg-[#201c1a]">
+                <div class="aspect-[16/8] bg-[#1B1B1B]">
                     @if ($this->coverImageUrl())
                         <img src="{{ $this->coverImageUrl() }}" alt="" class="size-full object-cover" />
                     @endif
@@ -330,7 +330,7 @@ new #[Title('Business profile')] class extends Component {
                         @if ($this->logoUrl())
                             <img src="{{ $this->logoUrl() }}" alt="" class="size-full object-cover" />
                         @else
-                            <div class="flex size-full items-center justify-center font-display text-2xl font-semibold text-[#70263d]">{{ str($brand_name)->substr(0, 1)->upper() }}</div>
+                            <div class="flex size-full items-center justify-center font-display text-2xl font-semibold text-[#0B3D2E]">{{ str($brand_name)->substr(0, 1)->upper() }}</div>
                         @endif
                     </div>
                     <h3 class="mt-4 font-display text-2xl font-semibold text-zinc-950 dark:text-white">{{ $brand_name ?: 'Your business name' }}</h3>

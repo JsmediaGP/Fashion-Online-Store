@@ -11,7 +11,10 @@ class ProductController extends Controller
 {
     public function show(Product $product): View
     {
-        $product->load(['designerProfile', 'category', 'images', 'variants' => fn ($query) => $query->where('is_active', true)]);
+        $product->load(['designerProfile', 'category', 'images', 'variants' => fn ($query) => $query->where('is_active', true)])
+            ->loadCount('reviews')
+            ->loadAvg('reviews', 'rating')
+            ->loadSum('paidOrderItems as sold_count', 'quantity');
 
         abort_unless(
             $product->status === ProductStatus::Published

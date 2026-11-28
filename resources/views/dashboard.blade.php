@@ -12,7 +12,7 @@
     <div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
         <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">{{ $isDesigner ? 'Designer account' : 'Your account' }}</p>
+                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">{{ $isDesigner ? 'Designer account' : 'Your account' }}</p>
                 <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Welcome, {{ Str::before($user->name, ' ') }}.</h1>
                 <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">{{ $isDesigner ? 'Manage your fashion business from one place.' : 'Discover Nigerian fashion and keep track of what matters to you.' }}</p>
             </div>
@@ -50,10 +50,10 @@
                             <flux:button :href="route('designer.application')" variant="filled" class="mt-7" wire:navigate>View decision</flux:button>
                         @endif
                     </div>
-                    <div class="relative min-h-64 bg-[#201c1a] p-8 text-white lg:min-h-full">
-                        <div class="absolute inset-0 opacity-15" style="background: radial-gradient(circle at 80% 20%, #c7a06a 0, transparent 42%), radial-gradient(circle at 20% 90%, #70263d 0, transparent 44%);"></div>
+                    <div class="relative min-h-64 bg-[#1B1B1B] p-8 text-white lg:min-h-full">
+                        <div class="absolute inset-0 opacity-15" style="background: radial-gradient(circle at 80% 20%, #D4AF37 0, transparent 42%), radial-gradient(circle at 20% 90%, #0B3D2E 0, transparent 44%);"></div>
                         <div class="relative flex h-full flex-col justify-between">
-                            <x-app-logo-icon class="size-12 text-[#c7a06a]" />
+                            <x-app-logo-icon class="size-12 text-[#D4AF37]" />
                             <div>
                                 <p class="font-display text-3xl font-semibold">Designed here.<br />Worn everywhere.</p>
                                 <p class="mt-3 text-sm leading-6 text-white/60">A curated marketplace for independent Nigerian fashion.</p>
@@ -78,7 +78,7 @@
             </div>
         @endif
 
-        <section class="rounded-3xl border border-zinc-200 bg-[#f8f6f2] p-6 sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
+        <section class="rounded-3xl border border-zinc-200 bg-[#F7F3E8] p-6 sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Marketplace preview</h2>

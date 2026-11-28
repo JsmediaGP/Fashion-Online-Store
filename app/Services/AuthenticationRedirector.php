@@ -9,6 +9,10 @@ class AuthenticationRedirector
 {
     public function destination(User $user): string
     {
+        if ($user->role === UserRole::Designer) {
+            return route('designer.studio');
+        }
+
         return $this->usesMarketplace($user)
             ? route('home')
             : route('dashboard');

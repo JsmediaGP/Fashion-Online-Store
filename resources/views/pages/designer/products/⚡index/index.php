@@ -26,6 +26,9 @@ new #[Title('Products')] class extends Component {
     public function products(): Collection
     {
         return Auth::user()->designerProfile->products()
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withSum('paidOrderItems as sold_count', 'quantity')
             ->with(['category', 'primaryImage', 'variants'])
             ->when($this->status !== 'all', fn ($query) => $query->where('status', $this->status))
             ->latest()

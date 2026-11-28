@@ -18,7 +18,10 @@ class DesignerStorefrontController extends Controller
 
         $designerProfile->load(['products' => fn ($query) => $query
             ->where('status', ProductStatus::Published)
-            ->with(['category', 'primaryImage'])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withSum('paidOrderItems as sold_count', 'quantity')
+            ->with(['designerProfile', 'category', 'images', 'variants' => fn ($query) => $query->where('is_active', true)])
             ->latest('published_at'), 'reviews' => fn ($query) => $query
             ->with('user:id,name')
             ->latest('published_at')

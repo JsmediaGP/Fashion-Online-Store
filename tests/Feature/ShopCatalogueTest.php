@@ -4,10 +4,15 @@ namespace Tests\Feature;
 
 use App\Actions\Designers\ReviewDesignerApplication;
 use App\Actions\Designers\SubmitDesignerApplication;
+use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Models\Category;
+use App\Models\DesignerOrder;
+use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductReview;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -93,6 +98,49 @@ class ShopCatalogueTest extends TestCase
 
         $this->get(route('shop', ['min_price' => 40000, 'max_price' => 50000]))->assertSee($product->name);
         $this->get(route('shop', ['max_price' => 30000]))->assertDontSee($product->name);
+    }
+
+    public function test_catalogue_displays_variant_price_range_verified_rating_sold_quantity_and_image_slider(): void
+    {
+        $product = $this->publishedProduct();
+        $product->variants()->create([
+            'sku' => 'AYO-DRESS-L-GOLD',
+            'size' => 'L',
+            'color_name' => 'Gold',
+            'color_hex' => '#D4AF37',
+            'price_minor' => 5500000,
+            'stock_quantity' => 5,
+            'low_stock_threshold' => 2,
+            'is_active' => true,
+        ]);
+        $product->images()->create([
+            'path' => 'products/test/dress-back.jpg',
+            'alt_text' => 'Back of Adire dress',
+            'sort_order' => 1,
+            'is_primary' => false,
+        ]);
+        $customer = User::factory()->create();
+        $order = Order::factory()->for($customer)->create(['payment_status' => PaymentStatus::Paid]);
+        $designerOrder = DesignerOrder::factory()->for($order)->create();
+        $orderItem = OrderItem::factory()->for($designerOrder)->create([
+            'product_id' => $product->id,
+            'quantity' => 3,
+        ]);
+        ProductReview::factory()->forPurchase($orderItem, $customer, $product)->create(['rating' => 4]);
+
+        $this->get(route('shop'))
+            ->assertOk()
+            ->assertSee('₦45,000.00 – ₦55,000.00')
+            ->assertSee('★ 4.0')
+            ->assertSee('3 sold')
+            ->assertSee('Next image');
+
+        $this->get(route('products.show', $product))
+            ->assertOk()
+            ->assertSee('₦45,000.00 – ₦55,000.00')
+            ->assertSee('1 rating')
+            ->assertSee('3 sold')
+            ->assertSee('Product image gallery');
     }
 
     private function publishedProduct(int $stock = 8): Product

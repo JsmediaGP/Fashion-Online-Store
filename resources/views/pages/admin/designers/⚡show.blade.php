@@ -117,7 +117,7 @@ new #[Title('Review designer application')] class extends Component {
                     <div class="sm:col-span-2">
                         <p class="text-sm font-medium text-zinc-500">Portfolio</p>
                         @if ($application->portfolio_url)
-                            <a href="{{ $application->portfolio_url }}" target="_blank" rel="noopener noreferrer nofollow" class="mt-2 inline-flex text-sm font-semibold text-[#70263d] underline underline-offset-4">Open portfolio in a new tab</a>
+                            <a href="{{ $application->portfolio_url }}" target="_blank" rel="noopener noreferrer nofollow" class="mt-2 inline-flex text-sm font-semibold text-[#0B3D2E] underline underline-offset-4">Open portfolio in a new tab</a>
                         @else
                             <p class="mt-2 text-sm text-zinc-500">No portfolio link was provided.</p>
                         @endif
@@ -130,7 +130,7 @@ new #[Title('Review designer application')] class extends Component {
                 <div class="mt-6 space-y-6">
                     @foreach ($this->history() as $event)
                         <div class="grid grid-cols-[0.75rem_1fr] gap-4">
-                            <span class="mt-1.5 size-3 rounded-full bg-[#70263d]"></span>
+                            <span class="mt-1.5 size-3 rounded-full bg-[#0B3D2E]"></span>
                             <div>
                                 <p class="font-semibold text-zinc-900 dark:text-white">{{ str($event->event)->after('designer_application.')->replace('_', ' ')->headline() }}</p>
                                 <p class="mt-1 text-sm text-zinc-500">{{ $event->actor?->name ?? 'System' }} · {{ $event->created_at->format('j M Y, g:i A') }}</p>
@@ -147,7 +147,7 @@ new #[Title('Review designer application')] class extends Component {
         <aside class="xl:sticky xl:top-8 xl:self-start">
             @if ($isReviewable)
                 <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Review decision</p>
+                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#6A0D2B]">Review decision</p>
                     <h2 class="mt-3 font-display text-2xl font-semibold text-zinc-950 dark:text-white">Make a careful decision</h2>
                     <p class="mt-2 text-sm leading-6 text-zinc-500">Notes are required when requesting changes or rejecting. They are visible to the applicant.</p>
 
@@ -165,7 +165,7 @@ new #[Title('Review designer application')] class extends Component {
                 </div>
             @else
                 <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Decision recorded</p>
+                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#6A0D2B]">Decision recorded</p>
                     <h2 class="mt-3 font-display text-2xl font-semibold text-zinc-950 dark:text-white">{{ $application->status->label() }}</h2>
                     @if ($application->reviewer)
                         <p class="mt-2 text-sm leading-6 text-zinc-500">Reviewed by {{ $application->reviewer->name }} on {{ $application->reviewed_at?->format('j F Y, g:i A') }}.</p>

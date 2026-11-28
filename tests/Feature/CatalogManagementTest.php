@@ -106,6 +106,8 @@ class CatalogManagementTest extends TestCase
             ->assertSee('Drafts')
             ->assertSee('Unfinished Ankara Set')
             ->assertSee('Published Adire Dress')
+            ->assertSee('☆ 0 ratings')
+            ->assertSee('0 sold')
             ->set('status', 'draft')
             ->assertSee('Unfinished Ankara Set')
             ->assertSee('Continue draft')

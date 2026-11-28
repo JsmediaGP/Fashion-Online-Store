@@ -79,7 +79,7 @@ new #[Title('Product categories')] class extends Component {
 
 <div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
     <header>
-        <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Catalogue setup</p>
+        <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Catalogue setup</p>
         <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Product categories</h1>
         <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Control how designers organise products and how customers browse.</p>
     </header>

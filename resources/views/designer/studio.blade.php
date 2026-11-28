@@ -2,11 +2,11 @@
     <div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
         <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#8b5e3c]">Designer studio</p>
+                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Designer studio</p>
                 <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $profile->brand_name }}</h1>
                 <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Your workspace for collections, custom requests and orders.</p>
             </div>
-            <div class="flex gap-3">
+            <div class="flex flex-wrap gap-3">
                 @if ($profile->is_published)
                     <flux:button :href="route('designers.show', $profile)" variant="filled" target="_blank">View storefront</flux:button>
                 @endif
@@ -48,8 +48,8 @@
                 </div>
             </section>
 
-            <aside class="rounded-3xl bg-[#201c1a] p-6 text-white sm:p-8">
-                <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#c7a06a]">Your storefront</p>
+            <aside class="rounded-3xl bg-[#1B1B1B] p-6 text-white sm:p-8">
+                <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#D4AF37]">Your storefront</p>
                 <h2 class="mt-4 font-display text-3xl font-semibold">A professional home for your brand.</h2>
                 <p class="mt-4 text-sm leading-6 text-white/65">Your public page will bring together your story, ready-to-wear pieces and made-to-measure services.</p>
                 <div class="mt-8 border-t border-white/10 pt-5 text-sm text-white/50">
@@ -63,7 +63,7 @@
         </div>
 
         <section class="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="flex items-center justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-700">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-700">
                 <div>
                     <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Recent orders</h2>
                     <p class="mt-1 text-sm text-zinc-500">The latest purchases assigned to your brand.</p>
@@ -87,7 +87,7 @@
                             <div class="text-sm text-zinc-500">{{ $order->order->placed_at->format('d M Y, g:i A') }}</div>
                             <div class="sm:text-right">
                                 <p class="font-semibold text-zinc-950 dark:text-white">{{ $order->formattedTotal() }}</p>
-                                <p class="mt-1 text-sm text-[#8b5e3c]">{{ $order->status->label() }}</p>
+                                <p class="mt-1 text-sm text-[#6A0D2B]">{{ $order->status->label() }}</p>
                             </div>
                         </a>
                     @endforeach

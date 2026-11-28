@@ -25,12 +25,12 @@ class DashboardTest extends TestCase
         $response->assertRedirect(route('home'));
     }
 
-    public function test_designer_can_visit_the_dashboard(): void
+    public function test_designer_is_redirected_to_their_studio(): void
     {
         $designer = User::factory()->designer()->create();
 
         $this->actingAs($designer)
             ->get(route('dashboard'))
-            ->assertOk();
+            ->assertRedirect(route('designer.studio'));
     }
 }

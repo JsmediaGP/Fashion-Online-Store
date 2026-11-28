@@ -19,7 +19,10 @@ class ShopController extends Controller
     {
         $filters = $this->filters($request);
         $products = $this->publishedProducts()
-            ->with(['designerProfile', 'category', 'primaryImage', 'variants' => fn ($query) => $query->where('is_active', true)])
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating')
+            ->withSum('paidOrderItems as sold_count', 'quantity')
+            ->with(['designerProfile', 'category', 'images', 'variants' => fn ($query) => $query->where('is_active', true)])
             ->when($filters['q'] !== '', function (Builder $query) use ($filters): void {
                 $search = '%'.$filters['q'].'%';
                 $query->where(function (Builder $query) use ($search): void {
@@ -78,11 +81,16 @@ class ShopController extends Controller
         ];
     }
 
+    /** @return Builder<Product> */
     private function publishedProducts(): Builder
     {
         return $this->applyPublishedScope(Product::query());
     }
 
+    /**
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
     private function applyPublishedScope(Builder $query): Builder
     {
         return $query

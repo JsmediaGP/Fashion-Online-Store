@@ -22,6 +22,7 @@ use App\Http\Controllers\PaymentInitiationController;
 use App\Http\Controllers\PaystackCallbackController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
 use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
 use App\Http\Middleware\EnsureUserIsDesigner;
@@ -71,6 +72,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('account/orders/{order}/designer-orders/{designerOrder}/review', DesignerReviewController::class)
         ->middleware('throttle:10,1')
         ->name('account.orders.reviews.store');
+    Route::post('account/orders/{order}/items/{item}/review', ProductReviewController::class)
+        ->middleware('throttle:10,1')
+        ->whereNumber('item')
+        ->name('account.orders.product-reviews.store');
     Route::get('fulfilments/{fulfilment}/proof', FulfilmentProofController::class)
         ->middleware('throttle:30,1')
         ->name('fulfilments.proof');

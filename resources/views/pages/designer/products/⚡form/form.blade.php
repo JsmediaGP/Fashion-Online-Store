@@ -129,7 +129,7 @@
                     <span class="mt-1 text-sm text-zinc-500">JPG, PNG or WebP · maximum 5 MB each</span>
                     <input wire:model="form.images" type="file" accept="image/png,image/jpeg,image/webp" multiple class="sr-only" />
                 </label>
-                <div wire:loading.flex wire:target="form.images" class="mt-3 items-center gap-2 text-sm font-medium text-[#70263d]"><span class="size-2 animate-pulse rounded-full bg-[#70263d]"></span>Uploading and preparing previews…</div>
+                <div wire:loading.flex wire:target="form.images" class="mt-3 items-center gap-2 text-sm font-medium text-[#0B3D2E]"><span class="size-2 animate-pulse rounded-full bg-[#0B3D2E]"></span>Uploading and preparing previews…</div>
                 <p x-cloak x-show="imageUploadFailed" class="mt-3 text-sm font-medium text-red-600">The image could not be uploaded. Please use a JPG, PNG or WebP image smaller than 5 MB and try again.</p>
                 @error('form.images') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
                 @error('form.images.*') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
@@ -137,14 +137,14 @@
         </div>
 
         <aside class="h-fit rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm lg:sticky lg:top-8 dark:border-zinc-700 dark:bg-zinc-900">
-            <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#8b5e3c]">Publishing</p>
+            <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#6A0D2B]">Publishing</p>
             <h2 class="mt-3 font-display text-2xl font-semibold text-zinc-950 dark:text-white">Publish your product</h2>
             <p class="mt-2 text-sm leading-6 text-zinc-500">Save a private draft at any time. Publish when the details, pricing and at least one image are ready.</p>
             <div class="mt-6 space-y-3">
                 <flux:button wire:click="saveDraft" wire:confirm="{{ $product?->status === \App\Enums\ProductStatus::Published ? 'Unpublish this product and save it as a draft?' : 'Save this product as a draft?' }}" wire:loading.attr="disabled" wire:target="form.images,saveDraft,publish" x-bind:disabled="uploadingImages" type="button" variant="filled" class="w-full">{{ $product?->status === \App\Enums\ProductStatus::Published ? 'Unpublish to draft' : 'Save draft' }}</flux:button>
                 <flux:button wire:click="publish" wire:confirm="Publish this product directly to your storefront?" wire:loading.attr="disabled" wire:target="form.images,saveDraft,publish" x-bind:disabled="uploadingImages" type="button" variant="primary" class="w-full" data-test="publish-product">{{ $product?->status === \App\Enums\ProductStatus::Published ? 'Update published product' : 'Publish product' }}</flux:button>
             </div>
-            <p x-cloak x-show="uploadingImages" class="mt-3 text-sm font-medium text-[#70263d]">Please wait for the image upload to finish before saving.</p>
+            <p x-cloak x-show="uploadingImages" class="mt-3 text-sm font-medium text-[#0B3D2E]">Please wait for the image upload to finish before saving.</p>
             <p class="mt-5 text-xs leading-5 text-zinc-500">Products are published by approved designers without additional administrator review.</p>
         </aside>
     </form>
