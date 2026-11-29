@@ -20,6 +20,7 @@ class PaystackGatewayTest extends TestCase
     {
         config()->set('app.url', 'https://fashionhub.test');
         URL::forceRootUrl('https://fashionhub.test');
+        URL::forceScheme('https');
         config()->set('services.paystack.secret_key', 'sk_test_secret');
         config()->set('services.paystack.base_url', 'https://api.paystack.co');
         Http::preventStrayRequests();

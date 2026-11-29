@@ -52,7 +52,14 @@ class CustomOrderWorkflowTest extends TestCase
             'name' => 'Main', 'unit' => 'inches', 'measurements' => ['chest' => 38], 'is_default' => true,
         ]);
 
-        $this->actingAs($customer)->get(route('account.custom-requests.create', $profile))->assertOk()->assertSee($profile->brand_name);
+        $this->actingAs($customer)
+            ->get(route('account.custom-requests.create', $profile))
+            ->assertOk()
+            ->assertSee($profile->brand_name)
+            ->assertSee('Address line 2')
+            ->assertSee('Delivery instructions')
+            ->assertSee('Round sleeve / bicep')
+            ->assertSee('Park / terminal waybill');
         $this->actingAs($customer)->get(route('account.custom-requests.index'))->assertOk();
 
         $response = $this->actingAs($customer)->post(route('account.custom-requests.store'), $this->requestData($profile, [
