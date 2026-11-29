@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CustomRequestStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\DesignerOrder;
@@ -56,6 +57,12 @@ class DesignerOrderWorkflow
 
             $attributes[$this->timestampColumn($nextStatus)] = now();
             $lockedOrder->update($attributes);
+            if ($nextStatus === OrderStatus::Processing) {
+                $lockedOrder->customRequest?->update(['status' => CustomRequestStatus::InProduction]);
+            }
+            if ($nextStatus === OrderStatus::ReadyForPickup) {
+                $lockedOrder->customRequest?->update(['status' => CustomRequestStatus::Ready]);
+            }
             $this->synchronizeParentStatus($parentOrder);
 
             return $lockedOrder->refresh()->load(['order', 'items']);

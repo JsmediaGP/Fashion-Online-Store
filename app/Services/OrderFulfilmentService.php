@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CustomRequestStatus;
 use App\Enums\FulfilmentConfirmationMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
@@ -210,6 +211,7 @@ class OrderFulfilmentService
             'status' => OrderStatus::Delivered,
             'delivered_at' => now(),
         ]);
+        $designerOrder->customRequest?->update(['status' => CustomRequestStatus::Completed]);
         $parentOrder = Order::query()->lockForUpdate()->findOrFail($designerOrder->order_id);
         $this->workflow->synchronizeParentStatus($parentOrder);
 

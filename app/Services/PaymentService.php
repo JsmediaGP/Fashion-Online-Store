@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Contracts\PaymentGateway;
+use App\Enums\CustomRequestStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
 use App\Exceptions\PaymentGatewayException;
+use App\Models\DesignerOrder;
 use App\Models\Order;
 use App\Models\PaymentTransaction;
 use App\Payments\PaymentVerification;
@@ -195,6 +197,10 @@ class PaymentService
                 'confirmed_at' => now(),
                 'updated_at' => now(),
             ]);
+
+        $order->designerOrders()->with('customRequest')->get()->each(function (DesignerOrder $designerOrder): void {
+            $designerOrder->customRequest?->update(['status' => CustomRequestStatus::Confirmed]);
+        });
     }
 
     private function rejectVerification(PaymentTransaction $payment, Order $order, string $message): PaymentTransaction

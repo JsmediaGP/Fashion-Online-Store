@@ -67,7 +67,7 @@
                         @if ($designerProfile->turnaround_min_days)<div class="flex justify-between gap-4"><span class="text-black/55">Turnaround</span><span class="font-semibold">{{ $designerProfile->turnaround_min_days }}–{{ $designerProfile->turnaround_max_days }} days</span></div>@endif
                         <div class="flex justify-between gap-4"><span class="text-black/55">Fulfilment</span><span class="text-right font-semibold">{{ collect([$designerProfile->delivery_available ? 'Delivery' : null, $designerProfile->pickup_available ? 'Pickup' : null])->filter()->join(' & ') }}</span></div>
                     </div>
-                    <button disabled class="mt-7 w-full rounded-xl bg-[#1B1B1B] px-4 py-3 text-sm font-semibold text-white opacity-50">Custom requests coming soon</button>
+                    @if($designerProfile->offers_custom_orders)<a href="{{ auth()->check() ? route('account.custom-requests.create',$designerProfile) : route('login',['redirect'=>route('account.custom-requests.create',$designerProfile)]) }}" class="mt-7 block w-full rounded-xl bg-[#1B1B1B] px-4 py-3 text-center text-sm font-semibold text-white">Request a custom piece</a>@endif
                     <div class="mt-6 border-t border-black/10 pt-5 text-sm leading-6 text-black/55">
                         @if ($designerProfile->instagram_handle)<p>Instagram: {{ $designerProfile->instagram_handle }}</p>@endif
                         @if ($designerProfile->website_url)<a href="{{ $designerProfile->website_url }}" rel="nofollow noopener" target="_blank" class="font-semibold text-[#0B3D2E]">Visit website</a>@endif

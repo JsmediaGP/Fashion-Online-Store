@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CustomRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
@@ -96,6 +97,7 @@ class DeliveryQuoteService
                 'delivery_fee_minor' => $lockedQuote->total_fee_minor,
                 'total_minor' => $designerOrder->subtotal_minor + $lockedQuote->total_fee_minor,
             ]);
+            $designerOrder->customRequest?->update(['status' => CustomRequestStatus::AwaitingPayment]);
 
             $deliveryTotal = (int) $order->designerOrders()->sum('delivery_fee_minor');
             $allReadyForPayment = ! $order->designerOrders()

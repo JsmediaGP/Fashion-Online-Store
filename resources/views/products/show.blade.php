@@ -67,7 +67,7 @@
                     @if ($product->type === \App\Enums\ProductType::ReadyToWear)
                         <livewire:products.add-to-cart :product="$product" />
                     @else
-                        <button disabled class="mt-7 w-full rounded-xl bg-[#1B1B1B] px-5 py-4 text-sm font-semibold text-white opacity-50">Request made-to-order piece — coming next</button>
+                        <a href="{{ auth()->check() ? route('account.custom-requests.create',[$product->designerProfile,'product'=>$product->name]) : route('login') }}" class="mt-7 block w-full rounded-xl bg-[#1B1B1B] px-5 py-4 text-center text-sm font-semibold text-white">Request this made-to-order piece</a>
                     @endif
                     @if ($product->care_instructions)<div class="mt-7 rounded-2xl bg-white p-5 ring-1 ring-black/5"><p class="font-semibold">Care instructions</p><p class="mt-2 text-sm leading-6 text-black/60">{{ $product->care_instructions }}</p></div>@endif
                 </aside>

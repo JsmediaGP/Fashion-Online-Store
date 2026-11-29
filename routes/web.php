@@ -5,18 +5,29 @@ use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CustomerCustomQuoteController;
 use App\Http\Controllers\CustomerDeliveryConfirmationController;
 use App\Http\Controllers\CustomerDeliveryQuoteController;
+use App\Http\Controllers\CustomerFittingAppointmentController;
+use App\Http\Controllers\CustomProductionImageController;
+use App\Http\Controllers\CustomRequestAttachmentController;
+use App\Http\Controllers\CustomRequestController;
+use App\Http\Controllers\CustomRequestMessageController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DesignerCustomQuoteController;
+use App\Http\Controllers\DesignerCustomRequestController;
 use App\Http\Controllers\DesignerDeliveryConfirmationController;
 use App\Http\Controllers\DesignerDeliveryQuoteController;
+use App\Http\Controllers\DesignerFittingAppointmentController;
 use App\Http\Controllers\DesignerOrderController;
 use App\Http\Controllers\DesignerOrderDispatchController;
 use App\Http\Controllers\DesignerOrderStatusController;
+use App\Http\Controllers\DesignerProductionUpdateController;
 use App\Http\Controllers\DesignerReviewController;
 use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
 use App\Http\Controllers\FulfilmentProofController;
+use App\Http\Controllers\MeasurementProfileController;
 use App\Http\Controllers\OrderPaymentVerificationController;
 use App\Http\Controllers\PaymentInitiationController;
 use App\Http\Controllers\PaystackCallbackController;
@@ -47,6 +58,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account', AccountController::class)->name('account.overview');
     Route::get('account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
     Route::get('account/orders/{order}', [AccountOrderController::class, 'show'])->name('account.orders.show');
+    Route::resource('account/measurements', MeasurementProfileController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['measurements' => 'measurementProfile'])
+        ->names('account.measurements');
+    Route::get('account/custom-requests', [CustomRequestController::class, 'index'])->name('account.custom-requests.index');
+    Route::get('account/custom-requests/create/{designerProfile:slug}', [CustomRequestController::class, 'create'])->name('account.custom-requests.create');
+    Route::post('account/custom-requests', [CustomRequestController::class, 'store'])->name('account.custom-requests.store');
+    Route::get('account/custom-requests/{customRequest}', [CustomRequestController::class, 'show'])->name('account.custom-requests.show');
+    Route::post('account/custom-requests/{customRequest}/quotes/{customQuote}/accept', [CustomerCustomQuoteController::class, 'accept'])->name('account.custom-requests.quotes.accept');
+    Route::post('account/custom-requests/{customRequest}/quotes/{customQuote}/decline', [CustomerCustomQuoteController::class, 'decline'])->name('account.custom-requests.quotes.decline');
+    Route::patch('account/custom-requests/{customRequest}/fittings/{fittingAppointment}', [CustomerFittingAppointmentController::class, 'update'])->name('account.custom-requests.fittings.update');
+    Route::post('custom-requests/{customRequest}/messages', CustomRequestMessageController::class)->name('custom-requests.messages.store');
+    Route::get('custom-request-attachments/{attachment}', CustomRequestAttachmentController::class)->name('custom-request-attachments.show');
+    Route::get('custom-production-updates/{productionUpdate}/image', CustomProductionImageController::class)->name('custom-production-updates.image');
     Route::get('account/notifications', [AccountNotificationController::class, 'index'])
         ->name('account.notifications.index');
     Route::post('account/notifications/read', [AccountNotificationController::class, 'markAllRead'])
@@ -113,6 +138,24 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('designer/orders/{designerOrder}/delivery-quote', DesignerDeliveryQuoteController::class)
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.delivery-quote.update');
+    Route::get('designer/custom-requests', [DesignerCustomRequestController::class, 'index'])
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.custom-requests.index');
+    Route::get('designer/custom-requests/{customRequest}', [DesignerCustomRequestController::class, 'show'])
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.custom-requests.show');
+    Route::patch('designer/custom-requests/{customRequest}', [DesignerCustomRequestController::class, 'update'])
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.custom-requests.update');
+    Route::post('designer/custom-requests/{customRequest}/quotes', DesignerCustomQuoteController::class)
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.custom-requests.quotes.store');
+    Route::post('designer/custom-requests/{customRequest}/production-updates', DesignerProductionUpdateController::class)
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.custom-requests.production-updates.store');
+    Route::post('designer/custom-requests/{customRequest}/fittings', DesignerFittingAppointmentController::class)
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.custom-requests.fittings.store');
 
     Route::middleware(EnsureUserCanReviewDesignerApplications::class)
         ->prefix('admin')

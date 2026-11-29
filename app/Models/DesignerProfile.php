@@ -86,4 +86,10 @@ class DesignerProfile extends Model
     {
         return $this->hasMany(DesignerReview::class);
     }
+
+    /** @return HasMany<CustomRequest, $this> */
+    public function customRequests(): HasMany
+    {
+        return $this->hasMany(CustomRequest::class);
+    }
 }

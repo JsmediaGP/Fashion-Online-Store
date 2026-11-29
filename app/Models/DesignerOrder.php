@@ -97,6 +97,12 @@ class DesignerOrder extends Model
         return $this->hasOne(DesignerReview::class);
     }
 
+    /** @return HasOne<CustomRequest, $this> */
+    public function customRequest(): HasOne
+    {
+        return $this->hasOne(CustomRequest::class);
+    }
+
     public function formattedTotal(): string
     {
         return '₦'.number_format($this->total_minor / 100, 2);
