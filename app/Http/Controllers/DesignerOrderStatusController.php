@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Http\Requests\UpdateDesignerOrderStatusRequest;
 use App\Models\User;
 use App\Services\DesignerOrderWorkflow;
+use App\Services\OrderCancellationService;
 use App\Services\OrderFulfilmentService;
 use Illuminate\Http\RedirectResponse;
 
@@ -16,6 +17,7 @@ class DesignerOrderStatusController extends Controller
         string $designerOrder,
         DesignerOrderWorkflow $workflow,
         OrderFulfilmentService $fulfilment,
+        OrderCancellationService $cancellations,
     ): RedirectResponse {
         /** @var User $user */
         $user = $request->user();
@@ -28,7 +30,9 @@ class DesignerOrderStatusController extends Controller
         $nextStatus = OrderStatus::from($request->string('status')->toString());
         $data = $request->safe()->only(['tracking_reference', 'fulfilment_note', 'cancellation_reason']);
 
-        if ($nextStatus === OrderStatus::ReadyForPickup) {
+        if ($nextStatus === OrderStatus::Cancelled) {
+            $cancellations->cancelByDesigner($order, $user, (string) $data['cancellation_reason']);
+        } elseif ($nextStatus === OrderStatus::ReadyForPickup) {
             $fulfilment->readyForPickup($order, $data);
         } else {
             $workflow->transition($order, $nextStatus, $data);

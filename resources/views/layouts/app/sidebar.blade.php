@@ -30,6 +30,9 @@
                         <flux:sidebar.item icon="squares-2x2" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.*')" wire:navigate>
                             {{ __('Product categories') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="receipt-refund" :href="route('admin.cancellation-requests.index')" :current="request()->routeIs('admin.cancellation-requests.*')">
+                            {{ __('Cancellations & refunds') }}
+                        </flux:sidebar.item>
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Designer)
                         <flux:sidebar.item icon="identification" :href="route('designer.business-profile')" :current="request()->routeIs('designer.business-profile')" wire:navigate>
                             {{ __('Business profile') }}

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\CancellationEligibility;
+use App\Enums\CancellationRequestStatus;
 use App\Enums\CustomQuoteStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\PaymentStatus;
@@ -12,6 +14,7 @@ use App\Models\DesignerProfile;
 use App\Models\FittingAppointment;
 use App\Models\MeasurementProfile;
 use App\Models\Order;
+use App\Models\OrderCancellationRequest;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\CustomOrderDemoSeeder;
@@ -44,11 +47,12 @@ class CustomOrderDemoSeederTest extends TestCase
             CustomRequestStatus::ChangesRequested->value => 2,
             CustomRequestStatus::AwaitingDeliveryQuote->value => 2,
             CustomRequestStatus::AwaitingPayment->value => 2,
-            CustomRequestStatus::Confirmed->value => 2,
+            CustomRequestStatus::Confirmed->value => 1,
             CustomRequestStatus::InProduction->value => 2,
             CustomRequestStatus::Fitting->value => 2,
             CustomRequestStatus::Ready->value => 2,
             CustomRequestStatus::Completed->value => 2,
+            CustomRequestStatus::Cancelled->value => 1,
         ];
 
         foreach ($expectedStatusCounts as $status => $expectedCount) {
@@ -66,6 +70,10 @@ class CustomOrderDemoSeederTest extends TestCase
         $this->assertDatabaseCount('custom_request_messages', 33);
         $this->assertDatabaseCount('custom_production_updates', 28);
         $this->assertSame(2, FittingAppointment::query()->count());
+        $this->assertSame(3, OrderCancellationRequest::query()->count());
+        $this->assertSame(2, OrderCancellationRequest::query()->where('status', CancellationRequestStatus::PendingReview)->count());
+        $this->assertSame(1, OrderCancellationRequest::query()->where('status', CancellationRequestStatus::RefundPending)->count());
+        $this->assertSame(1, OrderCancellationRequest::query()->where('eligibility', CancellationEligibility::ManualReview)->count());
         Storage::disk('local')->assertExists('custom-requests/demo/reference.jpg');
         Storage::disk('local')->assertExists('custom-requests/demo/progress.jpg');
 

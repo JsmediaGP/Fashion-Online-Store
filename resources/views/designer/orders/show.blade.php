@@ -3,6 +3,7 @@
         @if (session('status'))
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">{{ session('status') }}</div>
         @endif
+        @error('cancellation')<div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{{ $message }}</div>@enderror
 
         <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -15,6 +16,16 @@
                 <span class="rounded-full px-3 py-1.5 text-sm font-semibold {{ $designerOrder->order->payment_status === \App\Enums\PaymentStatus::Paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900' }}">Payment {{ strtolower($designerOrder->order->payment_status->label()) }}</span>
             </div>
         </header>
+
+        @if($designerOrder->cancellationRequests->isNotEmpty())
+            @php($cancellationCase = $designerOrder->cancellationRequests->first())
+            <section class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><p class="text-xs font-extrabold uppercase tracking-[0.14em]">Cancellation case</p><h2 class="mt-1 font-display text-xl font-semibold">{{ $cancellationCase->status->label() }}</h2></div>@if($cancellationCase->formattedRefundAmount())<strong>{{ $cancellationCase->formattedRefundAmount() }}</strong>@endif</div>
+                <p class="mt-3 text-sm leading-6">{{ $cancellationCase->reason }}</p>
+                <p class="mt-2 text-xs font-semibold">{{ $cancellationCase->eligibility->label() }}</p>
+                @if($cancellationCase->resolution_note)<p class="mt-3 rounded-xl bg-white/70 p-3 text-sm">{{ $cancellationCase->resolution_note }}</p>@endif
+            </section>
+        @endif
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div class="space-y-6">
@@ -126,7 +137,7 @@
                             <div><label for="dispatch_note" class="text-sm font-semibold text-zinc-900 dark:text-white">Customer update <span class="font-normal text-zinc-400">(optional)</span></label><textarea id="dispatch_note" name="fulfilment_note" rows="3" class="mt-2 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">{{ old('fulfilment_note') }}</textarea></div>
                             <button type="submit" class="w-full rounded-xl bg-[#0B3D2E] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#082F24]">Record dispatch and notify customer</button>
                         </form>
-                        <details class="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-700"><summary class="cursor-pointer text-sm font-semibold text-red-600">Cancel this order</summary><form method="POST" action="{{ route('designer.orders.status.update', $designerOrder->reference) }}" class="mt-4 space-y-3">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><textarea name="cancellation_reason" rows="3" required class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" placeholder="Explain the cancellation to the customer."></textarea><button type="submit" class="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-700">Cancel order</button></form></details>
+                        <details class="mt-5 border-t border-zinc-200 pt-5 dark:border-zinc-700"><summary class="cursor-pointer text-sm font-semibold text-red-600">Cancel this order</summary><form method="POST" action="{{ route('designer.orders.status.update', $designerOrder->reference) }}" class="mt-4 space-y-3">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><textarea name="cancellation_reason" rows="3" required class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-white" placeholder="Explain the cancellation to the customer."></textarea><p class="text-xs leading-5 text-zinc-500">Cancelling a paid order creates a full-refund obligation for operations to complete.</p><button type="submit" class="rounded-xl border border-red-300 px-4 py-2.5 text-sm font-bold text-red-700">Cancel and request refund</button></form></details>
                     @elseif (in_array($designerOrder->status, [\App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::ReadyForPickup], true))
                         @if ($designerOrder->fulfilment)
                             <div class="mt-5 space-y-3 rounded-xl bg-zinc-50 p-4 text-sm dark:bg-zinc-800">
@@ -192,7 +203,8 @@
                                     <label for="cancellation_reason" class="text-sm font-semibold text-zinc-900 dark:text-white">Reason for cancellation</label>
                                     <textarea id="cancellation_reason" name="cancellation_reason" rows="3" required class="w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm text-zinc-950 focus:border-red-600 focus:ring-red-600 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white">{{ old('cancellation_reason') }}</textarea>
                                     @error('cancellation_reason')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-                                    <button type="submit" class="w-full rounded-xl border border-red-300 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/30">Confirm cancellation</button>
+                                    <p class="text-xs leading-5 text-zinc-500">Cancelling a paid order creates a full-refund obligation for operations to complete.</p>
+                                    <button type="submit" class="w-full rounded-xl border border-red-300 px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/30">Cancel and request refund</button>
                                 </form>
                             </details>
                         @endif

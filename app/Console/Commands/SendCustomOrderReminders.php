@@ -22,13 +22,46 @@ class SendCustomOrderReminders extends Command
      */
     public function handle(): int
     {
+        $expiredQuotes = $this->expireQuotes();
         $quoteReminders = $this->sendQuoteReminders();
         $fittingReminders = $this->sendFittingReminders();
         $deadlineReminders = $this->sendDeadlineReminders();
 
-        $this->components->info("Sent {$quoteReminders} quote, {$fittingReminders} fitting and {$deadlineReminders} deadline reminders.");
+        $this->components->info("Expired {$expiredQuotes} quotes. Sent {$quoteReminders} quote, {$fittingReminders} fitting and {$deadlineReminders} deadline reminders.");
 
         return self::SUCCESS;
+    }
+
+    private function expireQuotes(): int
+    {
+        $expired = 0;
+
+        CustomQuote::query()
+            ->with(['customRequest.user', 'customRequest.designerProfile.user'])
+            ->where('status', CustomQuoteStatus::Sent)
+            ->where('expires_at', '<=', now())
+            ->chunkById(100, function ($quotes) use (&$expired): void {
+                foreach ($quotes as $quote) {
+                    $customRequest = $quote->customRequest;
+                    $quote->update(['status' => CustomQuoteStatus::Expired]);
+                    if ($customRequest->status === CustomRequestStatus::QuoteSent) {
+                        $customRequest->update(['status' => CustomRequestStatus::Reviewing]);
+                    }
+                    $customRequest->user->notify(new CustomRequestUpdated(
+                        'Your custom quote expired',
+                        "The quote for {$customRequest->reference} expired. The designer can send a revised quote.",
+                        route('account.custom-requests.show', $customRequest),
+                    ));
+                    $customRequest->designerProfile->user->notify(new CustomRequestUpdated(
+                        'Custom quote expired',
+                        "Quote v{$quote->version} for {$customRequest->reference} expired and needs attention.",
+                        route('designer.custom-requests.show', $customRequest),
+                    ));
+                    $expired++;
+                }
+            });
+
+        return $expired;
     }
 
     private function sendQuoteReminders(): int

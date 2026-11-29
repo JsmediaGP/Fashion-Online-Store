@@ -49,6 +49,7 @@ class AccountOrderController extends Controller
                 'designerOrders.deliveryQuote',
                 'designerOrders.fulfilment',
                 'designerOrders.review',
+                'designerOrders.cancellationRequests' => fn ($query) => $query->latest(),
                 'latestPayment',
             ])
             ->firstOrFail();

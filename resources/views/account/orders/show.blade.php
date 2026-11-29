@@ -11,6 +11,7 @@
         <div class="space-y-5">
             @foreach ($order->designerOrders as $designerOrder)
                 @php($hasProductReviewError = $designerOrder->items->contains(fn ($item) => $errors->has('product_rating_'.$item->id) || (int) old('review_item_id') === $item->id))
+                @php($cancellationCase = $designerOrder->cancellationRequests->first())
                 <details class="group overflow-hidden rounded-xl bg-white shadow-sm" @if ($loop->first || $hasProductReviewError) open @endif>
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 border-b border-black/10 px-5 py-4 transition hover:bg-asonex-ivory/60 [&::-webkit-details-marker]:hidden">
                         <div class="min-w-0">
@@ -115,6 +116,38 @@
                             @if ($designerOrder->tracking_reference)<p><strong>Tracking reference:</strong> {{ $designerOrder->tracking_reference }}</p>@endif
                             @if ($designerOrder->fulfilment_note)<p class="{{ $designerOrder->tracking_reference ? 'mt-2' : '' }} text-black/60">{{ $designerOrder->fulfilment_note }}</p>@endif
                             @if ($designerOrder->cancellation_reason)<p class="text-red-700"><strong>Cancellation reason:</strong> {{ $designerOrder->cancellation_reason }}</p>@endif
+                        </div>
+                    @endif
+                    @if($cancellationCase)
+                        <div class="border-t border-black/10 bg-asonex-ivory px-5 py-5">
+                            <div class="flex flex-wrap items-center justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[0.14em] text-asonex-wine">Cancellation case</p><h3 class="mt-1 font-semibold">{{ $cancellationCase->status->label() }}</h3></div>@if($cancellationCase->formattedRefundAmount())<strong class="text-sm text-asonex-emerald">{{ $cancellationCase->formattedRefundAmount() }}</strong>@endif</div>
+                            <p class="mt-3 text-sm leading-6 text-black/60">{{ $cancellationCase->reason }}</p>
+                            <p class="mt-2 text-xs text-black/45">{{ $cancellationCase->eligibility->label() }}</p>
+                            @if($cancellationCase->resolution_note)<p class="mt-3 rounded-lg bg-white p-3 text-sm text-black/60">{{ $cancellationCase->resolution_note }}</p>@endif
+                            @if($cancellationCase->refund_reference)<p class="mt-2 text-xs font-semibold text-black/50">Refund reference: {{ $cancellationCase->refund_reference }}</p>@endif
+                        </div>
+                    @elseif(in_array($designerOrder->status, [\App\Enums\OrderStatus::AwaitingDeliveryQuote, \App\Enums\OrderStatus::AwaitingPayment, \App\Enums\OrderStatus::Confirmed, \App\Enums\OrderStatus::Processing], true))
+                        <div class="border-t border-black/10 bg-[#faf9f7] px-5 py-5">
+                            <details>
+                                <summary class="cursor-pointer text-sm font-bold text-red-700">Request cancellation</summary>
+                                <div class="mt-3 rounded-xl bg-white p-4 text-sm leading-6 text-black/60">
+                                    @if($order->payment_status !== \App\Enums\PaymentStatus::Paid)
+                                        No payment has been collected, so cancellation can complete immediately.
+                                    @elseif($designerOrder->status === \App\Enums\OrderStatus::Confirmed)
+                                        Production has not started. A full-refund review will be requested.
+                                    @else
+                                        Production has started. Operations will review completed work, committed fabric and the eligible refund amount.
+                                    @endif
+                                </div>
+                                @error('cancellation')<p class="mt-3 text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                                <form method="POST" action="{{ route('account.orders.cancellation-requests.store', [$order->order_number, $designerOrder->reference]) }}" class="mt-4 space-y-3">
+                                    @csrf
+                                    <label for="cancellation_reason_{{ $designerOrder->id }}" class="text-sm font-semibold">Why are you cancelling?</label>
+                                    <textarea id="cancellation_reason_{{ $designerOrder->id }}" name="reason" rows="4" minlength="20" maxlength="1000" required class="w-full rounded-xl border-black/15 text-sm" placeholder="Explain the reason clearly so the designer and support team can review it.">{{ old('reason') }}</textarea>
+                                    @error('reason')<p class="text-sm font-semibold text-red-600">{{ $message }}</p>@enderror
+                                    <button class="rounded-xl border border-red-300 px-4 py-3 text-sm font-bold text-red-700">Submit cancellation request</button>
+                                </form>
+                            </details>
                         </div>
                     @endif
                 </details>

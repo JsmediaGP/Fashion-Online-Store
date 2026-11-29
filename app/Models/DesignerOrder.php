@@ -103,6 +103,12 @@ class DesignerOrder extends Model
         return $this->hasOne(CustomRequest::class);
     }
 
+    /** @return HasMany<OrderCancellationRequest, $this> */
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(OrderCancellationRequest::class);
+    }
+
     public function formattedTotal(): string
     {
         return '₦'.number_format($this->total_minor / 100, 2);

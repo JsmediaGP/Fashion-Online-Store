@@ -3,12 +3,14 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountOrderController;
+use App\Http\Controllers\AdminOrderCancellationController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerCustomQuoteController;
 use App\Http\Controllers\CustomerDeliveryConfirmationController;
 use App\Http\Controllers\CustomerDeliveryQuoteController;
 use App\Http\Controllers\CustomerFittingAppointmentController;
+use App\Http\Controllers\CustomerOrderCancellationController;
 use App\Http\Controllers\CustomProductionImageController;
 use App\Http\Controllers\CustomRequestAttachmentController;
 use App\Http\Controllers\CustomRequestController;
@@ -58,6 +60,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account', AccountController::class)->name('account.overview');
     Route::get('account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
     Route::get('account/orders/{order}', [AccountOrderController::class, 'show'])->name('account.orders.show');
+    Route::post('account/orders/{order}/designer-orders/{designerOrder}/cancellation-requests', CustomerOrderCancellationController::class)
+        ->middleware('throttle:5,1')
+        ->name('account.orders.cancellation-requests.store');
     Route::resource('account/measurements', MeasurementProfileController::class)
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['measurements' => 'measurementProfile'])
@@ -167,6 +172,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('designer-applications.show');
             Route::livewire('categories', 'pages::admin.catalog.categories')
                 ->name('categories.index');
+            Route::get('cancellation-requests', [AdminOrderCancellationController::class, 'index'])
+                ->name('cancellation-requests.index');
+            Route::patch('cancellation-requests/{cancellationRequest}', [AdminOrderCancellationController::class, 'update'])
+                ->name('cancellation-requests.update');
         });
 });
 

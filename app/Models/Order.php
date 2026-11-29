@@ -72,6 +72,12 @@ class Order extends Model
         return $this->hasMany(PaymentTransaction::class);
     }
 
+    /** @return HasMany<OrderCancellationRequest, $this> */
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(OrderCancellationRequest::class);
+    }
+
     /** @return HasOne<PaymentTransaction, $this> */
     public function latestPayment(): HasOne
     {

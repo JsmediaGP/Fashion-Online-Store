@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\CancellationEligibility;
+use App\Enums\CancellationRequester;
+use App\Enums\CancellationRequestStatus;
 use App\Enums\CustomQuoteStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
@@ -20,6 +23,7 @@ use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\MeasurementProfile;
 use App\Models\Order;
+use App\Models\OrderCancellationRequest;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -82,6 +86,8 @@ class CustomOrderDemoSeeder extends Seeder
                 $customRequest = $this->customRequest($index + 1, $scenario, $customer, $designer, $profiles[$customer->email]);
                 $this->populateScenario($customRequest, $index + 1);
             }
+
+            $this->cancellationCases();
         });
     }
 
@@ -323,6 +329,7 @@ class CustomOrderDemoSeeder extends Seeder
             'expires_at' => match (true) {
                 $status === CustomQuoteStatus::Superseded => now()->subDay(),
                 $status === CustomQuoteStatus::Sent && $sequence === 2 => now()->addHours(18),
+                $status === CustomQuoteStatus::Sent && $sequence === 12 => now()->subHour(),
                 default => now()->addDays(7),
             },
             'notes' => 'Includes one fitting and one minor adjustment. Delivery is priced separately where applicable.',
@@ -459,5 +466,51 @@ class CustomOrderDemoSeeder extends Seeder
                 'image_mime' => $stage === ProductionStage::Sewing ? 'image/jpeg' : null,
             ]);
         }
+    }
+
+    private function cancellationCases(): void
+    {
+        $fullRefundRequest = CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0008')->with(['designerOrder.order'])->firstOrFail();
+        $manualReviewRequest = CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0014')->with(['designerOrder.order'])->firstOrFail();
+        $designerCancellation = CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0025')->with(['designerOrder.order', 'designerProfile'])->firstOrFail();
+
+        OrderCancellationRequest::query()->create([
+            'order_id' => $fullRefundRequest->designerOrder->order_id,
+            'designer_order_id' => $fullRefundRequest->designer_order_id,
+            'requested_by_user_id' => $fullRefundRequest->user_id,
+            'requester' => CancellationRequester::Customer,
+            'status' => CancellationRequestStatus::PendingReview,
+            'eligibility' => CancellationEligibility::FullRefund,
+            'reason' => 'The event was cancelled before production started, so the customer requested a full refund review.',
+            'refund_amount_minor' => $fullRefundRequest->designerOrder->total_minor,
+        ]);
+        OrderCancellationRequest::query()->create([
+            'order_id' => $manualReviewRequest->designerOrder->order_id,
+            'designer_order_id' => $manualReviewRequest->designer_order_id,
+            'requested_by_user_id' => $manualReviewRequest->user_id,
+            'requester' => CancellationRequester::Customer,
+            'status' => CancellationRequestStatus::PendingReview,
+            'eligibility' => CancellationEligibility::ManualReview,
+            'reason' => 'Production is underway. Review fabric commitments and completed tailoring before deciding the refund amount.',
+        ]);
+        OrderCancellationRequest::query()->create([
+            'order_id' => $designerCancellation->designerOrder->order_id,
+            'designer_order_id' => $designerCancellation->designer_order_id,
+            'requested_by_user_id' => $designerCancellation->designerProfile->user_id,
+            'reviewed_by_user_id' => $designerCancellation->designerProfile->user_id,
+            'requester' => CancellationRequester::Designer,
+            'status' => CancellationRequestStatus::RefundPending,
+            'eligibility' => CancellationEligibility::FullRefund,
+            'reason' => 'The designer could not source the agreed fabric and cancelled the commission.',
+            'refund_amount_minor' => $designerCancellation->designerOrder->total_minor,
+            'reviewed_at' => now(),
+        ]);
+        $designerCancellation->designerOrder->update([
+            'status' => OrderStatus::Cancelled,
+            'cancellation_reason' => 'The designer could not source the agreed fabric and cancelled the commission.',
+            'cancelled_at' => now(),
+        ]);
+        $designerCancellation->designerOrder->order->update(['status' => OrderStatus::Cancelled]);
+        $designerCancellation->update(['status' => CustomRequestStatus::Cancelled]);
     }
 }

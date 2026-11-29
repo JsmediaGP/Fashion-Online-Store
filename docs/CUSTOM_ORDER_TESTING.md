@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This guide covers manual and automated testing for made-to-order requests, quotations, conversations, fitting responses, reminders, payment hand-off, production and fulfilment.
+This guide covers manual and automated testing for made-to-order requests, quotations, conversations, fitting responses, reminders, payment hand-off, production, fulfilment, cancellations and refunds.
 
 ## Local setup
 
@@ -53,8 +53,11 @@ The demo database contains:
 - 28 production updates;
 - unread customer/designer messages;
 - one quote expiring within 24 hours;
+- one already-expired quote for the automatic expiry check;
 - one fitting occurring within 24 hours;
-- one production deadline occurring within three days.
+- one production deadline occurring within three days;
+- two customer cancellation requests awaiting review;
+- one designer cancellation with a full refund awaiting completion.
 
 ## Manual test scenarios
 
@@ -129,7 +132,7 @@ php artisan custom-orders:send-reminders
 
 Sign in as the customer owning the quote that expires within 24 hours and open notifications.
 
-Expected result: one **Your custom quote expires soon** notification exists. Running the command again must not create a duplicate.
+Expected result: one **Your custom quote expires soon** notification exists, the already-expired quote becomes **Expired**, and its request returns to **Reviewing**. Running the command again must not create duplicate notifications.
 
 ### 8. Fitting reminder
 
@@ -143,7 +146,50 @@ Run the reminder command and check the due request for its customer and designer
 
 Expected result: both participants receive the appropriate deadline notification. The request records that its reminder has been sent.
 
-### 10. Existing order workflow regression
+### 10. Cancel an unpaid order
+
+1. Sign in as the customer who owns a custom order awaiting payment.
+2. Open the order from **My account → Orders**.
+3. Enter a cancellation reason of at least 20 characters.
+4. Submit the cancellation.
+
+Expected result: the designer order and linked custom request are cancelled immediately. The case shows **Cancelled — no refund**, because no money was collected.
+
+### 11. Request cancellation before production
+
+1. Open a paid custom order whose designer status is **Confirmed**.
+2. Submit a cancellation reason.
+3. Sign in as `admin@fashionhub.test` and open **Cancellations & refunds**.
+4. Open the **Pending review** tab and approve the request.
+
+Expected result: the case is classified as a full refund, the commission is cancelled after approval, and the case moves to **Refund pending**.
+
+### 12. Review a cancellation during production
+
+1. Open a paid custom order whose designer status is **Processing**.
+2. Submit a cancellation request as its customer.
+3. Sign in as the administrator and open the cancellation queue.
+4. Enter an approved refund amount and a decision note, then approve it.
+
+Expected result: production-stage cancellation requires manual review; the refund cannot exceed that designer order's total.
+
+### 13. Designer cancellation
+
+1. Sign in as a designer with a paid order in **Confirmed** or **Processing**.
+2. Cancel the order and provide a reason.
+3. Open the administrator cancellation queue.
+
+Expected result: the order is cancelled immediately, the customer is notified, and a full-refund case appears as **Refund pending**.
+
+### 14. Record an externally completed refund
+
+1. Complete the refund in Paystack or the payment provider dashboard.
+2. In **Cancellations & refunds → Refund pending**, enter the provider refund reference.
+3. Select **Mark refunded**.
+
+Expected result: the case records the external reference, resolver and completion time. When refunds cover the complete parent order total, its payment status becomes **Refunded**. This action records a completed external refund; it does not initiate a Paystack refund.
+
+### 15. Existing order workflow regression
 
 Complete these checks after communication testing:
 
@@ -166,10 +212,16 @@ Run communication tests:
 php artisan test --compact tests/Feature/CustomOrderCommunicationTest.php
 ```
 
+Run cancellation, refund and quote-expiry tests:
+
+```bash
+php artisan test --compact tests/Feature/OrderCancellationWorkflowTest.php
+```
+
 Run the custom-order suite:
 
 ```bash
-php artisan test --compact tests/Feature/CustomOrderCommunicationTest.php tests/Feature/CustomOrderWorkflowTest.php tests/Feature/CustomOrderDemoSeederTest.php
+php artisan test --compact tests/Feature/OrderCancellationWorkflowTest.php tests/Feature/CustomOrderCommunicationTest.php tests/Feature/CustomOrderWorkflowTest.php tests/Feature/CustomOrderDemoSeederTest.php
 ```
 
 Run the complete application suite:
@@ -216,13 +268,10 @@ For every failed scenario, record:
 
 ## Remaining work before production launch
 
-1. Customer/designer cancellation policy and refund eligibility.
-2. Dispute and alteration-request workflow.
-3. Quote expiration and automatic transition of expired requests.
-4. Email and optional SMS delivery for critical custom-order notifications.
-5. Admin custom-order operations and intervention tools.
-6. Designer capacity calendar and blackout dates.
-7. Audit history for status, quote and measurement changes.
-8. Payment reconciliation, refunds and designer settlement reporting.
-9. Object-storage configuration and malware scanning for private uploads.
-10. Browser-level end-to-end tests for payment callbacks and responsive layouts.
+1. Dispute and alteration-request workflow for shipped, ready and delivered work.
+2. Email and optional SMS delivery for critical custom-order notifications.
+3. Designer capacity calendar and blackout dates.
+4. Audit history for status, quote and measurement changes.
+5. Paystack refund initiation, webhook reconciliation and designer settlement reporting.
+6. Object-storage configuration and malware scanning for private uploads.
+7. Browser-level end-to-end tests for payment callbacks and responsive layouts.
