@@ -25,7 +25,13 @@ class UpdateFittingAppointmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'status' => ['required', Rule::in([FittingStatus::Accepted->value, FittingStatus::Declined->value])],
+            'status' => ['required', Rule::in([
+                FittingStatus::Accepted->value,
+                FittingStatus::Declined->value,
+                FittingStatus::RescheduleRequested->value,
+            ])],
+            'requested_scheduled_at' => ['nullable', 'required_if:status,'.FittingStatus::RescheduleRequested->value, 'date', 'after:now'],
+            'response_note' => ['nullable', 'required_if:status,'.FittingStatus::RescheduleRequested->value, 'string', 'max:1000'],
         ];
     }
 }

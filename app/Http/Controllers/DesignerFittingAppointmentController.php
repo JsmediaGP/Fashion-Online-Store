@@ -17,6 +17,9 @@ class DesignerFittingAppointmentController extends Controller
         /** @var User $user */
         $user = $request->user();
         abort_unless($user->designerProfile?->id === $customRequest->designer_profile_id, 404);
+        $customRequest->fittingAppointments()
+            ->whereIn('status', [FittingStatus::Proposed, FittingStatus::RescheduleRequested])
+            ->update(['status' => FittingStatus::Cancelled]);
         $appointment = $customRequest->fittingAppointments()->create([
             ...$request->validated(),
             'proposed_by_user_id' => $user->id,

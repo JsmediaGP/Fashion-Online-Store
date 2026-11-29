@@ -6,6 +6,7 @@ use App\Enums\FabricSource;
 use App\Enums\NigeriaState;
 use App\Http\Requests\StoreCustomRequestRequest;
 use App\Models\CustomRequest;
+use App\Models\CustomRequestMessage;
 use App\Models\DesignerProfile;
 use App\Models\MeasurementProfile;
 use App\Models\User;
@@ -21,9 +22,20 @@ class CustomRequestController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $customRequests = $user->customRequests()->with(['designerProfile', 'acceptedQuote', 'designerOrder.order'])->latest()->paginate(12);
+        $customRequests = $user->customRequests()
+            ->with(['designerProfile', 'acceptedQuote', 'designerOrder.order'])
+            ->withCount(['messages as unread_messages_count' => fn ($query) => $query
+                ->whereNull('read_at')
+                ->where('user_id', '!=', $user->id)])
+            ->latest()
+            ->paginate(12);
+        $unreadMessagesCount = CustomRequestMessage::query()
+            ->whereNull('read_at')
+            ->where('user_id', '!=', $user->id)
+            ->whereHas('customRequest', fn ($query) => $query->whereBelongsTo($user))
+            ->count();
 
-        return view('account.custom-requests.index', compact('customRequests'));
+        return view('account.custom-requests.index', compact('customRequests', 'unreadMessagesCount'));
     }
 
     public function create(Request $request, DesignerProfile $designerProfile, AuthenticationRedirector $redirector): View|RedirectResponse
@@ -57,6 +69,10 @@ class CustomRequestController extends Controller
     public function show(Request $request, CustomRequest $customRequest): View
     {
         abort_unless($customRequest->user_id === $request->user()->id, 404);
+        $customRequest->messages()
+            ->whereNull('read_at')
+            ->where('user_id', '!=', $request->user()->id)
+            ->update(['read_at' => now()]);
         $customRequest->load(['designerProfile', 'attachments', 'messages.user', 'quotes', 'productionUpdates.user', 'fittingAppointments', 'designerOrder.order', 'designerOrder.deliveryQuote']);
 
         return view('account.custom-requests.show', compact('customRequest'));

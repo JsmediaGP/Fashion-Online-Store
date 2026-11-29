@@ -19,7 +19,9 @@ class CustomRequestUpdated extends Notification
     }
 
     /**
-     * Get the mail representation of the notification.
+     * Get the array representation of the notification.
+     *
+     * @return array{title: string, message: string, url: string}
      */
     public function toArray(object $notifiable): array
     {

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\CustomRequestStatus;
 use App\Enums\FabricSource;
 use App\Enums\FulfilmentMethod;
+use Carbon\CarbonImmutable;
 use Database\Factories\CustomRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -24,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CustomRequestStatus $status
  * @property string $outfit_type
  * @property string $description
+ * @property CarbonImmutable|null $desired_date
  * @property string|null $color
  * @property FabricSource $fabric_source
  * @property int $quantity
@@ -40,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $delivery_instructions
  * @property string|null $customer_note
  * @property array{unit: string, measurements: array<string, float|int|string|null>, notes?: string|null} $measurement_snapshot
+ * @property CarbonImmutable|null $submitted_at
+ * @property CarbonImmutable|null $deadline_reminder_sent_at
  * @property-read User $user
  * @property-read DesignerProfile $designerProfile
  * @property-read MeasurementProfile|null $measurementProfile
@@ -51,7 +55,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'fabric_details', 'quantity', 'budget_min_minor', 'budget_max_minor', 'fulfilment_method', 'contact_name',
     'contact_email', 'contact_phone', 'address_line_one', 'address_line_two', 'city', 'state',
     'delivery_instructions', 'customer_note', 'measurement_snapshot', 'submitted_at', 'quoted_at',
-    'accepted_at', 'declined_at',
+    'accepted_at', 'declined_at', 'deadline_reminder_sent_at',
 ])]
 #[Hidden(['measurement_snapshot'])]
 class CustomRequest extends Model
@@ -71,6 +75,7 @@ class CustomRequest extends Model
             'quoted_at' => 'immutable_datetime',
             'accepted_at' => 'immutable_datetime',
             'declined_at' => 'immutable_datetime',
+            'deadline_reminder_sent_at' => 'immutable_datetime',
         ];
     }
 

@@ -35,16 +35,34 @@ class CustomOrderDemoSeeder extends Seeder
     /** @var list<array{customer: string, designer: int, status: CustomRequestStatus, outfit: string, method: FulfilmentMethod}> */
     private const SCENARIOS = [
         ['customer' => 'shopper2@fashionhub.test', 'designer' => 1, 'status' => CustomRequestStatus::Submitted, 'outfit' => 'Hand-beaded reception dress', 'method' => FulfilmentMethod::CourierDelivery],
-        ['customer' => 'shopper3@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::Reviewing, 'outfit' => 'Contemporary aso-oke iro and buba', 'method' => FulfilmentMethod::Pickup],
-        ['customer' => 'shopper3@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::ChangesRequested, 'outfit' => 'Embroidered northern kaftan', 'method' => FulfilmentMethod::TerminalDelivery],
-        ['customer' => 'you@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::QuoteSent, 'outfit' => 'Adire wedding guest dress', 'method' => FulfilmentMethod::Pickup],
-        ['customer' => 'shopper2@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::AwaitingDeliveryQuote, 'outfit' => 'Structured bridal after-party set', 'method' => FulfilmentMethod::TerminalDelivery],
+        ['customer' => 'you@fashionhub.test', 'designer' => 1, 'status' => CustomRequestStatus::QuoteSent, 'outfit' => 'Adire wedding guest dress', 'method' => FulfilmentMethod::Pickup],
         ['customer' => 'you@fashionhub.test', 'designer' => 1, 'status' => CustomRequestStatus::AwaitingPayment, 'outfit' => 'Modern three-piece agbada', 'method' => FulfilmentMethod::Pickup],
-        ['customer' => 'shopper3@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::Confirmed, 'outfit' => 'Bespoke double-breasted suit', 'method' => FulfilmentMethod::CourierDelivery],
         ['customer' => 'shopper2@fashionhub.test', 'designer' => 1, 'status' => CustomRequestStatus::InProduction, 'outfit' => 'Corseted Ankara evening gown', 'method' => FulfilmentMethod::LocalDelivery],
-        ['customer' => 'you@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::Fitting, 'outfit' => 'Luxury baban riga ensemble', 'method' => FulfilmentMethod::Pickup],
-        ['customer' => 'shopper3@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::Ready, 'outfit' => 'Embellished traditional wedding gown', 'method' => FulfilmentMethod::Pickup],
-        ['customer' => 'shopper2@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::Completed, 'outfit' => 'Custom linen senator set', 'method' => FulfilmentMethod::Pickup],
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 1, 'status' => CustomRequestStatus::Completed, 'outfit' => 'Custom linen senator set', 'method' => FulfilmentMethod::Pickup],
+
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::Reviewing, 'outfit' => 'Contemporary aso-oke iro and buba', 'method' => FulfilmentMethod::Pickup],
+        ['customer' => 'shopper2@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::ChangesRequested, 'outfit' => 'Sculpted peplum and wrapper set', 'method' => FulfilmentMethod::LocalDelivery],
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::Confirmed, 'outfit' => 'Bespoke double-breasted suit', 'method' => FulfilmentMethod::CourierDelivery],
+        ['customer' => 'you@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::Fitting, 'outfit' => 'Handwoven anniversary dress', 'method' => FulfilmentMethod::Pickup],
+        ['customer' => 'shopper2@fashionhub.test', 'designer' => 2, 'status' => CustomRequestStatus::Ready, 'outfit' => 'Embellished traditional wedding gown', 'method' => FulfilmentMethod::Pickup],
+
+        ['customer' => 'you@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::Submitted, 'outfit' => 'Layered modest occasion dress', 'method' => FulfilmentMethod::CourierDelivery],
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::QuoteSent, 'outfit' => 'Embroidered northern kaftan', 'method' => FulfilmentMethod::TerminalDelivery],
+        ['customer' => 'shopper2@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::AwaitingDeliveryQuote, 'outfit' => 'Royal blue ceremonial agbada', 'method' => FulfilmentMethod::TerminalDelivery],
+        ['customer' => 'you@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::InProduction, 'outfit' => 'Luxury baban riga ensemble', 'method' => FulfilmentMethod::Pickup],
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 3, 'status' => CustomRequestStatus::Completed, 'outfit' => 'Monogrammed senator ensemble', 'method' => FulfilmentMethod::CourierDelivery],
+
+        ['customer' => 'shopper2@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::Reviewing, 'outfit' => 'Aso-ebi corset and six-piece skirt', 'method' => FulfilmentMethod::Pickup],
+        ['customer' => 'you@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::ChangesRequested, 'outfit' => 'Pearl-detailed civil wedding dress', 'method' => FulfilmentMethod::CourierDelivery],
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::AwaitingPayment, 'outfit' => 'Velvet dinner tuxedo', 'method' => FulfilmentMethod::CourierDelivery],
+        ['customer' => 'shopper2@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::Fitting, 'outfit' => 'Structured bridal after-party set', 'method' => FulfilmentMethod::TerminalDelivery],
+        ['customer' => 'you@fashionhub.test', 'designer' => 4, 'status' => CustomRequestStatus::Ready, 'outfit' => 'Wine lace engagement gown', 'method' => FulfilmentMethod::Pickup],
+
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::Submitted, 'outfit' => 'Relaxed hand-dyed linen set', 'method' => FulfilmentMethod::LocalDelivery],
+        ['customer' => 'you@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::Reviewing, 'outfit' => 'Silk-lined statement kaftan', 'method' => FulfilmentMethod::Pickup],
+        ['customer' => 'shopper2@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::QuoteSent, 'outfit' => 'Tailored corporate Ankara set', 'method' => FulfilmentMethod::CourierDelivery],
+        ['customer' => 'you@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::AwaitingDeliveryQuote, 'outfit' => 'Ivory bridal after-party jumpsuit', 'method' => FulfilmentMethod::TerminalDelivery],
+        ['customer' => 'shopper3@fashionhub.test', 'designer' => 5, 'status' => CustomRequestStatus::Confirmed, 'outfit' => 'Contemporary groom reception suit', 'method' => FulfilmentMethod::CourierDelivery],
     ];
 
     public function run(): void
@@ -157,7 +175,7 @@ class CustomOrderDemoSeeder extends Seeder
         DesignerProfile $designer,
         MeasurementProfile $measurementProfile,
     ): CustomRequest {
-        $submittedAt = now()->subDays(14 - $sequence);
+        $submittedAt = now()->subDays(30 - $sequence);
         $customRequest = CustomRequest::query()->create([
             'user_id' => $customer->id,
             'designer_profile_id' => $designer->id,
@@ -167,7 +185,7 @@ class CustomOrderDemoSeeder extends Seeder
             'outfit_type' => $scenario['outfit'],
             'description' => "Create a made-to-measure {$scenario['outfit']} with a refined Nigerian silhouette, excellent internal finishing and enough ease for the occasion.",
             'occasion' => $sequence % 2 === 0 ? 'Wedding celebration' : 'Special event',
-            'desired_date' => now()->addDays(24 + $sequence),
+            'desired_date' => $sequence === 4 ? now()->addDays(2) : now()->addDays(24 + $sequence),
             'color' => ['Emerald', 'Wine', 'Midnight blue', 'Gold', 'Ivory'][$sequence % 5],
             'fabric_source' => $sequence % 3 === 0 ? FabricSource::Customer : FabricSource::Designer,
             'fabric_details' => 'Use a breathable premium fabric and send a swatch or photo before cutting.',
@@ -252,13 +270,17 @@ class CustomOrderDemoSeeder extends Seeder
         }
 
         if ($customRequest->status === CustomRequestStatus::Fitting) {
+            $isRescheduleScenario = $sequence === 19;
             $customRequest->fittingAppointments()->create([
                 'proposed_by_user_id' => $customRequest->designerProfile->user_id,
-                'scheduled_at' => now()->addDays(3)->setTime(11, 0),
+                'scheduled_at' => $isRescheduleScenario ? now()->addDays(3)->setTime(11, 0) : now()->addHours(18),
+                'requested_scheduled_at' => $isRescheduleScenario ? now()->addDays(5)->setTime(14, 0) : null,
                 'mode' => 'in_person',
                 'address' => $customRequest->designerProfile->pickup_address,
                 'instructions' => 'Please wear suitable undergarments and arrive ten minutes early.',
-                'status' => FittingStatus::Proposed,
+                'response_note' => $isRescheduleScenario ? 'I will be travelling on the original date. The afternoon two days later will work well.' : null,
+                'status' => $isRescheduleScenario ? FittingStatus::RescheduleRequested : FittingStatus::Accepted,
+                'responded_at' => now()->subHour(),
             ]);
         }
 
@@ -298,7 +320,11 @@ class CustomOrderDemoSeeder extends Seeder
             'subtotal_minor' => $designFee + $fabricFee,
             'production_days' => 10 + $sequence,
             'expected_completion_date' => now()->addDays(14 + $sequence),
-            'expires_at' => $status === CustomQuoteStatus::Superseded ? now()->subDay() : now()->addDays(7),
+            'expires_at' => match (true) {
+                $status === CustomQuoteStatus::Superseded => now()->subDay(),
+                $status === CustomQuoteStatus::Sent && $sequence === 2 => now()->addHours(18),
+                default => now()->addDays(7),
+            },
             'notes' => 'Includes one fitting and one minor adjustment. Delivery is priced separately where applicable.',
             'accepted_at' => $status === CustomQuoteStatus::Accepted ? now()->subDays(4) : null,
         ]);
@@ -317,7 +343,7 @@ class CustomOrderDemoSeeder extends Seeder
             $isCompleted => OrderStatus::Delivered,
             default => OrderStatus::Processing,
         };
-        $placedAt = now()->subDays(12 - $sequence);
+        $placedAt = $customRequest->submitted_at->addDays(2);
         $orderNumber = 'ASX-CUSTOM-DEMO-'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
         $order = Order::query()->create([
             'user_id' => $customRequest->user_id,

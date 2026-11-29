@@ -131,6 +131,80 @@ class CustomOrderWorkflowTest extends TestCase
         $this->assertDatabaseCount('custom_request_messages', 0);
     }
 
+    public function test_designer_can_filter_and_search_only_their_custom_requests(): void
+    {
+        [, $profile] = $this->designer();
+        $customer = User::factory()->create(['name' => 'Ada Emerald']);
+        $newRequest = $this->customRequest($customer, $profile, [
+            'reference' => 'ASX-CUS-EMERALD',
+            'status' => CustomRequestStatus::Submitted,
+            'outfit_type' => 'Emerald bridal gown',
+            'fulfilment_method' => FulfilmentMethod::Pickup,
+        ]);
+        $this->customRequest($customer, $profile, [
+            'reference' => 'ASX-CUS-TUXEDO',
+            'status' => CustomRequestStatus::QuoteSent,
+            'outfit_type' => 'Black wedding tuxedo',
+            'fulfilment_method' => FulfilmentMethod::CourierDelivery,
+        ]);
+
+        [, $otherProfile] = $this->designer();
+        $this->customRequest($customer, $otherProfile, [
+            'reference' => 'ASX-CUS-PRIVATE',
+            'status' => CustomRequestStatus::Submitted,
+            'outfit_type' => 'Emerald private request',
+        ]);
+
+        $response = $this->actingAs($profile->user)->get(route('designer.custom-requests.index', [
+            'queue' => 'new',
+            'q' => 'Emerald',
+            'fulfilment' => FulfilmentMethod::Pickup->value,
+            'sort' => 'needed_soon',
+        ]));
+
+        $response->assertOk()
+            ->assertSee($newRequest->reference)
+            ->assertDontSee('ASX-CUS-TUXEDO')
+            ->assertDontSee('ASX-CUS-PRIVATE')
+            ->assertViewHas('activeQueue', 'new');
+    }
+
+    public function test_designer_custom_request_workspace_has_accurate_queue_counts(): void
+    {
+        [, $profile] = $this->designer();
+        $customer = User::factory()->create();
+        $statuses = [
+            CustomRequestStatus::Submitted,
+            CustomRequestStatus::Reviewing,
+            CustomRequestStatus::ChangesRequested,
+            CustomRequestStatus::QuoteSent,
+            CustomRequestStatus::AwaitingPayment,
+            CustomRequestStatus::InProduction,
+            CustomRequestStatus::Fitting,
+            CustomRequestStatus::Completed,
+        ];
+
+        foreach ($statuses as $index => $status) {
+            $this->customRequest($customer, $profile, [
+                'reference' => 'ASX-CUS-COUNT'.str_pad((string) $index, 2, '0', STR_PAD_LEFT),
+                'status' => $status,
+            ]);
+        }
+
+        $response = $this->actingAs($profile->user)->get(route('designer.custom-requests.index'));
+
+        $response->assertOk()
+            ->assertViewHas('summaryCounts', fn (array $counts): bool => $counts === [
+                'new' => 1,
+                'quote_work' => 2,
+                'awaiting_customer' => 2,
+                'active_work' => 2,
+            ])
+            ->assertViewHas('queues', fn (array $queues): bool => $queues['all']['count'] === 8
+                && $queues['quote_work']['count'] === 2
+                && $queues['closed']['count'] === 1);
+    }
+
     /** @return array{User, DesignerProfile} */
     private function designer(): array
     {
@@ -160,9 +234,10 @@ class CustomOrderWorkflowTest extends TestCase
         return [$designer->refresh(), $profile->refresh()];
     }
 
-    private function customRequest(User $customer, DesignerProfile $profile): CustomRequest
+    /** @param array<string, mixed> $overrides */
+    private function customRequest(User $customer, DesignerProfile $profile, array $overrides = []): CustomRequest
     {
-        return CustomRequest::create([
+        return CustomRequest::create(array_merge([
             ...$this->requestData($profile),
             'user_id' => $customer->id,
             'reference' => 'ASX-CUS-TEST01',
@@ -172,7 +247,7 @@ class CustomOrderWorkflowTest extends TestCase
             'budget_max_minor' => 12000000,
             'measurement_snapshot' => ['unit' => 'inches', 'measurements' => ['chest' => 38, 'waist' => 31]],
             'submitted_at' => now(),
-        ]);
+        ], $overrides));
     }
 
     /**

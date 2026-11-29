@@ -15,8 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $custom_request_id
  * @property FittingStatus $status
  * @property CarbonImmutable $scheduled_at
+ * @property CarbonImmutable|null $requested_scheduled_at
  */
-#[Fillable(['custom_request_id', 'proposed_by_user_id', 'scheduled_at', 'mode', 'address', 'instructions', 'status', 'responded_at'])]
+#[Fillable(['custom_request_id', 'proposed_by_user_id', 'scheduled_at', 'requested_scheduled_at', 'mode', 'address', 'instructions', 'response_note', 'status', 'responded_at', 'reminder_sent_at'])]
 class FittingAppointment extends Model
 {
     /** @use HasFactory<FittingAppointmentFactory> */
@@ -24,7 +25,13 @@ class FittingAppointment extends Model
 
     protected function casts(): array
     {
-        return ['status' => FittingStatus::class, 'scheduled_at' => 'immutable_datetime', 'responded_at' => 'immutable_datetime'];
+        return [
+            'status' => FittingStatus::class,
+            'scheduled_at' => 'immutable_datetime',
+            'requested_scheduled_at' => 'immutable_datetime',
+            'responded_at' => 'immutable_datetime',
+            'reminder_sent_at' => 'immutable_datetime',
+        ];
     }
 
     /** @return BelongsTo<CustomRequest, $this> */

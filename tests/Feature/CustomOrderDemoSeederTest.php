@@ -36,33 +36,43 @@ class CustomOrderDemoSeederTest extends TestCase
         $demoRequests = CustomRequest::query()->where('reference', 'like', 'ASX-DEMO-CUS-%');
         $demoOrders = Order::query()->where('order_number', 'like', 'ASX-CUSTOM-DEMO-%');
 
-        $this->assertSame(11, $demoRequests->count());
-        foreach (CustomRequestStatus::cases() as $status) {
-            if (in_array($status, [CustomRequestStatus::Declined, CustomRequestStatus::Cancelled], true)) {
-                continue;
-            }
+        $this->assertSame(25, $demoRequests->count());
+        $expectedStatusCounts = [
+            CustomRequestStatus::Submitted->value => 3,
+            CustomRequestStatus::Reviewing->value => 3,
+            CustomRequestStatus::QuoteSent->value => 3,
+            CustomRequestStatus::ChangesRequested->value => 2,
+            CustomRequestStatus::AwaitingDeliveryQuote->value => 2,
+            CustomRequestStatus::AwaitingPayment->value => 2,
+            CustomRequestStatus::Confirmed->value => 2,
+            CustomRequestStatus::InProduction->value => 2,
+            CustomRequestStatus::Fitting->value => 2,
+            CustomRequestStatus::Ready->value => 2,
+            CustomRequestStatus::Completed->value => 2,
+        ];
 
-            $this->assertSame(1, (clone $demoRequests)->where('status', $status)->count(), $status->value);
+        foreach ($expectedStatusCounts as $status => $expectedCount) {
+            $this->assertSame($expectedCount, (clone $demoRequests)->where('status', $status)->count(), $status);
         }
         $this->assertSame(3, MeasurementProfile::query()->where('name', 'Complete custom-wear profile')->count());
         $this->assertSame(10, Product::query()->where('type', ProductType::MadeToOrder)->count());
-        $this->assertSame(9, CustomQuote::query()->count());
-        $this->assertSame(7, CustomQuote::query()->where('status', CustomQuoteStatus::Accepted)->count());
-        $this->assertSame(1, CustomQuote::query()->where('status', CustomQuoteStatus::Sent)->count());
-        $this->assertSame(1, CustomQuote::query()->where('status', CustomQuoteStatus::Superseded)->count());
-        $this->assertSame(7, $demoOrders->count());
-        $this->assertSame(5, (clone $demoOrders)->where('payment_status', PaymentStatus::Paid)->count());
-        $this->assertDatabaseCount('custom_request_attachments', 11);
-        $this->assertDatabaseCount('custom_request_messages', 14);
-        $this->assertDatabaseCount('custom_production_updates', 14);
-        $this->assertSame(1, FittingAppointment::query()->count());
+        $this->assertSame(19, CustomQuote::query()->count());
+        $this->assertSame(14, CustomQuote::query()->where('status', CustomQuoteStatus::Accepted)->count());
+        $this->assertSame(3, CustomQuote::query()->where('status', CustomQuoteStatus::Sent)->count());
+        $this->assertSame(2, CustomQuote::query()->where('status', CustomQuoteStatus::Superseded)->count());
+        $this->assertSame(14, $demoOrders->count());
+        $this->assertSame(10, (clone $demoOrders)->where('payment_status', PaymentStatus::Paid)->count());
+        $this->assertDatabaseCount('custom_request_attachments', 25);
+        $this->assertDatabaseCount('custom_request_messages', 33);
+        $this->assertDatabaseCount('custom_production_updates', 28);
+        $this->assertSame(2, FittingAppointment::query()->count());
         Storage::disk('local')->assertExists('custom-requests/demo/reference.jpg');
         Storage::disk('local')->assertExists('custom-requests/demo/progress.jpg');
 
-        $this->assertSame(
-            [CustomRequestStatus::AwaitingPayment, CustomRequestStatus::Fitting, CustomRequestStatus::QuoteSent],
-            $personalShopper->customRequests()->orderBy('status')->pluck('status')->all(),
-        );
+        $this->assertSame(9, $personalShopper->customRequests()->count());
+        $this->assertTrue($personalShopper->customRequests()->where('status', CustomRequestStatus::QuoteSent)->exists());
+        $this->assertTrue($personalShopper->customRequests()->where('status', CustomRequestStatus::InProduction)->exists());
+        $this->assertTrue($personalShopper->customRequests()->where('status', CustomRequestStatus::Ready)->exists());
         $this->actingAs($personalShopper)
             ->get(route('account.custom-requests.index'))
             ->assertOk()
@@ -83,8 +93,8 @@ class CustomOrderDemoSeederTest extends TestCase
 
         $this->seed(CustomOrderDemoSeeder::class);
 
-        $this->assertSame(11, CustomRequest::query()->where('reference', 'like', 'ASX-DEMO-CUS-%')->count());
-        $this->assertSame(7, Order::query()->where('order_number', 'like', 'ASX-CUSTOM-DEMO-%')->count());
+        $this->assertSame(25, CustomRequest::query()->where('reference', 'like', 'ASX-DEMO-CUS-%')->count());
+        $this->assertSame(14, Order::query()->where('order_number', 'like', 'ASX-CUSTOM-DEMO-%')->count());
         $this->assertSame(3, MeasurementProfile::query()->where('name', 'Complete custom-wear profile')->count());
     }
 }

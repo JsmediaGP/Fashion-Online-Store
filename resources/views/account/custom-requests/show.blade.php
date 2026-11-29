@@ -11,7 +11,52 @@
         </main>
         <aside class="space-y-6">
             @if($customRequest->designerOrder)<section class="rounded-2xl bg-white p-5 shadow-sm"><h2 class="font-semibold">Order and payment</h2><p class="mt-2 text-sm text-black/50">This request is now linked to {{ $customRequest->designerOrder->order->order_number }}.</p><a href="{{ route('account.orders.show',$customRequest->designerOrder->order->order_number) }}" class="mt-4 inline-flex rounded-xl bg-asonex-charcoal px-4 py-2.5 text-sm font-bold text-white">Open order</a></section>@endif
-            @foreach($customRequest->fittingAppointments->where('status', \App\Enums\FittingStatus::Proposed) as $appointment)<section class="rounded-2xl border border-asonex-gold bg-white p-5"><p class="text-xs font-bold uppercase tracking-wider text-asonex-wine">Fitting proposed</p><p class="mt-2 font-semibold">{{ $appointment->scheduled_at->format('D, j M Y · g:i A') }}</p><p class="mt-2 text-sm text-black/55">{{ ucfirst(str_replace('_',' ',$appointment->mode)) }}@if($appointment->address) · {{ $appointment->address }}@endif</p><div class="mt-4 flex gap-2">@foreach(['accepted'=>'Accept','declined'=>'Decline'] as $value=>$label)<form method="POST" action="{{ route('account.custom-requests.fittings.update',[$customRequest,$appointment]) }}">@csrf @method('PATCH')<input type="hidden" name="status" value="{{ $value }}"><button class="rounded-lg px-3 py-2 text-sm font-bold {{ $value==='accepted'?'bg-asonex-emerald text-white':'border border-black/15' }}">{{ $label }}</button></form>@endforeach</div></section>@endforeach
+            @foreach($customRequest->fittingAppointments->where('status', \App\Enums\FittingStatus::Proposed) as $appointment)
+                <section class="rounded-2xl border border-asonex-gold bg-white p-5 shadow-sm">
+                    <p class="text-xs font-bold uppercase tracking-wider text-asonex-wine">Fitting proposed</p>
+                    <p class="mt-2 font-semibold">{{ $appointment->scheduled_at->format('D, j M Y · g:i A') }}</p>
+                    <p class="mt-2 text-sm leading-6 text-black/55">{{ str($appointment->mode)->replace('_', ' ')->title() }}@if($appointment->address) · {{ $appointment->address }}@endif</p>
+                    @if($appointment->instructions)<p class="mt-2 text-sm leading-6 text-black/55">{{ $appointment->instructions }}</p>@endif
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        @foreach(['accepted' => 'Accept', 'declined' => 'Decline'] as $value => $label)
+                            <form method="POST" action="{{ route('account.custom-requests.fittings.update', [$customRequest, $appointment]) }}">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="status" value="{{ $value }}">
+                                <button class="rounded-lg px-3 py-2 text-sm font-bold {{ $value === 'accepted' ? 'bg-asonex-emerald text-white' : 'border border-black/15' }}">{{ $label }}</button>
+                            </form>
+                        @endforeach
+                    </div>
+                    <details class="mt-4 border-t border-black/10 pt-4">
+                        <summary class="cursor-pointer text-sm font-bold text-asonex-emerald">Request another time</summary>
+                        <form method="POST" action="{{ route('account.custom-requests.fittings.update', [$customRequest, $appointment]) }}" class="mt-4 space-y-3">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="status" value="reschedule_requested">
+                            <label class="block text-xs font-bold text-black/60">Preferred date and time
+                                <input type="datetime-local" name="requested_scheduled_at" min="{{ now()->addHour()->format('Y-m-d\TH:i') }}" required class="mt-2 w-full rounded-xl border-black/15 text-sm">
+                            </label>
+                            <label class="block text-xs font-bold text-black/60">Reason or availability
+                                <textarea name="response_note" rows="3" maxlength="1000" required class="mt-2 w-full rounded-xl border-black/15 text-sm" placeholder="Suggest times that work for you"></textarea>
+                            </label>
+                            <button class="w-full rounded-xl bg-asonex-charcoal px-4 py-3 text-sm font-bold text-white">Send reschedule request</button>
+                        </form>
+                    </details>
+                </section>
+            @endforeach
+            @if($customRequest->fittingAppointments->where('status', '!=', \App\Enums\FittingStatus::Proposed)->isNotEmpty())
+                <section class="rounded-2xl bg-white p-5 shadow-sm">
+                    <h2 class="font-semibold">Fitting history</h2>
+                    <div class="mt-4 space-y-3">
+                        @foreach($customRequest->fittingAppointments->where('status', '!=', \App\Enums\FittingStatus::Proposed)->sortByDesc('id') as $appointment)
+                            <div class="rounded-xl bg-asonex-ivory p-3 text-sm">
+                                <div class="flex items-start justify-between gap-3"><strong>{{ $appointment->scheduled_at->format('d M Y, g:i A') }}</strong><span class="text-xs font-bold text-asonex-wine">{{ $appointment->status->label() }}</span></div>
+                                @if($appointment->requested_scheduled_at)<p class="mt-2 text-black/55">Preferred alternative: {{ $appointment->requested_scheduled_at->format('d M Y, g:i A') }}</p>@endif
+                            </div>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
             <section class="rounded-2xl bg-white p-5 shadow-sm"><h2 class="font-semibold">Conversation</h2><div class="mt-4 max-h-80 space-y-3 overflow-y-auto">@forelse($customRequest->messages as $message)<div class="rounded-xl p-3 text-sm {{ $message->user_id===auth()->id()?'ml-6 bg-asonex-emerald text-white':'mr-6 bg-asonex-ivory' }}"><p class="font-semibold">{{ $message->user->name }}</p><p class="mt-1 leading-5 opacity-80">{{ $message->body }}</p></div>@empty<p class="text-sm text-black/45">No messages yet.</p>@endforelse</div><form method="POST" action="{{ route('custom-requests.messages.store',$customRequest) }}" class="mt-4">@csrf<textarea name="body" rows="3" required class="w-full rounded-xl border-black/15" placeholder="Ask a question or clarify your request"></textarea>@if($customRequest->status === \App\Enums\CustomRequestStatus::QuoteSent)<label class="mt-2 flex items-center gap-2 text-xs"><input type="checkbox" name="request_changes" value="1"> Mark this as a quote revision request</label>@endif<button class="mt-3 w-full rounded-xl bg-asonex-charcoal px-4 py-3 text-sm font-bold text-white">Send message</button></form></section>
         </aside>
     </div>
