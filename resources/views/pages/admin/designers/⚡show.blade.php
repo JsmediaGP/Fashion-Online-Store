@@ -64,76 +64,75 @@ new #[Title('Review designer application')] class extends Component {
     };
 @endphp
 
-<div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-    <a href="{{ route('admin.designer-applications.index') }}" class="text-sm font-semibold text-zinc-500 hover:text-zinc-950 dark:hover:text-white" wire:navigate>Designer applications</a>
+<div class="designer-page">
+    <header class="designer-page-header">
+        <a href="{{ route('admin.designer-applications.index') }}" class="designer-back-link" wire:navigate><flux:icon.arrow-left class="size-4" /> Designer applications</a>
+        <div class="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div class="min-w-0">
+                <span class="rounded-full px-3 py-1 text-xs font-bold {{ $badge }}">{{ $application->status->label() }}</span>
+                <h1 class="designer-page-title break-words">{{ $application->brand_name }}</h1>
+                <p class="designer-page-copy">Submitted by {{ $application->user->name }} on {{ $application->submitted_at?->format('j F Y, g:i A') }}</p>
+            </div>
+            <div class="w-fit shrink-0 rounded-2xl border border-white/10 bg-white/10 px-5 py-4">
+                <p class="text-sm text-white/70">Experience</p>
+                <p class="mt-1 text-xl font-semibold">{{ $application->years_experience }} years</p>
+            </div>
+        </div>
+    </header>
 
-    <div class="mt-6 grid gap-8 xl:grid-cols-[1fr_23rem]">
+    <div class="grid gap-6 xl:grid-cols-[1fr_23rem]">
         <div class="space-y-6">
-            <section class="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                <div class="border-b border-zinc-200 p-6 sm:p-8 dark:border-zinc-700">
-                    <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                        <div>
-                            <span class="rounded-full px-3 py-1 text-sm font-semibold {{ $badge }}">{{ $application->status->label() }}</span>
-                            <h1 class="mt-5 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $application->brand_name }}</h1>
-                            <p class="mt-2 text-base text-zinc-500">Submitted by {{ $application->user->name }} on {{ $application->submitted_at?->format('j F Y, g:i A') }}</p>
-                        </div>
-                        <div class="rounded-2xl bg-zinc-100 px-4 py-3 text-right dark:bg-zinc-800">
-                            <p class="text-xs font-bold uppercase tracking-[0.12em] text-zinc-500">Experience</p>
-                            <p class="mt-1 text-xl font-semibold text-zinc-950 dark:text-white">{{ $application->years_experience }} years</p>
-                        </div>
-                    </div>
-                </div>
-
+            <section class="designer-panel overflow-hidden">
                 <div class="grid gap-x-8 gap-y-6 p-6 sm:grid-cols-2 sm:p-8">
                     <div>
-                        <p class="text-sm font-medium text-zinc-500">Applicant</p>
-                        <p class="mt-1 font-semibold text-zinc-950 dark:text-white">{{ $application->user->name }}</p>
-                        <p class="mt-1 text-sm text-zinc-500">{{ $application->user->email }}</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Applicant</p>
+                        <p class="mt-1 font-semibold text-asonex-charcoal dark:text-white">{{ $application->user->name }}</p>
+                        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $application->user->email }}</p>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-zinc-500">Business phone</p>
-                        <p class="mt-1 font-semibold text-zinc-950 dark:text-white">{{ $application->business_phone }}</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Business phone</p>
+                        <p class="mt-1 font-semibold text-asonex-charcoal dark:text-white">{{ $application->business_phone }}</p>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-zinc-500">Studio location</p>
-                        <p class="mt-1 font-semibold text-zinc-950 dark:text-white">{{ $application->city }}, {{ $application->state }}</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Studio location</p>
+                        <p class="mt-1 font-semibold text-asonex-charcoal dark:text-white">{{ $application->city }}, {{ $application->state }}</p>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-zinc-500">Instagram</p>
-                        <p class="mt-1 font-semibold text-zinc-950 dark:text-white">{{ $application->instagram_handle ?: 'Not provided' }}</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Instagram</p>
+                        <p class="mt-1 font-semibold text-asonex-charcoal dark:text-white">{{ $application->instagram_handle ?: 'Not provided' }}</p>
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-sm font-medium text-zinc-500">Categories and services</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Categories and services</p>
                         <div class="mt-2 flex flex-wrap gap-2">
                             @foreach ($application->categories as $category)
-                                <span class="rounded-full bg-zinc-100 px-3 py-1 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">{{ $category }}</span>
+                                <span class="rounded-full border border-asonex-gold/20 bg-asonex-ivory px-3 py-1 text-sm text-asonex-emerald dark:bg-white/10 dark:text-zinc-200">{{ $category }}</span>
                             @endforeach
                         </div>
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-sm font-medium text-zinc-500">Brand story</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Brand story</p>
                         <p class="mt-2 whitespace-pre-line text-base leading-7 text-zinc-700 dark:text-zinc-300">{{ $application->bio }}</p>
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-sm font-medium text-zinc-500">Portfolio</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Portfolio</p>
                         @if ($application->portfolio_url)
-                            <a href="{{ $application->portfolio_url }}" target="_blank" rel="noopener noreferrer nofollow" class="mt-2 inline-flex text-sm font-semibold text-[#0B3D2E] underline underline-offset-4">Open portfolio in a new tab</a>
+                            <a href="{{ $application->portfolio_url }}" target="_blank" rel="noopener noreferrer nofollow" class="mt-2 inline-flex text-sm font-semibold text-asonex-emerald dark:text-asonex-gold underline underline-offset-4">Open portfolio in a new tab</a>
                         @else
-                            <p class="mt-2 text-sm text-zinc-500">No portfolio link was provided.</p>
+                            <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">No portfolio link was provided.</p>
                         @endif
                     </div>
                 </div>
             </section>
 
-            <section class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-                <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Application history</h2>
+            <section class="designer-panel p-6 sm:p-8">
+                <h2 class="designer-section-title">Application history</h2>
                 <div class="mt-6 space-y-6">
                     @foreach ($this->history() as $event)
                         <div class="grid grid-cols-[0.75rem_1fr] gap-4">
-                            <span class="mt-1.5 size-3 rounded-full bg-[#0B3D2E]"></span>
+                            <span class="mt-1.5 size-3 rounded-full bg-asonex-emerald"></span>
                             <div>
                                 <p class="font-semibold text-zinc-900 dark:text-white">{{ str($event->event)->after('designer_application.')->replace('_', ' ')->headline() }}</p>
-                                <p class="mt-1 text-sm text-zinc-500">{{ $event->actor?->name ?? 'System' }} · {{ $event->created_at->format('j M Y, g:i A') }}</p>
+                                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $event->actor?->name ?? 'System' }} · {{ $event->created_at->format('j M Y, g:i A') }}</p>
                                 @if (filled(data_get($event->metadata, 'notes')))
                                     <p class="mt-2 rounded-xl bg-zinc-50 p-3 text-sm leading-6 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ data_get($event->metadata, 'notes') }}</p>
                                 @endif
@@ -146,10 +145,10 @@ new #[Title('Review designer application')] class extends Component {
 
         <aside class="xl:sticky xl:top-8 xl:self-start">
             @if ($isReviewable)
-                <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#6A0D2B]">Review decision</p>
-                    <h2 class="mt-3 font-display text-2xl font-semibold text-zinc-950 dark:text-white">Make a careful decision</h2>
-                    <p class="mt-2 text-sm leading-6 text-zinc-500">Notes are required when requesting changes or rejecting. They are visible to the applicant.</p>
+                <div class="designer-panel p-6">
+                    <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Review decision</p>
+                    <h2 class="mt-3 designer-section-title">Make a careful decision</h2>
+                    <p class="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Notes are required when requesting changes or rejecting. They are visible to the applicant.</p>
 
                     <div class="mt-6">
                         <flux:textarea wire:model="notes" label="Review notes" rows="6" maxlength="1500" placeholder="Explain what needs to change or why the application cannot be approved." />
@@ -164,17 +163,17 @@ new #[Title('Review designer application')] class extends Component {
                     @error('application') <p class="mt-4 text-sm font-medium text-red-600">{{ $message }}</p> @enderror
                 </div>
             @else
-                <div class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                    <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#6A0D2B]">Decision recorded</p>
-                    <h2 class="mt-3 font-display text-2xl font-semibold text-zinc-950 dark:text-white">{{ $application->status->label() }}</h2>
+                <div class="designer-panel p-6">
+                    <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Decision recorded</p>
+                    <h2 class="mt-3 designer-section-title">{{ $application->status->label() }}</h2>
                     @if ($application->reviewer)
-                        <p class="mt-2 text-sm leading-6 text-zinc-500">Reviewed by {{ $application->reviewer->name }} on {{ $application->reviewed_at?->format('j F Y, g:i A') }}.</p>
+                        <p class="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Reviewed by {{ $application->reviewer->name }} on {{ $application->reviewed_at?->format('j F Y, g:i A') }}.</p>
                     @endif
                     @if ($application->review_notes)
                         <div class="mt-5 rounded-2xl bg-zinc-100 p-4 text-sm leading-6 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">{{ $application->review_notes }}</div>
                     @endif
                     @if ($application->designerProfile)
-                        <p class="mt-5 text-sm text-zinc-500">A designer business profile was created automatically.</p>
+                        <p class="mt-5 text-sm text-zinc-500 dark:text-zinc-400">A designer business profile was created automatically.</p>
                     @endif
                 </div>
             @endif

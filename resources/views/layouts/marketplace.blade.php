@@ -4,7 +4,7 @@
         @include('partials.head', ['title' => $title ?? 'Shop Nigerian fashion'])
         <meta name="description" content="Shop ready-to-wear and made-to-order pieces from independent Nigerian fashion designers." />
     </head>
-    <body class="min-h-screen bg-asonex-ivory text-asonex-charcoal antialiased">
+    <body class="asonex-light min-h-screen bg-asonex-ivory text-asonex-charcoal antialiased">
         <div class="border-b border-asonex-gold/25 bg-white">
             <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2 text-[0.65rem] font-semibold text-asonex-grey sm:px-6 sm:text-[0.7rem] lg:px-8">
                 <a href="{{ route('designer.application') }}" class="transition hover:text-asonex-emerald">Sell on Asonex</a>
@@ -13,7 +13,7 @@
             </div>
         </div>
 
-        <header class="sticky top-0 z-40 border-b border-black/10 bg-white/95 shadow-sm backdrop-blur">
+        <header class="sticky top-0 z-40 border-b border-asonex-gold/20 bg-white/95 shadow-sm backdrop-blur">
             <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:gap-6 lg:px-8">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5" aria-label="Asonex home">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-asonex-emerald text-asonex-gold shadow-sm"><x-app-logo-icon class="size-6" /></span>
@@ -23,9 +23,9 @@
                     </span>
                 </a>
 
-                <form action="{{ route('home') }}" method="GET" class="order-last flex w-full basis-full rounded-xl border border-black/15 bg-[#faf9f7] p-1 sm:order-none sm:basis-auto sm:flex-1" role="search">
+                <form action="{{ route('home') }}" method="GET" class="order-last flex w-full basis-full rounded-xl border border-black/15 bg-asonex-ivory p-1 sm:order-none sm:basis-auto sm:flex-1" role="search">
                     <label for="marketplace-search" class="sr-only">Search products and designers</label>
-                    <span class="flex items-center pl-3 text-black/40"><flux:icon.magnifying-glass class="size-5" /></span>
+                    <span class="flex items-center pl-3 text-black/55"><flux:icon.magnifying-glass class="size-5" /></span>
                     <input id="marketplace-search" name="q" value="{{ request('q') }}" type="search" placeholder="Search fashion, designers and styles" class="min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm outline-none focus:ring-0" />
                     <button class="rounded-lg bg-asonex-emerald px-4 py-2 text-xs font-bold text-white transition hover:bg-[#082F24] sm:px-6 sm:text-sm" type="submit">Search</button>
                 </form>

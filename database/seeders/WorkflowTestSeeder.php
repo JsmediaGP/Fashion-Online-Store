@@ -1,0 +1,262 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\AccountStatus;
+use App\Enums\CancellationEligibility;
+use App\Enums\CancellationRequester;
+use App\Enums\CancellationRequestStatus;
+use App\Enums\DeliveryQuoteStatus;
+use App\Enums\DesignerApplicationStatus;
+use App\Enums\FulfilmentMethod;
+use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PaymentTransactionStatus;
+use App\Enums\UserRole;
+use App\Models\DesignerApplication;
+use App\Models\DesignerOrder;
+use App\Models\DesignerProfile;
+use App\Models\Order;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+/**
+ * Accounts and orders placed at the exact point where each workflow can be tested.
+ * Requires the accounts and products created by MarketplaceDemoSeeder.
+ */
+class WorkflowTestSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    public function run(): void
+    {
+        DB::transaction(function (): void {
+            $password = Hash::make(MarketplaceDemoSeeder::PASSWORD);
+            $shopper = $this->accounts($password);
+            $this->applications($password);
+            $this->orders($shopper);
+        });
+    }
+
+    private function accounts(string $password): User
+    {
+        $this->user('Asonex Support Staff', 'staff@fashionhub.test', $password, ['role' => UserRole::Staff]);
+        $this->user('Suspended Shopper', 'suspended@fashionhub.test', $password, ['status' => AccountStatus::Suspended]);
+        $this->user('Unverified Shopper', 'unverified@fashionhub.test', $password, ['email_verified_at' => null]);
+        $this->user('New Shopper', 'new@fashionhub.test', $password);
+
+        return $this->user('Order Test Shopper', 'orders@fashionhub.test', $password);
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function user(string $name, string $email, string $password, array $attributes = []): User
+    {
+        return User::query()->create([
+            'name' => $name,
+            'email' => $email,
+            'password' => $password,
+            'phone' => '+2348070000001',
+            'role' => UserRole::Customer,
+            'status' => AccountStatus::Active,
+            'email_verified_at' => now(),
+            ...$attributes,
+        ]);
+    }
+
+    private function applications(string $password): void
+    {
+        $this->application('Ngozi Adeyemi', 'applicant@fashionhub.test', 'Ngozi Couture', $password, DesignerApplicationStatus::UnderReview);
+        $this->application('Kunle Bakare', 'revision@fashionhub.test', 'Bakare Bespoke', $password, DesignerApplicationStatus::RevisionRequested, 'Please add a portfolio link showing at least five finished pieces.');
+    }
+
+    private function application(string $name, string $email, string $brand, string $password, DesignerApplicationStatus $status, ?string $notes = null): void
+    {
+        $user = $this->user($name, $email, $password, ['onboarding_path' => 'designer']);
+
+        DesignerApplication::query()->create([
+            'user_id' => $user->id,
+            'status' => $status,
+            'brand_name' => $brand,
+            'slug' => str($brand)->slug()->toString(),
+            'business_phone' => '+2348070000002',
+            'city' => 'Ibadan',
+            'state' => 'Oyo',
+            'years_experience' => 6,
+            'categories' => ['Ready-to-wear', 'Custom orders'],
+            'bio' => "{$brand} makes contemporary Nigerian occasion wear with careful hand finishing and reliable fittings.",
+            'review_notes' => $notes,
+            'submitted_at' => now()->subDays(2),
+            'reviewed_at' => $notes === null ? null : now()->subDay(),
+        ]);
+    }
+
+    private function orders(User $shopper): void
+    {
+        $now = CarbonImmutable::now();
+        $designers = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->get();
+        [$first, $second] = [$designers->firstOrFail(), $designers->skip(1)->firstOrFail()];
+
+        $this->order($shopper, 'TEST-REMINDER', OrderStatus::AwaitingPayment, $now->subHours(19), [[$first, FulfilmentMethod::Pickup]]);
+
+        $this->order($shopper, 'TEST-EXPIRED', OrderStatus::AwaitingPayment, $now->subHours(30), [[$first, FulfilmentMethod::Pickup]])
+            ->update(['payment_reminder_sent_at' => $now->subHours(7)]);
+
+        $this->order($shopper, 'TEST-TWO-DESIGNERS', OrderStatus::AwaitingPayment, $now->subHour(), [
+            [$first, FulfilmentMethod::Pickup],
+            [$second, FulfilmentMethod::Pickup],
+        ]);
+
+        $this->deliveryQuote($this->order($shopper, 'TEST-PRICE-DELIVERY', OrderStatus::AwaitingDeliveryQuote, $now->subHours(2), [[$first, FulfilmentMethod::CourierDelivery]]));
+
+        $this->deliveryQuote($this->order($shopper, 'TEST-ACCEPT-DELIVERY', OrderStatus::AwaitingDeliveryQuote, $now->subHours(5), [[$second, FulfilmentMethod::CourierDelivery]]), $now->subHours(3));
+
+        $this->deliveryQuote($this->order($shopper, 'TEST-DELIVERY-EXPIRED', OrderStatus::AwaitingDeliveryQuote, $now->subDays(4), [[$second, FulfilmentMethod::CourierDelivery]]));
+
+        $this->paid($this->order($shopper, 'TEST-PAID', OrderStatus::Confirmed, $now->subHours(6), [[$first, FulfilmentMethod::Pickup]]));
+
+        $underReview = $this->paid($this->order($shopper, 'TEST-CANCEL-REVIEW', OrderStatus::Processing, $now->subDay(), [[$first, FulfilmentMethod::Pickup]]));
+        $this->cancellation($underReview, CancellationRequester::Customer, CancellationRequestStatus::PendingReview, CancellationEligibility::ManualReview, 'My event was postponed, so I no longer need this outfit.', $shopper);
+
+        $latePayment = $this->paid($this->order($shopper, 'TEST-LATE-PAYMENT', OrderStatus::Cancelled, $now->subDays(2), [[$second, FulfilmentMethod::Pickup]]));
+        $this->cancellation($latePayment, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.');
+    }
+
+    /** @param list<array{DesignerProfile, FulfilmentMethod}> $parts */
+    private function order(User $shopper, string $number, OrderStatus $status, CarbonImmutable $placedAt, array $parts): Order
+    {
+        $order = Order::query()->create([
+            'user_id' => $shopper->id,
+            'order_number' => $number,
+            'status' => $status,
+            'payment_status' => PaymentStatus::Pending,
+            'currency' => 'NGN',
+            'subtotal_minor' => 0,
+            'delivery_fee_minor' => 0,
+            'total_minor' => 0,
+            'contact_name' => $shopper->name,
+            'contact_email' => $shopper->email,
+            'contact_phone' => (string) $shopper->phone,
+            'address_line_one' => '24 Test Crescent',
+            'city' => 'Ile-Ife',
+            'state' => 'Osun',
+            'placed_at' => $placedAt,
+        ]);
+
+        foreach ($parts as $index => [$designer, $method]) {
+            $this->designerOrder($order, $designer, $method, $index + 1);
+        }
+
+        $subtotal = (int) $order->designerOrders()->sum('subtotal_minor');
+        $order->update(['subtotal_minor' => $subtotal, 'total_minor' => $subtotal]);
+
+        return $order;
+    }
+
+    private function designerOrder(Order $order, DesignerProfile $designer, FulfilmentMethod $method, int $sequence): DesignerOrder
+    {
+        $product = $designer->products()->with('primaryImage')->orderBy('id')->firstOrFail();
+        $variant = $product->variants()->orderBy('id')->firstOrFail();
+        $price = $variant->effectivePriceMinor();
+
+        $designerOrder = $order->designerOrders()->create([
+            'designer_profile_id' => $designer->id,
+            'reference' => "{$order->order_number}-0{$sequence}",
+            'designer_brand_name' => $designer->brand_name,
+            'status' => $order->status,
+            'fulfilment_method' => $method,
+            'subtotal_minor' => $price,
+            'delivery_fee_minor' => 0,
+            'total_minor' => $price,
+            'pickup_address' => $method === FulfilmentMethod::Pickup ? $designer->pickup_address : null,
+            'confirmed_at' => in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true) ? $order->placed_at->addHour() : null,
+            'processing_at' => $order->status === OrderStatus::Processing ? $order->placed_at->addHours(2) : null,
+            'cancelled_at' => $order->status === OrderStatus::Cancelled ? $order->placed_at->addDay() : null,
+            'cancellation_reason' => $order->status === OrderStatus::Cancelled ? 'Payment was not completed in time, so the reserved items were released.' : null,
+        ]);
+        $designerOrder->items()->create([
+            'product_id' => $product->id,
+            'product_variant_id' => $variant->id,
+            'product_name' => $product->name,
+            'product_slug' => $product->slug,
+            'designer_brand_name' => $designer->brand_name,
+            'sku' => $variant->sku,
+            'size' => $variant->size,
+            'color_name' => $variant->color_name,
+            'color_hex' => $variant->color_hex,
+            'image_path' => $product->primaryImage?->path,
+            'unit_price_minor' => $price,
+            'quantity' => 1,
+            'line_total_minor' => $price,
+        ]);
+
+        if ($order->status !== OrderStatus::Cancelled) {
+            $variant->decrement('stock_quantity');
+        }
+
+        return $designerOrder;
+    }
+
+    private function deliveryQuote(Order $order, ?CarbonImmutable $quotedAt = null): void
+    {
+        $designerOrder = $order->designerOrders()->with('designerProfile')->firstOrFail();
+
+        $designerOrder->deliveryQuote()->create([
+            'status' => $quotedAt === null ? DeliveryQuoteStatus::Requested : DeliveryQuoteStatus::Quoted,
+            'fulfilment_method' => $designerOrder->fulfilment_method,
+            'origin_state' => $designerOrder->designerProfile?->state,
+            'origin_city' => $designerOrder->designerProfile?->city,
+            'destination_state' => $order->state,
+            'destination_city' => $order->city,
+            ...($quotedAt === null ? [] : [
+                'provider_name' => 'GIG Logistics',
+                'service_name' => 'Doorstep delivery',
+                'delivery_fee_minor' => 350_000,
+                'packaging_fee_minor' => 50_000,
+                'total_fee_minor' => 400_000,
+                'estimated_min_days' => 2,
+                'estimated_max_days' => 4,
+                'revision' => 1,
+                'quoted_at' => $quotedAt,
+                'expires_at' => now()->addDays(3),
+            ]),
+        ]);
+    }
+
+    private function paid(Order $order): Order
+    {
+        $order->update(['payment_status' => PaymentStatus::Paid]);
+        $order->paymentTransactions()->create([
+            'provider' => 'paystack',
+            'reference' => "PAY-{$order->order_number}",
+            'status' => PaymentTransactionStatus::Successful,
+            'amount_minor' => $order->total_minor,
+            'currency' => 'NGN',
+            'payer_email' => $order->contact_email,
+            'gateway_response' => 'Successful demo payment',
+            'initialized_at' => $order->placed_at,
+            'paid_at' => $order->placed_at->addHour(),
+            'verified_at' => $order->placed_at->addHour(),
+        ]);
+
+        return $order;
+    }
+
+    private function cancellation(Order $order, CancellationRequester $requester, CancellationRequestStatus $status, CancellationEligibility $eligibility, string $reason, ?User $requestedBy = null): void
+    {
+        $designerOrder = $order->designerOrders()->firstOrFail();
+
+        $designerOrder->cancellationRequests()->create([
+            'order_id' => $order->id,
+            'requested_by_user_id' => $requestedBy?->id,
+            'requester' => $requester,
+            'status' => $status,
+            'eligibility' => $eligibility,
+            'reason' => $reason,
+            'refund_amount_minor' => $status === CancellationRequestStatus::RefundPending ? $designerOrder->total_minor : null,
+        ]);
+    }
+}

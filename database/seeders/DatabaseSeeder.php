@@ -17,5 +17,6 @@ class DatabaseSeeder extends Seeder
         $this->call(MarketplaceDemoSeeder::class);
         $this->call(CustomOrderDemoSeeder::class);
         $this->call(ProductReviewSeeder::class);
+        $this->call(WorkflowTestSeeder::class);
     }
 }

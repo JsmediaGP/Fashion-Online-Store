@@ -14,17 +14,17 @@
         <div class="grid gap-4 sm:grid-cols-3">
             <div class="designer-stat-card">
                 <div class="flex items-start justify-between gap-4"><span class="designer-stat-icon"><flux:icon.clipboard-document-list class="size-5" /></span><span class="designer-pill">Total</span></div>
-                <p class="mt-5 text-sm font-semibold text-zinc-500">All orders</p>
+                <p class="mt-5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">All orders</p>
                 <p class="mt-1 font-display text-3xl font-semibold text-asonex-charcoal dark:text-white">{{ $statusCounts->sum() }}</p>
             </div>
             <div class="designer-stat-card">
                 <div class="flex items-start justify-between gap-4"><span class="designer-stat-icon"><flux:icon.truck class="size-5" /></span><span class="size-2 rounded-full bg-asonex-wine"></span></div>
-                <p class="mt-5 text-sm font-semibold text-zinc-500">Needs delivery quote</p>
+                <p class="mt-5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">Needs delivery quote</p>
                 <p class="mt-1 font-display text-3xl font-semibold text-asonex-charcoal dark:text-white">{{ $statusCounts->get(App\Enums\OrderStatus::AwaitingDeliveryQuote->value, 0) }}</p>
             </div>
             <div class="designer-stat-card">
                 <div class="flex items-start justify-between gap-4"><span class="designer-stat-icon"><flux:icon.clock class="size-5" /></span><span class="size-2 rounded-full bg-asonex-gold"></span></div>
-                <p class="mt-5 text-sm font-semibold text-zinc-500">Needs fulfilment</p>
+                <p class="mt-5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">Needs fulfilment</p>
                 <p class="mt-1 font-display text-3xl font-semibold text-asonex-charcoal dark:text-white">{{ collect([
                     App\Enums\OrderStatus::Confirmed,
                     App\Enums\OrderStatus::Processing,
@@ -46,7 +46,7 @@
                 <div class="px-6 py-16 text-center">
                     <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800"><flux:icon.clipboard-document-list class="size-6" /></span>
                     <h2 class="mt-4 text-lg font-semibold text-zinc-950 dark:text-white">No orders found</h2>
-                    <p class="mt-2 text-sm text-zinc-500">Orders matching this status will appear here.</p>
+                    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Orders matching this status will appear here.</p>
                 </div>
             @else
                 <div class="divide-y divide-asonex-gold/15">
@@ -57,14 +57,14 @@
                                     <p class="font-bold text-asonex-charcoal transition group-hover:text-asonex-emerald dark:text-white">{{ $order->reference }}</p>
                                     <span class="rounded-full bg-asonex-ivory px-2.5 py-1 text-xs font-bold text-asonex-wine ring-1 ring-asonex-gold/15 dark:bg-white/10 dark:text-white">{{ $order->status->label() }}</span>
                                 </div>
-                                <p class="mt-2 text-sm text-zinc-500">{{ $order->order->contact_name }} · {{ $order->items->sum('quantity') }} {{ \Illuminate\Support\Str::plural('item', $order->items->sum('quantity')) }}</p>
+                                <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">{{ $order->order->contact_name }} · {{ $order->items->sum('quantity') }} {{ \Illuminate\Support\Str::plural('item', $order->items->sum('quantity')) }}</p>
                             </div>
                             <div>
-                                <p class="text-sm text-zinc-500">Placed</p>
+                                <p class="text-sm text-zinc-500 dark:text-zinc-400">Placed</p>
                                 <p class="mt-1 text-sm font-medium text-zinc-900 dark:text-white">{{ $order->order->placed_at->format('d M Y, g:i A') }}</p>
                             </div>
                             <div>
-                                <p class="text-sm text-zinc-500">Fulfilment</p>
+                                <p class="text-sm text-zinc-500 dark:text-zinc-400">Fulfilment</p>
                                 <p class="mt-1 text-sm font-medium text-zinc-900 dark:text-white">{{ $order->fulfilment_method->label() }}</p>
                             </div>
                             <div class="sm:text-right">

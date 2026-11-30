@@ -7,7 +7,8 @@
 @source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
 @source '../../vendor/livewire/flux/stubs/**/*.blade.php';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Customer pages are always light: `asonex-light` switches off dark variants inside it. */
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.asonex-light, .asonex-light *)));
 
 @theme {
     --font-sans: 'Urbanist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -65,6 +66,13 @@
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
+    }
+
+    .asonex-light {
+        --color-accent: var(--color-asonex-emerald);
+        --color-accent-content: var(--color-asonex-emerald);
+        --color-accent-foreground: var(--color-white);
+        color-scheme: light;
     }
 }
 
@@ -265,6 +273,38 @@ select:focus[data-flux-control] {
 
     .designer-filter-pill-active {
         @apply border-asonex-emerald bg-asonex-emerald text-white shadow-sm hover:bg-asonex-emerald hover:text-white;
+    }
+
+    .designer-section-title {
+        @apply font-display text-xl font-semibold tracking-tight text-asonex-charcoal sm:text-2xl dark:text-white;
+    }
+
+    .designer-label {
+        @apply block text-sm font-semibold text-asonex-charcoal dark:text-white;
+    }
+
+    .designer-input {
+        @apply w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm font-normal text-asonex-charcoal transition placeholder:text-zinc-400 focus:border-asonex-emerald focus:outline-none focus:ring-2 focus:ring-asonex-emerald/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white dark:focus:border-asonex-gold dark:focus:ring-asonex-gold/20;
+    }
+
+    .designer-button {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-asonex-emerald px-5 py-3 text-sm font-bold text-white transition hover:bg-[#082F24] focus:outline-none focus-visible:ring-2 focus-visible:ring-asonex-gold focus-visible:ring-offset-2;
+    }
+
+    .designer-button-outline {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-asonex-emerald/25 px-5 py-3 text-sm font-bold text-asonex-emerald transition hover:border-asonex-emerald hover:bg-asonex-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-asonex-gold dark:border-white/20 dark:text-white dark:hover:bg-white/10;
+    }
+
+    .designer-button-danger {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-300 px-5 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-red-800 dark:text-red-300 dark:hover:bg-red-950/30;
+    }
+
+    .designer-notice {
+        @apply rounded-xl border border-asonex-gold/20 bg-asonex-ivory p-4 text-sm leading-6 text-asonex-emerald dark:border-white/10 dark:bg-white/5 dark:text-zinc-200;
+    }
+
+    .designer-back-link {
+        @apply inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-white;
     }
 }
 

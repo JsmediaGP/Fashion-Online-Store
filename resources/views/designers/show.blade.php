@@ -1,16 +1,16 @@
 <x-layouts::marketplace :title="$designerProfile->brand_name">
-            <div class="relative h-[20rem] overflow-hidden bg-[#1B1B1B] sm:h-[28rem]">
+            <div class="relative h-[20rem] overflow-hidden bg-asonex-charcoal sm:h-[28rem]">
                 @if ($designerProfile->cover_image_path)
                     <img src="{{ asset('storage/'.$designerProfile->cover_image_path) }}" alt="{{ $designerProfile->brand_name }} cover" class="size-full object-cover" />
                     <div class="absolute inset-0 bg-linear-to-t from-black/70 via-black/15 to-transparent"></div>
                 @endif
                 <div class="absolute inset-x-0 bottom-0 mx-auto max-w-7xl px-5 pb-8 text-white sm:px-8 sm:pb-12">
                     <div class="flex items-end gap-5">
-                        <div class="size-24 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-[#f2ece4] sm:size-32">
+                        <div class="size-24 shrink-0 overflow-hidden rounded-2xl border-4 border-white bg-asonex-ivory sm:size-32">
                             <img src="{{ asset('storage/'.$designerProfile->logo_path) }}" alt="{{ $designerProfile->brand_name }} logo" class="size-full object-cover" />
                         </div>
                         <div class="pb-1">
-                            <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#D4AF37]">Verified Nigerian designer</p>
+                            <p class="text-sm font-bold uppercase tracking-[0.16em] text-asonex-gold">Verified Nigerian designer</p>
                             <h1 class="mt-2 font-display text-4xl font-semibold sm:text-6xl">{{ $designerProfile->brand_name }}</h1>
                             <p class="mt-2 text-sm text-white/75">{{ $designerProfile->city }}, {{ $designerProfile->state }}@if($designerProfile->reviews_count) · <span class="text-amber-300">★ {{ number_format((float) $designerProfile->reviews_avg_rating, 1) }}</span> from {{ $designerProfile->reviews_count }} verified {{ Str::plural('order', $designerProfile->reviews_count) }}@endif</p>
                         </div>
@@ -20,8 +20,8 @@
 
             <div class="mx-auto grid max-w-7xl gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_21rem] lg:py-16">
                 <div>
-                    <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">About the brand</p>
-                    <p class="mt-5 max-w-3xl font-display text-2xl leading-relaxed text-[#1B1B1B] sm:text-3xl">{{ $designerProfile->bio }}</p>
+                    <p class="designer-eyebrow !text-asonex-wine">About the brand</p>
+                    <p class="mt-5 max-w-3xl font-display text-2xl leading-relaxed text-asonex-charcoal sm:text-3xl">{{ $designerProfile->bio }}</p>
 
                     <div class="mt-10 flex flex-wrap gap-2">
                         @foreach ($designerProfile->categories as $category)
@@ -29,13 +29,13 @@
                         @endforeach
                     </div>
 
-                    <section class="mt-14 border-t border-black/10 pt-10">
+                    <section class="mt-14 border-t border-asonex-gold/20 pt-10">
                         <div class="flex items-end justify-between gap-4">
-                            <div><p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Collection</p><h2 class="mt-2 font-display text-3xl font-semibold">Ready-to-wear pieces</h2></div>
+                            <div><p class="designer-eyebrow !text-asonex-wine">Collection</p><h2 class="mt-2 font-display text-3xl font-semibold">Ready-to-wear pieces</h2></div>
                             <span class="text-sm text-black/50">{{ $designerProfile->products->count() }} approved {{ Str::plural('piece', $designerProfile->products->count()) }}</span>
                         </div>
                         @if ($designerProfile->products->isEmpty())
-                            <div class="mt-7 rounded-2xl border border-dashed border-black/15 px-6 py-12 text-center text-sm text-black/50">The designer's first collection is being prepared.</div>
+                            <div class="mt-7 rounded-[1.5rem] border border-dashed border-asonex-gold/40 px-6 py-12 text-center text-sm text-black/50">The designer's first collection is being prepared.</div>
                         @else
                             <div class="mt-7 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 sm:grid-cols-3">
                                 @foreach ($designerProfile->products as $product)
@@ -45,21 +45,21 @@
                         @endif
                     </section>
 
-                    <section class="mt-14 border-t border-black/10 pt-10">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Verified customers</p><h2 class="mt-2 font-display text-3xl font-semibold">Designer ratings</h2></div>@if($designerProfile->reviews_count)<p class="text-sm font-semibold"><span class="text-amber-500">★ {{ number_format((float) $designerProfile->reviews_avg_rating, 1) }}</span> · {{ $designerProfile->reviews_count }} {{ Str::plural('rating', $designerProfile->reviews_count) }}</p>@endif</div>
+                    <section class="mt-14 border-t border-asonex-gold/20 pt-10">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><p class="designer-eyebrow !text-asonex-wine">Verified customers</p><h2 class="mt-2 font-display text-3xl font-semibold">Designer ratings</h2></div>@if($designerProfile->reviews_count)<p class="text-sm font-semibold"><span class="text-amber-500">★ {{ number_format((float) $designerProfile->reviews_avg_rating, 1) }}</span> · {{ $designerProfile->reviews_count }} {{ Str::plural('rating', $designerProfile->reviews_count) }}</p>@endif</div>
                         @if ($designerProfile->reviews->isEmpty())
-                            <div class="mt-7 rounded-2xl border border-dashed border-black/15 px-6 py-10 text-center text-sm text-black/50">Verified customer ratings will appear after completed orders.</div>
+                            <div class="mt-7 rounded-[1.5rem] border border-dashed border-asonex-gold/40 px-6 py-10 text-center text-sm text-black/50">Verified customer ratings will appear after completed orders.</div>
                         @else
                             <div class="mt-7 grid gap-4 sm:grid-cols-2">
                                 @foreach ($designerProfile->reviews as $review)
-                                    <article class="rounded-2xl border border-black/10 bg-white p-5"><div class="flex items-start justify-between gap-4"><div><p class="font-semibold">{{ $review->user->name }}</p><p class="mt-1 text-xs text-black/40">Verified purchase · {{ $review->published_at->format('d M Y') }}</p></div><p class="shrink-0 text-amber-500">{{ str_repeat('★', $review->rating) }}<span class="text-black/10">{{ str_repeat('★', 5 - $review->rating) }}</span></p></div>@if($review->comment)<p class="mt-4 text-sm leading-6 text-black/60">{{ $review->comment }}</p>@endif</article>
+                                    <article class="designer-panel p-5"><div class="flex items-start justify-between gap-4"><div><p class="font-semibold">{{ $review->user->name }}</p><p class="mt-1 text-xs text-black/55">Verified purchase · {{ $review->published_at->format('d M Y') }}</p></div><p class="shrink-0 text-amber-500">{{ str_repeat('★', $review->rating) }}<span class="text-black/10">{{ str_repeat('★', 5 - $review->rating) }}</span></p></div>@if($review->comment)<p class="mt-4 text-sm leading-6 text-black/60">{{ $review->comment }}</p>@endif</article>
                                 @endforeach
                             </div>
                         @endif
                     </section>
                 </div>
 
-                <aside class="h-fit rounded-3xl bg-white p-6 shadow-sm ring-1 ring-black/5 lg:sticky lg:top-8">
+                <aside class="h-fit designer-panel p-6 lg:sticky lg:top-8">
                     <h2 class="font-display text-2xl font-semibold">Work with this designer</h2>
                     <div class="mt-6 space-y-4 text-sm">
                         @if ($designerProfile->offers_ready_to_wear)<div class="flex justify-between gap-4"><span class="text-black/55">Ready-to-wear</span><span class="font-semibold">Available</span></div>@endif
@@ -67,10 +67,10 @@
                         @if ($designerProfile->turnaround_min_days)<div class="flex justify-between gap-4"><span class="text-black/55">Turnaround</span><span class="font-semibold">{{ $designerProfile->turnaround_min_days }}–{{ $designerProfile->turnaround_max_days }} days</span></div>@endif
                         <div class="flex justify-between gap-4"><span class="text-black/55">Fulfilment</span><span class="text-right font-semibold">{{ collect([$designerProfile->delivery_available ? 'Delivery' : null, $designerProfile->pickup_available ? 'Pickup' : null])->filter()->join(' & ') }}</span></div>
                     </div>
-                    @if($designerProfile->offers_custom_orders)<a href="{{ auth()->check() ? route('account.custom-requests.create',$designerProfile) : route('login',['redirect'=>route('account.custom-requests.create',$designerProfile)]) }}" class="mt-7 block w-full rounded-xl bg-[#1B1B1B] px-4 py-3 text-center text-sm font-semibold text-white">Request a custom piece</a>@endif
-                    <div class="mt-6 border-t border-black/10 pt-5 text-sm leading-6 text-black/55">
+                    @if($designerProfile->offers_custom_orders)<a href="{{ auth()->check() ? route('account.custom-requests.create',$designerProfile) : route('login',['redirect'=>route('account.custom-requests.create',$designerProfile)]) }}" class="mt-7 w-full designer-button">Request a custom piece</a>@endif
+                    <div class="mt-6 border-t border-asonex-gold/20 pt-5 text-sm leading-6 text-black/55">
                         @if ($designerProfile->instagram_handle)<p>Instagram: {{ $designerProfile->instagram_handle }}</p>@endif
-                        @if ($designerProfile->website_url)<a href="{{ $designerProfile->website_url }}" rel="nofollow noopener" target="_blank" class="font-semibold text-[#0B3D2E]">Visit website</a>@endif
+                        @if ($designerProfile->website_url)<a href="{{ $designerProfile->website_url }}" rel="nofollow noopener" target="_blank" class="font-semibold text-asonex-emerald">Visit website</a>@endif
                     </div>
                 </aside>
             </div>

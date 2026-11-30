@@ -12,7 +12,7 @@
 @endphp
 
 <article
-    {{ $attributes->merge(['class' => 'group min-w-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md']) }}
+    {{ $attributes->merge(['class' => 'group min-w-0 overflow-hidden designer-panel transition hover:-translate-y-0.5 hover:border-asonex-gold/35']) }}
     x-data="{ activeImage: 0, imageCount: {{ $imageCount }}, previous() { this.activeImage = (this.activeImage - 1 + this.imageCount) % this.imageCount }, next() { this.activeImage = (this.activeImage + 1) % this.imageCount } }"
     @keydown.left.prevent="imageCount > 1 && previous()"
     @keydown.right.prevent="imageCount > 1 && next()"
@@ -64,16 +64,16 @@
         <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             @if ($reviewsCount > 0)
                 <span class="font-semibold text-amber-600">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
-                <span class="text-black/40">({{ number_format($reviewsCount) }})</span>
+                <span class="text-black/55">({{ number_format($reviewsCount) }})</span>
             @else
-                <span class="font-medium text-black/40">☆ 0 ratings</span>
+                <span class="font-medium text-black/55">☆ 0 ratings</span>
             @endif
             <span class="text-black/20">·</span>
             <span class="text-black/50">{{ number_format($soldCount) }} sold</span>
         </div>
         <div class="mt-3 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-2">
             <span class="text-sm font-bold sm:text-base">{{ $product->formattedPriceRange() }}</span>
-            <span class="truncate text-[0.65rem] text-black/40 sm:text-xs">{{ $product->category->name }}</span>
+            <span class="truncate text-[0.65rem] text-black/55 sm:text-xs">{{ $product->category->name }}</span>
         </div>
     </div>
 </article>

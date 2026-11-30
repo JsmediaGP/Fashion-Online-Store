@@ -3,8 +3,8 @@
 @endphp
 
 @if ($usesMarketplace)
-    <div class="overflow-hidden rounded-md bg-white shadow-sm ring-1 ring-black/5">
-        <div class="border-b border-black/10 px-4 sm:px-6">
+    <div class="designer-panel overflow-hidden">
+        <div class="border-b border-asonex-gold/20 p-2">
             @include('partials.account-navigation')
         </div>
 
@@ -18,7 +18,7 @@
         </div>
     </div>
 @else
-    <div class="flex items-start max-md:flex-col">
+    <div class="designer-panel flex items-start p-5 max-md:flex-col sm:p-8">
         <div class="me-10 w-full pb-4 md:w-[220px]">
             <flux:navlist aria-label="{{ __('Settings') }}">
                 <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
