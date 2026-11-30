@@ -28,6 +28,8 @@ class DesignerOrderWorkflow
                 ]);
             }
 
+            $this->ensureNoPendingCancellation($lockedOrder);
+
             if (! in_array($nextStatus, $this->availableTransitions($lockedOrder), true)) {
                 throw ValidationException::withMessages([
                     'status' => "This order cannot move from {$lockedOrder->status->label()} to {$nextStatus->label()}.",
@@ -82,6 +84,15 @@ class DesignerOrderWorkflow
         };
     }
 
+    public function ensureNoPendingCancellation(DesignerOrder $designerOrder): void
+    {
+        if ($designerOrder->hasPendingCancellation()) {
+            throw ValidationException::withMessages([
+                'cancellation' => 'A cancellation request is under review. Wait for the decision before continuing this order.',
+            ]);
+        }
+    }
+
     private function timestampColumn(OrderStatus $status): string
     {
         return match ($status) {
@@ -116,6 +127,30 @@ class DesignerOrderWorkflow
         };
 
         $order->update(['status' => $status]);
+    }
+
+    /**
+     * Recalculate what the customer owes from the designer orders that are still active.
+     */
+    public function synchronizeUnpaidTotals(Order $order): void
+    {
+        if (! in_array($order->payment_status, [PaymentStatus::Pending, PaymentStatus::Failed], true)) {
+            return;
+        }
+
+        $activeOrders = $order->designerOrders()
+            ->whereNot('status', OrderStatus::Cancelled)
+            ->get(['subtotal_minor', 'delivery_fee_minor', 'total_minor']);
+
+        if ($activeOrders->isEmpty()) {
+            return;
+        }
+
+        $order->update([
+            'subtotal_minor' => (int) $activeOrders->sum('subtotal_minor'),
+            'delivery_fee_minor' => (int) $activeOrders->sum('delivery_fee_minor'),
+            'total_minor' => (int) $activeOrders->sum('total_minor'),
+        ]);
     }
 
     private function nullableTrim(?string $value): ?string

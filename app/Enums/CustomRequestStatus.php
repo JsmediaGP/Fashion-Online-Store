@@ -18,6 +18,16 @@ enum CustomRequestStatus: string
     case Declined = 'declined';
     case Cancelled = 'cancelled';
 
+    public function isBeforeAgreement(): bool
+    {
+        return in_array($this, [self::Submitted, self::Reviewing, self::ChangesRequested, self::QuoteSent], true);
+    }
+
+    public function isInProduction(): bool
+    {
+        return in_array($this, [self::Confirmed, self::InProduction, self::Fitting, self::Ready], true);
+    }
+
     public function label(): string
     {
         return str($this->value)->replace('_', ' ')->title()->toString();

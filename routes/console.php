@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('custom-orders:send-reminders')
     ->hourly()
     ->withoutOverlapping(30);
+
+Schedule::command('orders:cancel-unpaid')
+    ->hourly()
+    ->withoutOverlapping(30);

@@ -33,12 +33,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $delivery_instructions
  * @property string|null $customer_note
  * @property Carbon $placed_at
+ * @property Carbon|null $payment_reminder_sent_at
  */
 #[Fillable([
     'user_id', 'order_number', 'status', 'payment_status', 'currency',
     'subtotal_minor', 'delivery_fee_minor', 'total_minor', 'contact_name',
     'contact_email', 'contact_phone', 'address_line_one', 'address_line_two',
     'city', 'state', 'delivery_instructions', 'customer_note', 'placed_at',
+    'payment_reminder_sent_at',
 ])]
 class Order extends Model
 {
@@ -51,6 +53,7 @@ class Order extends Model
             'status' => OrderStatus::class,
             'payment_status' => PaymentStatus::class,
             'placed_at' => 'immutable_datetime',
+            'payment_reminder_sent_at' => 'immutable_datetime',
         ];
     }
 

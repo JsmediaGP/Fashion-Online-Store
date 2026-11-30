@@ -8,8 +8,10 @@ use App\Enums\CustomQuoteStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\CustomQuote;
 use App\Models\CustomRequest;
+use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\MeasurementProfile;
 use App\Models\Order;
@@ -111,6 +113,106 @@ class CustomOrderWorkflowTest extends TestCase
         $this->assertNotNull($customRequest->designer_order_id);
         $this->assertDatabaseHas('order_items', ['sku' => $customRequest->reference, 'line_total_minor' => 10000000]);
         $this->actingAs($customer)->get(route('account.custom-requests.show', $customRequest))->assertOk()->assertSee($order->order_number);
+    }
+
+    public function test_designer_cannot_send_a_new_quote_after_production_starts(): void
+    {
+        [, $profile] = $this->designer();
+        $customRequest = $this->customRequest(User::factory()->create(), $profile, ['status' => CustomRequestStatus::InProduction]);
+
+        $this->actingAs($profile->user)->post(route('designer.custom-requests.quotes.store', $customRequest), [
+            'line_items' => [['description' => 'Extra charge', 'amount' => 50000]],
+            'production_days' => 7,
+            'expires_at' => now()->addDays(5)->toDateString(),
+        ])->assertSessionHasErrors(['quote' => 'This request can no longer be quoted.']);
+
+        $this->assertSame(CustomRequestStatus::InProduction, $customRequest->refresh()->status);
+        $this->assertDatabaseCount('custom_quotes', 0);
+    }
+
+    public function test_customer_cannot_accept_a_quote_after_the_request_is_closed(): void
+    {
+        [, $profile] = $this->designer();
+        $customer = User::factory()->create();
+        $customRequest = $this->customRequest($customer, $profile, ['status' => CustomRequestStatus::Declined]);
+        $quote = CustomQuote::factory()->for($customRequest)->create([
+            'designer_profile_id' => $profile->id,
+            'status' => CustomQuoteStatus::Sent,
+            'expires_at' => now()->addDays(3),
+        ]);
+
+        $this->actingAs($customer)
+            ->post(route('account.custom-requests.quotes.accept', [$customRequest, $quote]))
+            ->assertSessionHasErrors(['quote' => 'This quote is no longer available.']);
+
+        $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_designer_cannot_decline_a_request_in_production(): void
+    {
+        [, $profile] = $this->designer();
+        $customRequest = $this->customRequest(User::factory()->create(), $profile, ['status' => CustomRequestStatus::InProduction]);
+
+        $this->actingAs($profile->user)
+            ->patch(route('designer.custom-requests.update', $customRequest), ['decision' => 'decline', 'reason' => 'Too busy.'])
+            ->assertSessionHasErrors('decision');
+
+        $this->assertSame(CustomRequestStatus::InProduction, $customRequest->refresh()->status);
+        $this->assertDatabaseCount('custom_request_messages', 0);
+    }
+
+    public function test_declining_a_request_withdraws_its_open_quote(): void
+    {
+        [, $profile] = $this->designer();
+        $customRequest = $this->customRequest(User::factory()->create(), $profile, ['status' => CustomRequestStatus::QuoteSent]);
+        $quote = CustomQuote::factory()->for($customRequest)->create([
+            'designer_profile_id' => $profile->id,
+            'status' => CustomQuoteStatus::Sent,
+        ]);
+
+        $this->actingAs($profile->user)
+            ->patch(route('designer.custom-requests.update', $customRequest), ['decision' => 'decline', 'reason' => 'Fabric is unavailable.'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(CustomRequestStatus::Declined, $customRequest->refresh()->status);
+        $this->assertSame(CustomQuoteStatus::Superseded, $quote->refresh()->status);
+        $this->assertDatabaseHas('custom_request_messages', ['body' => 'Fabric is unavailable.']);
+    }
+
+    public function test_designer_cannot_restart_the_review_of_a_request_in_production(): void
+    {
+        [, $profile] = $this->designer();
+        $customRequest = $this->customRequest(User::factory()->create(), $profile, ['status' => CustomRequestStatus::InProduction]);
+
+        $this->actingAs($profile->user)
+            ->patch(route('designer.custom-requests.update', $customRequest), ['decision' => 'review'])
+            ->assertSessionHasErrors(['decision' => 'This request is not waiting for a review.']);
+
+        $this->assertSame(CustomRequestStatus::InProduction, $customRequest->refresh()->status);
+    }
+
+    public function test_a_cancelled_request_cannot_be_moved_back_into_production(): void
+    {
+        [, $profile] = $this->designer();
+        $order = Order::factory()->create(['payment_status' => PaymentStatus::Paid]);
+        $designerOrder = DesignerOrder::factory()->for($order)->for($profile, 'designerProfile')->create(['status' => OrderStatus::Cancelled]);
+        $customRequest = $this->customRequest(User::factory()->create(), $profile, [
+            'status' => CustomRequestStatus::Cancelled,
+            'designer_order_id' => $designerOrder->id,
+        ]);
+
+        $this->actingAs($profile->user)
+            ->post(route('designer.custom-requests.production-updates.store', $customRequest), ['stage' => 'cutting', 'message' => 'Cutting has started.'])
+            ->assertSessionHasErrors('production');
+        $this->actingAs($profile->user)
+            ->post(route('designer.custom-requests.fittings.store', $customRequest), [
+                'scheduled_at' => now()->addWeek()->format('Y-m-d H:i'),
+                'mode' => 'in_person',
+                'address' => '14 Fashion Street, Ikeja',
+            ])
+            ->assertSessionHasErrors('fitting');
+
+        $this->assertSame(CustomRequestStatus::Cancelled, $customRequest->refresh()->status);
     }
 
     public function test_custom_request_is_private_to_its_customer_and_designer(): void

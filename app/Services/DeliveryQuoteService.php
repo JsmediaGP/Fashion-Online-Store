@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class DeliveryQuoteService
 {
+    public function __construct(private DesignerOrderWorkflow $workflow) {}
+
     /** @param array<string, mixed> $data */
     public function submit(DeliveryQuote $quote, array $data): DeliveryQuote
     {
@@ -26,6 +28,9 @@ class DeliveryQuoteService
                     'delivery_quote' => 'An accepted delivery quote can no longer be changed.',
                 ]);
             }
+
+            $designerOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($lockedQuote->designer_order_id);
+            $this->ensureAwaitingQuote($designerOrder);
 
             if ($lockedQuote->fulfilment_method === FulfilmentMethod::TerminalDelivery
                 && blank($data['destination_terminal'] ?? null)) {
@@ -75,6 +80,8 @@ class DeliveryQuoteService
                 return $lockedQuote;
             }
 
+            $this->ensureAwaitingQuote($designerOrder);
+
             if ($lockedQuote->status !== DeliveryQuoteStatus::Quoted) {
                 throw ValidationException::withMessages([
                     'delivery_quote' => 'This delivery quote is not ready to accept.',
@@ -99,15 +106,13 @@ class DeliveryQuoteService
             ]);
             $designerOrder->customRequest?->update(['status' => CustomRequestStatus::AwaitingPayment]);
 
-            $deliveryTotal = (int) $order->designerOrders()->sum('delivery_fee_minor');
             $allReadyForPayment = ! $order->designerOrders()
                 ->where('status', OrderStatus::AwaitingDeliveryQuote)
                 ->exists();
             $order->update([
                 'status' => $allReadyForPayment ? OrderStatus::AwaitingPayment : OrderStatus::AwaitingDeliveryQuote,
-                'delivery_fee_minor' => $deliveryTotal,
-                'total_minor' => $order->subtotal_minor + $deliveryTotal,
             ]);
+            $this->workflow->synchronizeUnpaidTotals($order);
 
             return $lockedQuote->refresh();
         });
@@ -119,6 +124,15 @@ class DeliveryQuoteService
         }
 
         return $acceptedQuote;
+    }
+
+    private function ensureAwaitingQuote(DesignerOrder $designerOrder): void
+    {
+        if ($designerOrder->status !== OrderStatus::AwaitingDeliveryQuote) {
+            throw ValidationException::withMessages([
+                'delivery_quote' => 'This order is no longer waiting for a delivery quote.',
+            ]);
+        }
     }
 
     private function minorUnits(mixed $amount): int

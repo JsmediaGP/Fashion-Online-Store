@@ -47,6 +47,8 @@ class OrderFulfilmentService
                     ]);
                 }
 
+                $this->workflow->ensureNoPendingCancellation($lockedOrder);
+
                 if ($lockedOrder->status !== OrderStatus::Processing || ! $lockedOrder->fulfilment_method->requiresQuote()) {
                     throw ValidationException::withMessages([
                         'dispatch' => 'Only a paid delivery order that is being processed can be dispatched.',

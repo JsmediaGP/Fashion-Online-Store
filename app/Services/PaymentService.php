@@ -10,6 +10,7 @@ use App\Enums\PaymentTransactionStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DesignerOrder;
 use App\Models\Order;
+use App\Models\OrderCancellationRequest;
 use App\Models\PaymentTransaction;
 use App\Payments\PaymentVerification;
 use Carbon\CarbonImmutable;
@@ -21,7 +22,10 @@ use Illuminate\Validation\ValidationException;
 
 class PaymentService
 {
-    public function __construct(private PaymentGateway $gateway) {}
+    public function __construct(
+        private PaymentGateway $gateway,
+        private OrderCancellationService $cancellations,
+    ) {}
 
     public function start(Order $order, string $payerEmail): PaymentTransaction
     {
@@ -131,7 +135,9 @@ class PaymentService
 
     private function recordVerification(PaymentTransaction $payment, PaymentVerification $verification): PaymentTransaction
     {
-        return DB::transaction(function () use ($payment, $verification): PaymentTransaction {
+        $refundCases = [];
+
+        $recordedPayment = DB::transaction(function () use ($payment, $verification, &$refundCases): PaymentTransaction {
             $lockedPayment = PaymentTransaction::query()->lockForUpdate()->findOrFail($payment->id);
             $order = Order::query()->lockForUpdate()->findOrFail($lockedPayment->order_id);
 
@@ -154,7 +160,7 @@ class PaymentService
             ]);
 
             if ($transactionStatus === PaymentTransactionStatus::Successful) {
-                $this->confirmOrder($order, $lockedPayment);
+                $refundCases = $this->confirmOrder($order, $lockedPayment);
             } elseif ($order->payment_status !== PaymentStatus::Paid) {
                 $order->update([
                     'payment_status' => $transactionStatus === PaymentTransactionStatus::Pending
@@ -165,16 +171,21 @@ class PaymentService
 
             return $lockedPayment->refresh();
         });
+
+        $this->cancellations->notifyUnexpectedPayment($refundCases);
+
+        return $recordedPayment;
     }
 
-    private function confirmOrder(Order $order, PaymentTransaction $payment): void
+    /** @return list<OrderCancellationRequest> */
+    private function confirmOrder(Order $order, PaymentTransaction $payment): array
     {
         if ($order->payment_status === PaymentStatus::Paid) {
             if (! $order->paymentTransactions()
                 ->whereKeyNot($payment->id)
                 ->where('status', PaymentTransactionStatus::Successful)
                 ->exists()) {
-                return;
+                return [];
             }
 
             Log::critical('A duplicate successful payment was recorded for an order.', [
@@ -182,7 +193,7 @@ class PaymentService
                 'payment_id' => $payment->id,
             ]);
 
-            return;
+            return [];
         }
 
         $order->update([
@@ -198,9 +209,15 @@ class PaymentService
                 'updated_at' => now(),
             ]);
 
-        $order->designerOrders()->with('customRequest')->get()->each(function (DesignerOrder $designerOrder): void {
-            $designerOrder->customRequest?->update(['status' => CustomRequestStatus::Confirmed]);
-        });
+        $order->designerOrders()
+            ->whereNot('status', OrderStatus::Cancelled)
+            ->with('customRequest')
+            ->get()
+            ->each(function (DesignerOrder $designerOrder): void {
+                $designerOrder->customRequest?->update(['status' => CustomRequestStatus::Confirmed]);
+            });
+
+        return $this->cancellations->openRefundsForCancelledItems($order, $payment);
     }
 
     private function rejectVerification(PaymentTransaction $payment, Order $order, string $message): PaymentTransaction

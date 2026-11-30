@@ -23,6 +23,13 @@ class DesignerProductionUpdateController extends Controller
             throw ValidationException::withMessages(['production' => 'Payment must be confirmed before production updates begin.']);
         }
 
+        if (! $customRequest->status->isInProduction()) {
+            throw ValidationException::withMessages(['production' => 'This request is no longer in production.']);
+        }
+        if ($customRequest->designerOrder->hasPendingCancellation()) {
+            throw ValidationException::withMessages(['production' => 'A cancellation request is under review. Wait for the decision before continuing.']);
+        }
+
         $data = $request->validated();
         $image = $request->file('image');
         if ($image !== null) {
