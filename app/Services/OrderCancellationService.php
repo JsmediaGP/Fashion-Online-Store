@@ -8,14 +8,20 @@ use App\Enums\CancellationRequestStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentTransactionStatus;
 use App\Enums\UserRole;
 use App\Models\DesignerOrder;
 use App\Models\Order;
 use App\Models\OrderCancellationRequest;
+use App\Models\OrderItem;
+use App\Models\PaymentTransaction;
+use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
+use App\Notifications\UnpaidOrderCancelled;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class OrderCancellationService
 {
@@ -126,7 +132,10 @@ class OrderCancellationService
                 $refundedTotal = (int) $order->cancellationRequests()
                     ->where('status', CancellationRequestStatus::Refunded)
                     ->sum('refund_amount_minor');
-                if ($refundedTotal >= $order->total_minor) {
+                $collectedTotal = (int) $order->paymentTransactions()
+                    ->where('status', PaymentTransactionStatus::Successful)
+                    ->sum('amount_minor');
+                if ($refundedTotal >= max($collectedTotal, $order->total_minor)) {
                     $order->update(['payment_status' => PaymentStatus::Refunded]);
                 }
 
@@ -148,6 +157,10 @@ class OrderCancellationService
                 ]);
 
                 return $record->refresh();
+            }
+
+            if (! in_array($designerOrder->status, [OrderStatus::Confirmed, OrderStatus::Processing], true)) {
+                throw ValidationException::withMessages(['action' => 'This order has already moved past cancellation. Reject the request instead.']);
             }
 
             $refundAmount = match ($record->eligibility) {
@@ -185,6 +198,92 @@ class OrderCancellationService
         return $reviewedRequest;
     }
 
+    /**
+     * Cancel an unpaid order that has outlived its payment window.
+     */
+    public function cancelExpired(Order $order): bool
+    {
+        $reason = $order->status === OrderStatus::AwaitingDeliveryQuote
+            ? 'Delivery was not agreed in time, so the reserved items were released.'
+            : 'Payment was not completed in time, so the reserved items were released.';
+
+        $cancelledOrders = DB::transaction(function () use ($order, $reason): array {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($lockedOrder->status !== $order->status || ! in_array($lockedOrder->payment_status, [PaymentStatus::Pending, PaymentStatus::Failed], true)) {
+                return [];
+            }
+
+            $cancelled = [];
+            $openOrders = $lockedOrder->designerOrders()
+                ->whereIn('status', [OrderStatus::AwaitingDeliveryQuote, OrderStatus::AwaitingPayment])
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($openOrders as $designerOrder) {
+                $record = $this->createRequest($designerOrder, null, CancellationRequester::System, CancellationRequestStatus::CancelledNoRefund, CancellationEligibility::NoPayment, $reason, 0);
+                $record->update(['reviewed_at' => now(), 'resolved_at' => now()]);
+                $this->cancelDesignerOrder($designerOrder, $reason);
+                $cancelled[] = $designerOrder;
+            }
+
+            return $cancelled;
+        });
+
+        if ($cancelledOrders === []) {
+            return false;
+        }
+
+        foreach ($cancelledOrders as $designerOrder) {
+            $designerOrder->designerProfile?->user?->notify(new CustomRequestUpdated('Unpaid order cancelled', "{$designerOrder->reference} was cancelled. {$reason}", route('designer.orders.show', $designerOrder->reference)));
+        }
+
+        try {
+            $order->user?->notify(new UnpaidOrderCancelled($order->order_number, $reason));
+        } catch (Throwable $exception) {
+            report($exception);
+        }
+
+        return true;
+    }
+
+    /**
+     * Open refund cases when a payment covers designer orders that were already cancelled.
+     *
+     * @return list<OrderCancellationRequest>
+     */
+    public function openRefundsForCancelledItems(Order $order, PaymentTransaction $payment): array
+    {
+        $designerOrders = $order->designerOrders()->get();
+        $surplus = $payment->amount_minor - (int) $designerOrders
+            ->reject(fn (DesignerOrder $designerOrder): bool => $designerOrder->status === OrderStatus::Cancelled)
+            ->sum('total_minor');
+        $cases = [];
+
+        foreach ($designerOrders->where('status', OrderStatus::Cancelled) as $designerOrder) {
+            $refundAmount = min($surplus, $designerOrder->total_minor);
+
+            if ($refundAmount <= 0) {
+                continue;
+            }
+
+            $cases[] = $this->createRequest($designerOrder, null, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.', $refundAmount);
+            $surplus -= $refundAmount;
+        }
+
+        return $cases;
+    }
+
+    /** @param list<OrderCancellationRequest> $cases */
+    public function notifyUnexpectedPayment(array $cases): void
+    {
+        foreach ($cases as $case) {
+            $case->loadMissing(['order.user', 'designerOrder']);
+            $case->order->user?->notify(new CustomRequestUpdated('Refund being arranged', "We received payment for {$case->designerOrder->reference} after it was cancelled. A refund of {$case->formattedRefundAmount()} is being arranged.", route('account.orders.show', $case->order->order_number)));
+            $this->notifyAdministrators($case);
+        }
+    }
+
     private function ensureNoOpenRequest(DesignerOrder $designerOrder): void
     {
         $exists = $designerOrder->cancellationRequests()
@@ -196,11 +295,11 @@ class OrderCancellationService
         }
     }
 
-    private function createRequest(DesignerOrder $designerOrder, User $requestedBy, CancellationRequester $requester, CancellationRequestStatus $status, CancellationEligibility $eligibility, string $reason, ?int $refundAmountMinor): OrderCancellationRequest
+    private function createRequest(DesignerOrder $designerOrder, ?User $requestedBy, CancellationRequester $requester, CancellationRequestStatus $status, CancellationEligibility $eligibility, string $reason, ?int $refundAmountMinor): OrderCancellationRequest
     {
         return $designerOrder->cancellationRequests()->create([
             'order_id' => $designerOrder->order_id,
-            'requested_by_user_id' => $requestedBy->id,
+            'requested_by_user_id' => $requestedBy?->id,
             'requester' => $requester,
             'status' => $status,
             'eligibility' => $eligibility,
@@ -211,13 +310,32 @@ class OrderCancellationService
 
     private function cancelDesignerOrder(DesignerOrder $designerOrder, string $reason): void
     {
+        $this->returnStock($designerOrder);
         $designerOrder->update([
             'status' => OrderStatus::Cancelled,
             'cancellation_reason' => trim($reason),
             'cancelled_at' => now(),
         ]);
         $designerOrder->customRequest?->update(['status' => CustomRequestStatus::Cancelled]);
-        $this->orderWorkflow->synchronizeParentStatus($designerOrder->order);
+        $order = Order::query()->findOrFail($designerOrder->order_id);
+        $this->orderWorkflow->synchronizeParentStatus($order);
+        $this->orderWorkflow->synchronizeUnpaidTotals($order);
+
+        if ($order->payment_status !== PaymentStatus::Paid) {
+            $order->paymentTransactions()
+                ->whereIn('status', [PaymentTransactionStatus::Pending, PaymentTransactionStatus::Initialized])
+                ->update(['status' => PaymentTransactionStatus::Abandoned]);
+        }
+    }
+
+    private function returnStock(DesignerOrder $designerOrder): void
+    {
+        $designerOrder->items()
+            ->whereNotNull('product_variant_id')
+            ->get()
+            ->each(fn (OrderItem $item): int => ProductVariant::query()
+                ->whereKey($item->product_variant_id)
+                ->increment('stock_quantity', $item->quantity));
     }
 
     private function notifyNewRequest(OrderCancellationRequest $cancellationRequest): void

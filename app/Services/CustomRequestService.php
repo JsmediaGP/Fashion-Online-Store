@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\CustomQuoteStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\FulfilmentMethod;
 use App\Models\CustomRequest;
@@ -91,6 +92,40 @@ class CustomRequestService
         ));
 
         return $customRequest;
+    }
+
+    public function startReview(CustomRequest $customRequest): CustomRequest
+    {
+        return DB::transaction(function () use ($customRequest): CustomRequest {
+            $lockedRequest = CustomRequest::query()->lockForUpdate()->findOrFail($customRequest->id);
+
+            if (! in_array($lockedRequest->status, [CustomRequestStatus::Submitted, CustomRequestStatus::ChangesRequested], true)) {
+                throw ValidationException::withMessages(['decision' => 'This request is not waiting for a review.']);
+            }
+
+            $lockedRequest->update(['status' => CustomRequestStatus::Reviewing]);
+
+            return $lockedRequest;
+        });
+    }
+
+    public function decline(CustomRequest $customRequest, User $designer, string $reason): CustomRequest
+    {
+        return DB::transaction(function () use ($customRequest, $designer, $reason): CustomRequest {
+            $lockedRequest = CustomRequest::query()->lockForUpdate()->findOrFail($customRequest->id);
+
+            if (! $lockedRequest->status->isBeforeAgreement()) {
+                throw ValidationException::withMessages(['decision' => 'This request can no longer be declined. Cancel the linked order instead.']);
+            }
+
+            $lockedRequest->quotes()
+                ->where('status', CustomQuoteStatus::Sent)
+                ->update(['status' => CustomQuoteStatus::Superseded]);
+            $lockedRequest->update(['status' => CustomRequestStatus::Declined, 'declined_at' => now()]);
+            $lockedRequest->messages()->create(['user_id' => $designer->id, 'body' => $reason]);
+
+            return $lockedRequest;
+        });
     }
 
     private function reference(): string

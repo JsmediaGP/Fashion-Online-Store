@@ -8,7 +8,8 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-new #[Title('Products')] class extends Component {
+new #[Title('Products')] class extends Component
+{
     #[Url(history: true)]
     public string $status = 'all';
 
@@ -68,4 +69,4 @@ new #[Title('Products')] class extends Component {
             $this->status = 'all';
         }
     }
-}; 
+};

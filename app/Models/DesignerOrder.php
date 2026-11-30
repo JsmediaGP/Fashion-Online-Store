@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CancellationRequestStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
 use Database\Factories\DesignerOrderFactory;
@@ -107,6 +108,13 @@ class DesignerOrder extends Model
     public function cancellationRequests(): HasMany
     {
         return $this->hasMany(OrderCancellationRequest::class);
+    }
+
+    public function hasPendingCancellation(): bool
+    {
+        return $this->cancellationRequests()
+            ->where('status', CancellationRequestStatus::PendingReview)
+            ->exists();
     }
 
     public function formattedTotal(): string

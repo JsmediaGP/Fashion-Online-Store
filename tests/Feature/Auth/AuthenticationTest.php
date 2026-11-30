@@ -35,6 +35,31 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_suspended_users_cannot_log_in_with_the_correct_password(): void
+    {
+        $user = User::factory()->suspended()->create();
+
+        $response = $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertSessionHasErrors(['email' => 'This account is not currently active.']);
+        $this->assertGuest();
+    }
+
+    public function test_suspending_a_user_ends_their_existing_session(): void
+    {
+        $user = User::factory()->suspended()->create();
+
+        $response = $this->actingAs($user)->get(route('account.overview'));
+
+        $response
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors(['email' => 'This account is not currently active.']);
+        $this->assertGuest();
+    }
+
     public function test_designers_are_sent_to_their_management_workspace_after_login(): void
     {
         $designer = User::factory()->designer()->create();

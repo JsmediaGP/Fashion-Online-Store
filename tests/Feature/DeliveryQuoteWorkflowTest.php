@@ -52,6 +52,29 @@ class DeliveryQuoteWorkflowTest extends TestCase
         $this->assertSame($customer->id, $order->user_id);
     }
 
+    public function test_accepting_a_delivery_quote_does_not_revive_a_cancelled_order(): void
+    {
+        [$customer, , $order, $designerOrder, $quote] = $this->deliveryOrder(
+            FulfilmentMethod::CourierDelivery,
+            [
+                'status' => DeliveryQuoteStatus::Quoted,
+                'total_fee_minor' => 400000,
+                'expires_at' => now()->addDays(3),
+                'quoted_at' => now(),
+            ],
+        );
+        $order->update(['status' => OrderStatus::Cancelled]);
+        $designerOrder->update(['status' => OrderStatus::Cancelled]);
+
+        $this->actingAs($customer)
+            ->post(route('account.orders.delivery-quotes.accept', [$order->order_number, $quote]))
+            ->assertSessionHasErrors(['delivery_quote' => 'This order is no longer waiting for a delivery quote.']);
+
+        $this->assertSame(OrderStatus::Cancelled, $designerOrder->refresh()->status);
+        $this->assertSame(OrderStatus::Cancelled, $order->refresh()->status);
+        $this->assertSame(DeliveryQuoteStatus::Quoted, $quote->refresh()->status);
+    }
+
     public function test_designer_cannot_quote_another_designers_order(): void
     {
         [, , , $designerOrder] = $this->deliveryOrder(FulfilmentMethod::CourierDelivery);

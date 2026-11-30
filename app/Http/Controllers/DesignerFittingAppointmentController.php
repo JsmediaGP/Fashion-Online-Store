@@ -9,6 +9,7 @@ use App\Models\CustomRequest;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 
 class DesignerFittingAppointmentController extends Controller
 {
@@ -17,6 +18,9 @@ class DesignerFittingAppointmentController extends Controller
         /** @var User $user */
         $user = $request->user();
         abort_unless($user->designerProfile?->id === $customRequest->designer_profile_id, 404);
+        if (! $customRequest->status->isInProduction()) {
+            throw ValidationException::withMessages(['fitting' => 'Fittings can only be proposed while the outfit is in production.']);
+        }
         $customRequest->fittingAppointments()
             ->whereIn('status', [FittingStatus::Proposed, FittingStatus::RescheduleRequested])
             ->update(['status' => FittingStatus::Cancelled]);

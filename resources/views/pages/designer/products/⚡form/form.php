@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Livewire\Forms\ProductForm;
 use App\Models\Category;
@@ -14,7 +13,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-new #[Title('Product editor')] class extends Component {
+new #[Title('Product editor')] class extends Component
+{
     use WithFileUploads;
 
     public ProductForm $form;

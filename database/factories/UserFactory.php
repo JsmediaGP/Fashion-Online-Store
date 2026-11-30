@@ -51,6 +51,11 @@ class UserFactory extends Factory
         return $this->state(fn () => ['role' => UserRole::Designer]);
     }
 
+    public function suspended(): static
+    {
+        return $this->state(fn () => ['status' => AccountStatus::Suspended]);
+    }
+
     /**
      * Indicate that the model's email address should be unverified.
      */

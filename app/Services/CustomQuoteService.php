@@ -28,7 +28,7 @@ class CustomQuoteService
             if ($lockedRequest->designer_profile_id !== $designer->id) {
                 abort(404);
             }
-            if (in_array($lockedRequest->status, [CustomRequestStatus::Declined, CustomRequestStatus::Cancelled, CustomRequestStatus::Completed], true)) {
+            if (! $lockedRequest->status->isBeforeAgreement()) {
                 throw ValidationException::withMessages(['quote' => 'This request can no longer be quoted.']);
             }
 
@@ -69,7 +69,7 @@ class CustomQuoteService
             if ($lockedRequest->user_id !== $customer->id || $lockedQuote->custom_request_id !== $lockedRequest->id) {
                 abort(404);
             }
-            if ($lockedQuote->status !== CustomQuoteStatus::Sent) {
+            if ($lockedQuote->status !== CustomQuoteStatus::Sent || ! $lockedRequest->status->isBeforeAgreement()) {
                 throw ValidationException::withMessages(['quote' => 'This quote is no longer available.']);
             }
             if ($lockedQuote->expires_at->isPast()) {

@@ -12,16 +12,21 @@ use App\Enums\CustomRequestStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentTransactionStatus;
 use App\Models\CustomQuote;
 use App\Models\CustomRequest;
 use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\OrderCancellationRequest;
+use App\Models\PaymentTransaction;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
+use App\Services\PaymentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class OrderCancellationWorkflowTest extends TestCase
@@ -212,6 +217,147 @@ class OrderCancellationWorkflowTest extends TestCase
             ->assertOk()
             ->assertSee($designerOrder->reference)
             ->assertSee('Full refund recommended');
+    }
+
+    public function test_cancelling_part_of_an_unpaid_order_reduces_the_amount_owed(): void
+    {
+        $profile = $this->designerProfile();
+        [$customer, $order, $designerOrder] = $this->orderFor($profile, OrderStatus::AwaitingPayment, PaymentStatus::Pending);
+        $this->addDesignerOrder($order, $profile);
+        $payment = PaymentTransaction::factory()->for($order)->create([
+            'status' => PaymentTransactionStatus::Initialized,
+            'amount_minor' => 10000000,
+        ]);
+
+        $this->actingAs($customer)->post(route('account.orders.cancellation-requests.store', [$order->order_number, $designerOrder->reference]), [
+            'reason' => 'I only want to keep the second outfit in this order.',
+        ])->assertSessionHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame(OrderStatus::AwaitingPayment, $order->status);
+        $this->assertSame(5000000, $order->subtotal_minor);
+        $this->assertSame(5000000, $order->total_minor);
+        $this->assertSame(PaymentTransactionStatus::Abandoned, $payment->refresh()->status);
+    }
+
+    public function test_payment_received_for_a_cancelled_order_opens_a_refund_case(): void
+    {
+        $profile = $this->designerProfile();
+        [$customer, $order, $designerOrder] = $this->orderFor($profile, OrderStatus::Cancelled, PaymentStatus::Pending);
+        $payment = PaymentTransaction::factory()->for($order)->create(['amount_minor' => 5000000]);
+        $administrator = User::factory()->administrator()->create();
+        Notification::fake();
+
+        $this->recordSuccessfulPayment($payment);
+        $this->recordSuccessfulPayment($payment);
+
+        $case = OrderCancellationRequest::query()->sole();
+        $this->assertSame($designerOrder->id, $case->designer_order_id);
+        $this->assertSame(CancellationRequester::System, $case->requester);
+        $this->assertSame(CancellationRequestStatus::RefundPending, $case->status);
+        $this->assertSame(5000000, $case->refund_amount_minor);
+        $this->assertSame(PaymentStatus::Paid, $order->refresh()->payment_status);
+        $this->assertSame(OrderStatus::Cancelled, $order->status);
+        Notification::assertSentToTimes($customer, CustomRequestUpdated::class, 1);
+        Notification::assertSentToTimes($administrator, CustomRequestUpdated::class, 1);
+    }
+
+    public function test_an_outdated_payment_confirms_active_items_and_refunds_only_the_cancelled_ones(): void
+    {
+        $profile = $this->designerProfile();
+        [$customer, $order, $cancelledOrder] = $this->orderFor($profile, OrderStatus::AwaitingPayment, PaymentStatus::Pending);
+        $activeOrder = $this->addDesignerOrder($order, $profile);
+        $payment = PaymentTransaction::factory()->for($order)->create(['amount_minor' => 10000000]);
+        $this->actingAs($customer)->post(route('account.orders.cancellation-requests.store', [$order->order_number, $cancelledOrder->reference]), [
+            'reason' => 'I only want to keep the second outfit in this order.',
+        ])->assertSessionHasNoErrors();
+
+        $this->recordSuccessfulPayment($payment);
+
+        $case = OrderCancellationRequest::query()->where('status', CancellationRequestStatus::RefundPending)->sole();
+        $this->assertSame($cancelledOrder->id, $case->designer_order_id);
+        $this->assertSame(5000000, $case->refund_amount_minor);
+        $this->assertSame(OrderStatus::Confirmed, $activeOrder->refresh()->status);
+        $this->assertSame(OrderStatus::Cancelled, $cancelledOrder->refresh()->status);
+
+        $this->actingAs(User::factory()->administrator()->create())
+            ->patch(route('admin.cancellation-requests.update', $case), ['action' => 'mark_refunded', 'refund_reference' => 'RF-1001'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(CancellationRequestStatus::Refunded, $case->refresh()->status);
+        $this->assertSame(PaymentStatus::Paid, $order->refresh()->payment_status);
+    }
+
+    public function test_designer_cannot_progress_an_order_while_its_cancellation_is_under_review(): void
+    {
+        $profile = $this->designerProfile();
+        [$customer, $order, $designerOrder] = $this->orderFor($profile, OrderStatus::Processing, PaymentStatus::Paid);
+        $this->cancellationCase($customer, $order, $designerOrder, CancellationEligibility::ManualReview);
+
+        $this->actingAs($profile->user)
+            ->patch(route('designer.orders.status.update', $designerOrder->reference), ['status' => OrderStatus::ReadyForPickup->value])
+            ->assertSessionHasErrors('cancellation');
+
+        $this->assertSame(OrderStatus::Processing, $designerOrder->refresh()->status);
+        $this->assertDatabaseCount('order_fulfilments', 0);
+    }
+
+    public function test_designer_cannot_dispatch_an_order_while_its_cancellation_is_under_review(): void
+    {
+        Storage::fake('local');
+        $profile = $this->designerProfile();
+        [$customer, $order, $designerOrder] = $this->orderFor($profile, OrderStatus::Processing, PaymentStatus::Paid);
+        $designerOrder->update(['fulfilment_method' => FulfilmentMethod::CourierDelivery]);
+        $this->cancellationCase($customer, $order, $designerOrder, CancellationEligibility::ManualReview);
+
+        $this->actingAs($profile->user)
+            ->post(route('designer.orders.dispatch.store', $designerOrder->reference), [
+                'provider_name' => 'GIG Logistics',
+                'tracking_reference' => 'GIG-1001',
+                'waybill_number' => 'WB-1001',
+                'expected_delivery_at' => now()->addDays(3)->toDateString(),
+                'dispatch_proof' => UploadedFile::fake()->image('waybill.jpg'),
+            ])
+            ->assertSessionHasErrors('cancellation');
+
+        $this->assertSame(OrderStatus::Processing, $designerOrder->refresh()->status);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_administrator_cannot_approve_cancellation_of_a_shipped_order(): void
+    {
+        $profile = $this->designerProfile();
+        [$customer, $order, $designerOrder] = $this->orderFor($profile, OrderStatus::Shipped, PaymentStatus::Paid);
+        $case = $this->cancellationCase($customer, $order, $designerOrder, CancellationEligibility::FullRefund);
+
+        $this->actingAs(User::factory()->administrator()->create())
+            ->patch(route('admin.cancellation-requests.update', $case), ['action' => 'approve'])
+            ->assertSessionHasErrors(['action' => 'This order has already moved past cancellation. Reject the request instead.']);
+
+        $this->assertSame(OrderStatus::Shipped, $designerOrder->refresh()->status);
+        $this->assertSame(CancellationRequestStatus::PendingReview, $case->refresh()->status);
+    }
+
+    private function addDesignerOrder(Order $order, DesignerProfile $profile): DesignerOrder
+    {
+        $order->update(['subtotal_minor' => 10000000, 'total_minor' => 10000000]);
+
+        return DesignerOrder::factory()->for($order)->for($profile, 'designerProfile')->create([
+            'status' => OrderStatus::AwaitingPayment,
+            'fulfilment_method' => FulfilmentMethod::Pickup,
+            'subtotal_minor' => 5000000,
+            'total_minor' => 5000000,
+        ]);
+    }
+
+    private function recordSuccessfulPayment(PaymentTransaction $payment): void
+    {
+        app(PaymentService::class)->handleSuccessfulWebhook([
+            'reference' => $payment->reference,
+            'status' => 'success',
+            'amount' => $payment->amount_minor,
+            'currency' => 'NGN',
+        ]);
     }
 
     private function designerProfile(): DesignerProfile
