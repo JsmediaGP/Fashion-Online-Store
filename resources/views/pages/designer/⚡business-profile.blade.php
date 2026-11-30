@@ -180,36 +180,37 @@ new #[Title('Business profile')] class extends Component {
     }
 }; ?>
 
-<div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-    <div class="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-            <a href="{{ route('designer.studio') }}" class="text-sm font-semibold text-zinc-500 hover:text-zinc-950 dark:hover:text-white" wire:navigate>Designer studio</a>
-            <h1 class="mt-3 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Business profile</h1>
-            <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Control how customers discover and understand your brand.</p>
+<div class="designer-page">
+    <header class="designer-page-header">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <a href="{{ route('designer.studio') }}" class="designer-back-link" wire:navigate><flux:icon.arrow-left class="size-4" /> Designer studio</a>
+                <h1 class="designer-page-title">Business profile</h1>
+                <p class="designer-page-copy">Control how customers discover and understand your brand.</p>
+            </div>
+            <div class="flex flex-col gap-3 min-[420px]:flex-row">
+                @if ($this->profile->is_published)
+                    <a href="{{ route('designers.show', $this->profile) }}" target="_blank" class="designer-action-secondary"><flux:icon.arrow-top-right-on-square class="size-4" /> View storefront</a>
+                @endif
+                <button wire:click="togglePublished" wire:loading.attr="disabled" wire:target="togglePublished" type="button" class="{{ $this->profile->is_published ? 'designer-action-secondary' : 'designer-action-primary' }}">
+                    {{ $this->profile->is_published ? 'Unpublish' : 'Publish storefront' }}
+                </button>
+            </div>
         </div>
+    </header>
 
-        <div class="flex items-center gap-3">
-            @if ($this->profile->is_published)
-                <a href="{{ route('designers.show', $this->profile) }}" target="_blank" class="text-sm font-semibold text-[#0B3D2E] hover:underline">View storefront</a>
-            @endif
-            <flux:button wire:click="togglePublished" variant="{{ $this->profile->is_published ? 'filled' : 'primary' }}">
-                {{ $this->profile->is_published ? 'Unpublish' : 'Publish storefront' }}
-            </flux:button>
-        </div>
-    </div>
-
-    @error('publish') <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ $message }}</div> @enderror
+    @error('publish') <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{{ $message }}</div> @enderror
 
     <form wire:submit="save" class="grid gap-8 xl:grid-cols-[1fr_22rem]">
         <div class="space-y-8">
-            <section class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-                <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Brand identity</h2>
-                <p class="mt-1 text-sm text-zinc-500">The name and imagery customers will see across the marketplace.</p>
+            <section class="designer-panel p-6 sm:p-8">
+                <h2 class="designer-section-title">Brand identity</h2>
+                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">The name and imagery customers will see across the marketplace.</p>
 
                 <div class="mt-7 grid gap-6 sm:grid-cols-[9rem_1fr]">
                     <div>
                         <p class="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Brand logo</p>
-                        <label class="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-center text-sm text-zinc-500 hover:border-zinc-500 dark:border-zinc-600 dark:bg-zinc-800">
+                        <label class="flex aspect-square cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-asonex-gold/40 bg-asonex-ivory/50 text-center text-sm text-zinc-500 dark:text-zinc-400 hover:border-asonex-gold dark:border-white/20 dark:bg-white/5">
                             @if ($this->logoUrl())
                                 <img src="{{ $this->logoUrl() }}" alt="Logo preview" class="size-full object-cover" />
                             @else
@@ -217,12 +218,12 @@ new #[Title('Business profile')] class extends Component {
                             @endif
                             <input wire:model="logo" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
                         </label>
-                        @error('logo') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                        @error('logo') <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
                         <p class="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">Cover image</p>
-                        <label class="flex aspect-[16/7] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 text-center text-sm text-zinc-500 hover:border-zinc-500 dark:border-zinc-600 dark:bg-zinc-800">
+                        <label class="flex aspect-[16/7] cursor-pointer items-center justify-center overflow-hidden rounded-2xl border border-dashed border-asonex-gold/40 bg-asonex-ivory/50 text-center text-sm text-zinc-500 dark:text-zinc-400 hover:border-asonex-gold dark:border-white/20 dark:bg-white/5">
                             @if ($this->coverImageUrl())
                                 <img src="{{ $this->coverImageUrl() }}" alt="Cover preview" class="size-full object-cover" />
                             @else
@@ -230,7 +231,7 @@ new #[Title('Business profile')] class extends Component {
                             @endif
                             <input wire:model="cover_image" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
                         </label>
-                        @error('cover_image') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                        @error('cover_image') <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -241,18 +242,18 @@ new #[Title('Business profile')] class extends Component {
                         <p class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Categories</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($categoryOptions as $category)
-                                <label class="cursor-pointer rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 has-checked:border-[#0B3D2E] has-checked:bg-[#fbf5f8] has-checked:text-[#0B3D2E] dark:border-zinc-700 dark:text-zinc-300">
+                                <label class="cursor-pointer rounded-full border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600 has-checked:border-asonex-emerald has-checked:bg-asonex-ivory has-checked:text-asonex-emerald dark:border-zinc-700 dark:text-zinc-300">
                                     <input wire:model="categories" type="checkbox" value="{{ $category }}" class="sr-only" />{{ $category }}
                                 </label>
                             @endforeach
                         </div>
-                        @error('categories') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                        @error('categories') <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
                     </div>
                 </div>
             </section>
 
-            <section class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-                <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Contact and location</h2>
+            <section class="designer-panel p-6 sm:p-8">
+                <h2 class="designer-section-title">Contact and location</h2>
                 <div class="mt-6 grid gap-5 sm:grid-cols-2">
                     <flux:input wire:model="business_email" label="Business email" type="email" required />
                     <flux:input wire:model="business_phone" label="Business phone" required />
@@ -267,21 +268,21 @@ new #[Title('Business profile')] class extends Component {
                 </div>
             </section>
 
-            <section class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-                <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Services and fulfilment</h2>
+            <section class="designer-panel p-6 sm:p-8">
+                <h2 class="designer-section-title">Services and fulfilment</h2>
                 <div class="mt-6 grid gap-4 sm:grid-cols-2">
-                    <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="offers_ready_to_wear" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
+                    <label class="rounded-2xl border border-asonex-gold/20 p-5 dark:border-white/10">
+                        <input wire:model="offers_ready_to_wear" type="checkbox" class="mr-2 size-4 rounded text-asonex-emerald" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Ready-to-wear</span>
-                        <p class="mt-2 text-sm leading-6 text-zinc-500">Sell finished pieces in standard sizes.</p>
+                        <p class="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Sell finished pieces in standard sizes.</p>
                     </label>
-                    <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="offers_custom_orders" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
+                    <label class="rounded-2xl border border-asonex-gold/20 p-5 dark:border-white/10">
+                        <input wire:model="offers_custom_orders" type="checkbox" class="mr-2 size-4 rounded text-asonex-emerald" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Custom orders</span>
-                        <p class="mt-2 text-sm leading-6 text-zinc-500">Accept made-to-measure requests.</p>
+                        <p class="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Accept made-to-measure requests.</p>
                     </label>
                 </div>
-                @error('services') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                @error('services') <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
 
                 <div class="mt-6 grid gap-5 sm:grid-cols-2">
                     <flux:input wire:model="turnaround_min_days" label="Minimum turnaround (days)" type="number" min="1" />
@@ -289,24 +290,24 @@ new #[Title('Business profile')] class extends Component {
                 </div>
 
                 <div class="mt-7 grid gap-4 sm:grid-cols-2">
-                    <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="delivery_available" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
+                    <label class="rounded-2xl border border-asonex-gold/20 p-5 dark:border-white/10">
+                        <input wire:model="delivery_available" type="checkbox" class="mr-2 size-4 rounded text-asonex-emerald" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Home delivery</span>
                     </label>
-                    <label class="rounded-2xl border border-zinc-200 p-5 dark:border-zinc-700">
-                        <input wire:model="pickup_available" type="checkbox" class="mr-2 size-4 rounded text-[#0B3D2E]" />
+                    <label class="rounded-2xl border border-asonex-gold/20 p-5 dark:border-white/10">
+                        <input wire:model="pickup_available" type="checkbox" class="mr-2 size-4 rounded text-asonex-emerald" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Customer pickup</span>
                     </label>
                 </div>
-                @error('fulfilment') <p class="mt-2 text-sm text-red-600">{{ $message }}</p> @enderror
+                @error('fulfilment') <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
 
                 @if ($pickup_available)
                     <div class="mt-5"><flux:textarea wire:model="pickup_address" label="Pickup address and instructions" rows="3" required /></div>
                 @endif
             </section>
 
-            <section class="rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-                <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Customer policies</h2>
+            <section class="designer-panel p-6 sm:p-8">
+                <h2 class="designer-section-title">Customer policies</h2>
                 <div class="mt-6 space-y-5">
                     <flux:textarea wire:model="return_policy" label="Returns policy" rows="4" placeholder="Explain when ready-to-wear items may be returned or exchanged." />
                     <flux:textarea wire:model="alteration_policy" label="Alterations policy" rows="4" placeholder="Explain how fitting adjustments for custom orders are handled." />
@@ -319,22 +320,22 @@ new #[Title('Business profile')] class extends Component {
         </div>
 
         <aside class="xl:sticky xl:top-8 xl:self-start">
-            <div class="overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                <div class="aspect-[16/8] bg-[#1B1B1B]">
+            <div class="designer-panel overflow-hidden">
+                <div class="aspect-[16/8] bg-asonex-charcoal">
                     @if ($this->coverImageUrl())
                         <img src="{{ $this->coverImageUrl() }}" alt="" class="size-full object-cover" />
                     @endif
                 </div>
                 <div class="p-6">
-                    <div class="-mt-14 size-20 overflow-hidden rounded-2xl border-4 border-white bg-[#f2ece4] dark:border-zinc-900">
+                    <div class="-mt-14 size-20 overflow-hidden rounded-2xl border-4 border-white bg-asonex-ivory dark:border-zinc-900">
                         @if ($this->logoUrl())
                             <img src="{{ $this->logoUrl() }}" alt="" class="size-full object-cover" />
                         @else
-                            <div class="flex size-full items-center justify-center font-display text-2xl font-semibold text-[#0B3D2E]">{{ str($brand_name)->substr(0, 1)->upper() }}</div>
+                            <div class="flex size-full items-center justify-center font-display text-2xl font-semibold text-asonex-emerald">{{ str($brand_name)->substr(0, 1)->upper() }}</div>
                         @endif
                     </div>
-                    <h3 class="mt-4 font-display text-2xl font-semibold text-zinc-950 dark:text-white">{{ $brand_name ?: 'Your business name' }}</h3>
-                    <p class="mt-1 text-sm text-zinc-500">{{ $city ?: 'City' }}, {{ $state ?: 'State' }}</p>
+                    <h3 class="mt-4 designer-section-title">{{ $brand_name ?: 'Your business name' }}</h3>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $city ?: 'City' }}, {{ $state ?: 'State' }}</p>
                     <p class="mt-4 line-clamp-4 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $bio ?: 'Your brand story will appear here.' }}</p>
                 </div>
             </div>

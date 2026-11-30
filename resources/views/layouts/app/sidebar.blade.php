@@ -9,7 +9,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-asonex-ivory text-asonex-charcoal">
+    <body class="min-h-screen bg-asonex-ivory text-asonex-charcoal dark:bg-zinc-950 dark:text-white">
         <flux:sidebar sticky collapsible="mobile" class="designer-sidebar border-e border-asonex-gold/20 bg-white dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ $isDesigner ? route('designer.studio') : route('dashboard') }}" wire:navigate />
@@ -85,12 +85,12 @@
         </flux:sidebar>
 
         <!-- Mobile User Menu -->
-        <flux:header class="border-b border-asonex-gold/20 bg-white lg:hidden">
+        <flux:header class="border-b border-asonex-gold/20 bg-white lg:hidden dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
 
             @if ($isDesigner)
                 <div class="ml-2 min-w-0">
-                    <p class="truncate text-sm font-bold text-asonex-emerald">{{ $designerProfile?->brand_name ?? 'Designer studio' }}</p>
+                    <p class="truncate text-sm font-bold text-asonex-emerald dark:text-white">{{ $designerProfile?->brand_name ?? 'Designer studio' }}</p>
                     <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-asonex-gold">Asonex studio</p>
                 </div>
             @endif

@@ -96,14 +96,14 @@ new #[Title('Designer application')] class extends Component {
         @endphp
 
         <div class="mx-auto max-w-3xl">
-            <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white" wire:navigate>Back to dashboard</a>
+            <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-zinc-600 hover:text-asonex-charcoal dark:text-zinc-400 dark:hover:text-white" wire:navigate>Back to dashboard</a>
 
-            <div class="mt-6 overflow-hidden rounded-3xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-                <div class="border-b border-zinc-200 px-6 py-8 sm:px-10 dark:border-zinc-700">
+            <div class="mt-6 designer-panel overflow-hidden">
+                <div class="border-b border-asonex-gold/15 px-6 py-8 sm:px-10">
                     <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {{ $approved ? 'bg-emerald-100 text-emerald-800' : ($rejected ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900') }}">
                         {{ $approved ? 'Approved' : ($rejected ? 'Not approved' : 'Under review') }}
                     </span>
-                    <h1 class="mt-5 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $this->application->brand_name }}</h1>
+                    <h1 class="mt-5 font-display text-4xl font-semibold tracking-tight text-asonex-charcoal dark:text-white">{{ $this->application->brand_name }}</h1>
                     <p class="mt-3 max-w-2xl text-base leading-7 text-zinc-600 dark:text-zinc-300">
                         @if ($approved)
                             Your designer account is active. You can now set up your studio and prepare your first collection.
@@ -117,18 +117,18 @@ new #[Title('Designer application')] class extends Component {
 
                 <div class="grid gap-6 px-6 py-8 sm:grid-cols-2 sm:px-10">
                     <div>
-                        <p class="text-sm font-medium text-zinc-500">Submitted</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Submitted</p>
                         <p class="mt-1 font-semibold text-zinc-900 dark:text-white">{{ $this->application->submitted_at?->format('j M Y, g:i A') }}</p>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-zinc-500">Location</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Location</p>
                         <p class="mt-1 font-semibold text-zinc-900 dark:text-white">{{ $this->application->city }}, {{ $this->application->state }}</p>
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="text-sm font-medium text-zinc-500">Categories</p>
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Categories</p>
                         <div class="mt-2 flex flex-wrap gap-2">
                             @foreach ($this->application->categories as $category)
-                                <span class="rounded-full bg-zinc-100 px-3 py-1 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">{{ $category }}</span>
+                                <span class="rounded-full border border-asonex-gold/20 bg-asonex-ivory px-3 py-1 text-sm text-asonex-emerald dark:bg-white/10 dark:text-zinc-200">{{ $category }}</span>
                             @endforeach
                         </div>
                     </div>
@@ -151,27 +151,27 @@ new #[Title('Designer application')] class extends Component {
     @else
         <div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
             <aside class="lg:sticky lg:top-8 lg:self-start">
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Designer onboarding</p>
-                <h1 class="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight text-zinc-950 sm:text-5xl dark:text-white">Bring your fashion business online.</h1>
+                <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Designer onboarding</p>
+                <h1 class="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight text-asonex-charcoal sm:text-5xl dark:text-white">Bring your fashion business online.</h1>
                 <p class="mt-5 text-base leading-7 text-zinc-600 dark:text-zinc-300">Tell us about your brand, your experience and the kind of work you create. We review every designer before they can sell.</p>
 
-                <div class="mt-8 space-y-5 border-t border-zinc-200 pt-7 dark:border-zinc-700">
+                <div class="mt-8 space-y-5 border-t border-asonex-gold/15 pt-7">
                     <div class="flex gap-4">
-                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#1B1B1B] text-sm font-bold text-white">1</span>
-                        <div><p class="font-semibold text-zinc-900 dark:text-white">Complete your profile</p><p class="mt-1 text-sm leading-6 text-zinc-500">Business details, categories and portfolio.</p></div>
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-asonex-charcoal text-sm font-bold text-white">1</span>
+                        <div><p class="font-semibold text-zinc-900 dark:text-white">Complete your profile</p><p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Business details, categories and portfolio.</p></div>
                     </div>
                     <div class="flex gap-4">
                         <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-sm font-bold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">2</span>
-                        <div><p class="font-semibold text-zinc-900 dark:text-white">Application review</p><p class="mt-1 text-sm leading-6 text-zinc-500">Our team checks quality and business information.</p></div>
+                        <div><p class="font-semibold text-zinc-900 dark:text-white">Application review</p><p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Our team checks quality and business information.</p></div>
                     </div>
                     <div class="flex gap-4">
                         <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-sm font-bold text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200">3</span>
-                        <div><p class="font-semibold text-zinc-900 dark:text-white">Open your studio</p><p class="mt-1 text-sm leading-6 text-zinc-500">Create products and prepare to receive orders.</p></div>
+                        <div><p class="font-semibold text-zinc-900 dark:text-white">Open your studio</p><p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Create products and prepare to receive orders.</p></div>
                     </div>
                 </div>
             </aside>
 
-            <form wire:submit="submit" class="space-y-8 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
+            <form wire:submit="submit" class="designer-panel space-y-8 p-6 sm:p-8">
                 @if ($this->application?->review_notes)
                     <div class="rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/50 dark:bg-amber-950/30">
                         <p class="font-semibold text-amber-950 dark:text-amber-200">Changes requested</p>
@@ -180,8 +180,8 @@ new #[Title('Designer application')] class extends Component {
                 @endif
 
                 <section>
-                    <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Business details</h2>
-                    <p class="mt-1 text-sm text-zinc-500">Use the information customers should recognise.</p>
+                    <h2 class="designer-section-title">Business details</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Use the information customers should recognise.</p>
                     <div class="mt-6 grid gap-5 sm:grid-cols-2">
                         <flux:input wire:model="brand_name" label="Brand name" placeholder="e.g. Ayo Stitches" required />
                         <flux:input wire:model="business_phone" label="Business phone" placeholder="+234 800 000 0000" required />
@@ -196,13 +196,13 @@ new #[Title('Designer application')] class extends Component {
                     </div>
                 </section>
 
-                <section class="border-t border-zinc-200 pt-8 dark:border-zinc-700">
-                    <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">What do you create?</h2>
-                    <p class="mt-1 text-sm text-zinc-500">Select every category that genuinely represents your work.</p>
+                <section class="border-t border-asonex-gold/15 pt-8">
+                    <h2 class="designer-section-title">What do you create?</h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Select every category that genuinely represents your work.</p>
                     <div class="mt-5 grid gap-3 sm:grid-cols-2">
                         @foreach ($categoryOptions as $category)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 has-checked:border-[#0B3D2E] has-checked:bg-[#fbf5f8] has-checked:text-[#5e263f] dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500 dark:has-checked:border-rose-700 dark:has-checked:bg-rose-950/30">
-                                <input wire:model="categories" type="checkbox" value="{{ $category }}" class="size-4 rounded border-zinc-300 text-[#0B3D2E] focus:ring-[#0B3D2E]" />
+                            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-medium text-zinc-700 transition hover:border-zinc-400 has-checked:border-asonex-emerald has-checked:bg-asonex-ivory has-checked:text-asonex-emerald dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500 dark:has-checked:border-asonex-gold dark:has-checked:bg-asonex-gold/10 dark:has-checked:text-white">
+                                <input wire:model="categories" type="checkbox" value="{{ $category }}" class="size-4 rounded border-zinc-300 text-asonex-emerald focus:ring-asonex-emerald" />
                                 {{ $category }}
                             </label>
                         @endforeach
@@ -211,16 +211,16 @@ new #[Title('Designer application')] class extends Component {
                     @error('categories.*') <p class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p> @enderror
                 </section>
 
-                <section class="border-t border-zinc-200 pt-8 dark:border-zinc-700">
-                    <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Your work</h2>
+                <section class="border-t border-asonex-gold/15 pt-8">
+                    <h2 class="designer-section-title">Your work</h2>
                     <div class="mt-6 space-y-5">
                         <flux:textarea wire:model="bio" label="Brand story" description="Describe your aesthetic, customers and how your pieces are made." rows="6" maxlength="1200" required />
                         <flux:input wire:model="portfolio_url" label="Portfolio link" description="A website, lookbook or public folder showing recent work." type="url" placeholder="https://" />
                     </div>
                 </section>
 
-                <div class="flex flex-col gap-4 border-t border-zinc-200 pt-7 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700">
-                    <p class="max-w-md text-sm leading-6 text-zinc-500">By submitting, you confirm that these details are accurate and that the work shown belongs to your business.</p>
+                <div class="flex flex-col gap-4 border-t border-asonex-gold/15 pt-7 sm:flex-row sm:items-center sm:justify-between">
+                    <p class="max-w-md text-sm leading-6 text-zinc-500 dark:text-zinc-400">By submitting, you confirm that these details are accurate and that the work shown belongs to your business.</p>
                     <flux:button type="submit" variant="primary" class="shrink-0" data-test="submit-designer-application">Submit application</flux:button>
                 </div>
             </form>

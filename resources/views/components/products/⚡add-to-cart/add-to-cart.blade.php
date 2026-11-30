@@ -1,4 +1,4 @@
-<div class="mt-7 rounded-2xl bg-white p-5 ring-1 ring-black/5">
+<div class="mt-7 designer-panel p-5">
     <div class="flex items-center justify-between gap-4">
         <div>
             <p class="font-semibold">Choose your option</p>
@@ -13,8 +13,8 @@
         @foreach ($this->variants as $variant)
             <label wire:key="product-variant-{{ $variant->id }}" @class([
                 'relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition',
-                'border-[#0B3D2E] bg-[#fbf2f5] ring-1 ring-[#0B3D2E]' => (int) $form->variantId === $variant->id,
-                'border-black/10 hover:border-black/30' => (int) $form->variantId !== $variant->id && $variant->stock_quantity > 0,
+                'border-asonex-emerald bg-asonex-ivory ring-1 ring-asonex-emerald' => (int) $form->variantId === $variant->id,
+                'border-asonex-gold/20 hover:border-black/30' => (int) $form->variantId !== $variant->id && $variant->stock_quantity > 0,
                 'cursor-not-allowed border-black/5 bg-black/[0.03] opacity-55' => $variant->stock_quantity < 1,
             ])>
                 <input wire:model.live="form.variantId" type="radio" value="{{ $variant->id }}" class="sr-only" @disabled($variant->stock_quantity < 1) />
@@ -50,6 +50,6 @@
             </div>
         </div>
         <flux:error name="form.quantity" class="mt-3" />
-        <p wire:loading wire:target="add" class="mt-3 text-sm font-medium text-[#0B3D2E]">Adding your selection…</p>
+        <p wire:loading wire:target="add" class="mt-3 text-sm font-medium text-asonex-emerald">Adding your selection…</p>
     @endif
 </div>

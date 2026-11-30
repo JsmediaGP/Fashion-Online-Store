@@ -37,7 +37,7 @@
                         <span class="designer-stat-icon"><flux:icon :name="$icon" class="size-5" /></span>
                         <flux:icon.arrow-up-right class="size-4 text-zinc-300 transition group-hover:text-asonex-gold" />
                     </div>
-                    <p class="mt-5 text-sm font-semibold text-zinc-500">{{ $label }}</p>
+                    <p class="mt-5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">{{ $label }}</p>
                     <p class="mt-1 font-display text-3xl font-semibold tracking-tight text-asonex-charcoal dark:text-white">{{ $value }}</p>
                 </a>
             @endforeach
@@ -47,9 +47,9 @@
             <section class="designer-panel overflow-hidden">
                 <div class="designer-panel-header">
                     <div>
-                        <p class="designer-eyebrow !text-asonex-wine">Studio setup</p>
+                        <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Studio setup</p>
                         <h2 class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">Prepare your studio</h2>
-                        <p class="mt-1 text-sm text-zinc-500">A complete profile helps customers trust your brand.</p>
+                        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">A complete profile helps customers trust your brand.</p>
                     </div>
                     <span class="designer-pill">{{ $completedSteps }} of 4 complete</span>
                 </div>
@@ -67,7 +67,7 @@
                             </span>
                             <span class="min-w-0 flex-1 font-semibold {{ $complete ? 'text-zinc-500' : 'text-asonex-charcoal dark:text-white' }}">{{ $step }}</span>
                             @if (! $complete && $url)
-                                <a href="{{ $url }}" class="text-sm font-bold text-asonex-emerald hover:text-asonex-wine" wire:navigate>Complete</a>
+                                <a href="{{ $url }}" class="text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>Complete</a>
                             @endif
                         </div>
                     @endforeach
@@ -93,17 +93,17 @@
         <section class="designer-panel overflow-hidden">
             <div class="designer-panel-header">
                 <div>
-                    <p class="designer-eyebrow !text-asonex-wine">Latest activity</p>
+                    <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Latest activity</p>
                     <h2 class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">Recent orders</h2>
-                    <p class="mt-1 text-sm text-zinc-500">The latest purchases assigned to your brand.</p>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">The latest purchases assigned to your brand.</p>
                 </div>
-                <a href="{{ route('designer.orders.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-asonex-emerald hover:text-asonex-wine" wire:navigate>View all orders <flux:icon.arrow-right class="size-4" /></a>
+                <a href="{{ route('designer.orders.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>View all orders <flux:icon.arrow-right class="size-4" /></a>
             </div>
 
             @if ($recentOrders->isEmpty())
                 <div class="px-6 py-10 text-center">
                     <p class="font-medium text-zinc-900 dark:text-white">No orders yet</p>
-                    <p class="mt-2 text-sm text-zinc-500">New customer purchases will appear here automatically.</p>
+                    <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">New customer purchases will appear here automatically.</p>
                 </div>
             @else
                 <div class="divide-y divide-asonex-gold/15">
@@ -111,9 +111,9 @@
                         <a href="{{ route('designer.orders.show', $order->reference) }}" class="grid gap-3 px-5 py-5 transition hover:bg-asonex-ivory/60 sm:grid-cols-[1fr_1fr_auto] sm:items-center sm:px-6 dark:hover:bg-white/5">
                             <div>
                                 <p class="font-bold text-asonex-charcoal dark:text-white">{{ $order->reference }}</p>
-                                <p class="mt-1 text-sm text-zinc-500">{{ $order->order->contact_name }}</p>
+                                <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $order->order->contact_name }}</p>
                             </div>
-                            <div class="text-sm text-zinc-500">{{ $order->order->placed_at->format('d M Y, g:i A') }}</div>
+                            <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ $order->order->placed_at->format('d M Y, g:i A') }}</div>
                             <div class="sm:text-right">
                                 <p class="font-bold text-asonex-charcoal dark:text-white">{{ $order->formattedTotal() }}</p>
                                 <span class="mt-1 inline-flex rounded-full bg-asonex-ivory px-2.5 py-1 text-xs font-bold text-asonex-wine dark:bg-white/10">{{ $order->status->label() }}</span>
