@@ -11,7 +11,8 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.marketplace'), Title('Shopping cart')] class extends Component {
+new #[Layout('layouts.marketplace'), Title('Shopping cart')] class extends Component
+{
     private CartService $cart;
 
     public function boot(CartService $cart): void

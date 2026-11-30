@@ -4,11 +4,14 @@ namespace App\Models;
 
 use App\Enums\DesignerApplicationStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * @property DesignerApplicationStatus $status
+ * @property list<string> $categories
+ */
 #[Fillable([
     'user_id', 'status', 'brand_name', 'slug', 'business_phone', 'city', 'state',
     'years_experience', 'categories', 'bio', 'portfolio_url', 'instagram_handle',
@@ -16,8 +19,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class DesignerApplication extends Model
 {
-    use HasFactory;
-
     protected function casts(): array
     {
         return [
@@ -28,16 +29,19 @@ class DesignerApplication extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    /** @return HasOne<DesignerProfile, $this> */
     public function designerProfile(): HasOne
     {
         return $this->hasOne(DesignerProfile::class);
