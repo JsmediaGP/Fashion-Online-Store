@@ -1,4 +1,8 @@
-@php($isDesigner = auth()->user()->role === \App\Enums\UserRole::Designer)
+@php
+    $isDesigner = auth()->user()->role === \App\Enums\UserRole::Designer;
+    $designerProfile = $isDesigner ? auth()->user()->designerProfile : null;
+    $unreadNotificationCount = $isDesigner ? auth()->user()->unreadNotifications()->count() : 0;
+@endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -6,14 +10,32 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-asonex-ivory text-asonex-charcoal">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-asonex-gold/20 bg-white dark:border-zinc-700 dark:bg-zinc-900">
+        <flux:sidebar sticky collapsible="mobile" class="designer-sidebar border-e border-asonex-gold/20 bg-white dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ $isDesigner ? route('designer.studio') : route('dashboard') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                @if ($isDesigner)
+                    <div class="mb-4 hidden rounded-2xl border border-asonex-gold/20 bg-asonex-ivory/70 p-3 in-data-flux-sidebar-on-mobile:block in-data-flux-sidebar-collapsed-desktop:hidden dark:bg-white/5 lg:block">
+                        <div class="flex items-center gap-3">
+                            <span class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-asonex-emerald font-display text-lg font-bold text-asonex-gold">
+                                @if ($designerProfile?->logo_path)
+                                    <img src="{{ asset('storage/'.$designerProfile->logo_path) }}" alt="" class="size-full object-cover" />
+                                @else
+                                    {{ str($designerProfile?->brand_name ?? auth()->user()->name)->substr(0, 1)->upper() }}
+                                @endif
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block truncate text-sm font-bold text-asonex-charcoal dark:text-white">{{ $designerProfile?->brand_name ?? auth()->user()->name }}</span>
+                                <span class="mt-0.5 block text-xs text-asonex-grey dark:text-zinc-400">Designer workspace</span>
+                            </span>
+                        </div>
+                    </div>
+                @endif
+
+                <flux:sidebar.group :heading="$isDesigner ? __('Manage studio') : __('Platform')" class="grid gap-0.5">
                     @if ($isDesigner)
                         <flux:sidebar.item icon="home" :href="route('designer.studio')" :current="request()->routeIs('designer.studio')" wire:navigate>
                             {{ __('Overview') }}
@@ -46,8 +68,8 @@
                         <flux:sidebar.item icon="scissors" :href="route('designer.custom-requests.index')" :current="request()->routeIs('designer.custom-requests.*')">
                             {{ __('Custom requests') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="bell" :href="route('account.notifications.index')" :current="request()->routeIs('account.notifications.*')">
-                            {{ __('Notifications') }}@if(auth()->user()->unreadNotifications()->exists()) ({{ auth()->user()->unreadNotifications()->count() }})@endif
+                        <flux:sidebar.item icon="bell" :href="route('account.notifications.index')" :current="request()->routeIs('account.notifications.*')" :badge="$unreadNotificationCount ?: null" badge-color="amber">
+                            {{ __('Notifications') }}
                         </flux:sidebar.item>
                     @else
                         <flux:sidebar.item icon="document-text" :href="route('designer.application')" :current="request()->routeIs('designer.application')" wire:navigate>
@@ -65,6 +87,13 @@
         <!-- Mobile User Menu -->
         <flux:header class="border-b border-asonex-gold/20 bg-white lg:hidden">
             <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+
+            @if ($isDesigner)
+                <div class="ml-2 min-w-0">
+                    <p class="truncate text-sm font-bold text-asonex-emerald">{{ $designerProfile?->brand_name ?? 'Designer studio' }}</p>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-asonex-gold">Asonex studio</p>
+                </div>
+            @endif
 
             <flux:spacer />
 

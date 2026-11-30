@@ -1,60 +1,88 @@
 <x-layouts::app :title="__('Designer studio')">
-    <div class="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:py-10">
-        <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Designer studio</p>
-                <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $profile->brand_name }}</h1>
-                <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Your workspace for collections, custom requests and orders.</p>
-            </div>
-            <div class="flex flex-wrap gap-3">
+    @php
+        $studioSteps = [true, (bool) $profile->profile_completed_at, $profile->is_published, $hasProducts];
+        $completedSteps = collect($studioSteps)->filter()->count();
+    @endphp
+
+    <div class="designer-page">
+        <header class="designer-page-header">
+            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="designer-eyebrow">Asonex designer studio</p>
+                    <h1 class="designer-page-title">Welcome back, {{ $profile->brand_name }}</h1>
+                    <p class="designer-page-copy">Manage your catalogue, custom commissions and customer orders from one focused workspace.</p>
+                </div>
+                <div class="flex flex-col gap-3 min-[420px]:flex-row">
                 @if ($profile->is_published)
-                    <flux:button :href="route('designers.show', $profile)" variant="filled" target="_blank">View storefront</flux:button>
+                        <a href="{{ route('designers.show', $profile) }}" target="_blank" class="designer-action-secondary">
+                            <flux:icon.arrow-top-right-on-square class="size-4" /> View storefront
+                        </a>
                 @endif
-                <flux:button :href="route('designer.products.create')" variant="primary" wire:navigate>Add product</flux:button>
+                    <a href="{{ route('designer.products.create') }}" class="designer-action-primary" wire:navigate>
+                        <flux:icon.plus class="size-4" /> Add product
+                    </a>
+                </div>
             </div>
         </header>
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            @foreach ([['Products', (string) $productsCount], ['Open orders', (string) $openOrdersCount], ['Custom requests', '0'], ['Available balance', '₦0']] as [$label, $value])
-                <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-                    <p class="text-sm font-medium text-zinc-500">{{ $label }}</p>
-                    <p class="mt-3 text-3xl font-semibold tracking-tight text-zinc-950 dark:text-white">{{ $value }}</p>
-                </div>
+            @foreach ([
+                ['Products', number_format($productsCount), 'shopping-bag', route('designer.products.index')],
+                ['Open orders', number_format($openOrdersCount), 'clipboard-document-list', route('designer.orders.index')],
+                ['Custom requests', number_format($activeCustomRequestsCount), 'scissors', route('designer.custom-requests.index')],
+                ['Paid sales', '₦'.number_format($paidSalesMinor / 100), 'banknotes', route('designer.orders.index')],
+            ] as [$label, $value, $icon, $url])
+                <a href="{{ $url }}" class="designer-stat-card group">
+                    <div class="flex items-start justify-between gap-4">
+                        <span class="designer-stat-icon"><flux:icon :name="$icon" class="size-5" /></span>
+                        <flux:icon.arrow-up-right class="size-4 text-zinc-300 transition group-hover:text-asonex-gold" />
+                    </div>
+                    <p class="mt-5 text-sm font-semibold text-zinc-500">{{ $label }}</p>
+                    <p class="mt-1 font-display text-3xl font-semibold tracking-tight text-asonex-charcoal dark:text-white">{{ $value }}</p>
+                </a>
             @endforeach
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
-            <section class="rounded-3xl border border-zinc-200 bg-white p-6 sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-                <div class="flex items-start justify-between gap-4">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)]">
+            <section class="designer-panel overflow-hidden">
+                <div class="designer-panel-header">
                     <div>
-                        <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Prepare your studio</h2>
-                        <p class="mt-1 text-sm text-zinc-500">Complete these steps before your first collection goes live.</p>
+                        <p class="designer-eyebrow !text-asonex-wine">Studio setup</p>
+                        <h2 class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">Prepare your studio</h2>
+                        <p class="mt-1 text-sm text-zinc-500">A complete profile helps customers trust your brand.</p>
                     </div>
-                    <span class="rounded-full bg-zinc-100 px-3 py-1 text-sm font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">{{ $profile->profile_completed_at ? '3' : '1' }} of 4</span>
+                    <span class="designer-pill">{{ $completedSteps }} of 4 complete</span>
                 </div>
 
-                <div class="mt-7 divide-y divide-zinc-200 dark:divide-zinc-700">
+                <div class="divide-y divide-asonex-gold/15 px-5 sm:px-6">
                     @foreach ([
-                        ['Designer application approved', true],
-                        ['Complete your business profile', (bool) $profile->profile_completed_at],
-                        ['Publish your public storefront', $profile->is_published],
-                        ['Create your first product', $hasProducts],
-                    ] as [$step, $complete])
-                        <div class="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                            <span class="flex size-7 items-center justify-center rounded-full {{ $complete ? 'bg-emerald-600 text-white' : 'border border-zinc-300 text-zinc-400 dark:border-zinc-600' }}">{{ $complete ? '✓' : '' }}</span>
-                            <span class="font-medium {{ $complete ? 'text-zinc-500 line-through' : 'text-zinc-900 dark:text-white' }}">{{ $step }}</span>
+                        ['Designer application approved', true, null],
+                        ['Complete your business profile', (bool) $profile->profile_completed_at, route('designer.business-profile')],
+                        ['Publish your public storefront', $profile->is_published, route('designer.business-profile')],
+                        ['Create your first product', $hasProducts, route('designer.products.create')],
+                    ] as [$step, $complete, $url])
+                        <div class="flex items-center gap-4 py-4">
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full {{ $complete ? 'bg-asonex-emerald text-white' : 'border border-asonex-gold/40 bg-asonex-ivory text-asonex-gold dark:bg-white/5' }}">
+                                @if ($complete)<flux:icon.check class="size-4" />@else<span class="size-2 rounded-full bg-current"></span>@endif
+                            </span>
+                            <span class="min-w-0 flex-1 font-semibold {{ $complete ? 'text-zinc-500' : 'text-asonex-charcoal dark:text-white' }}">{{ $step }}</span>
+                            @if (! $complete && $url)
+                                <a href="{{ $url }}" class="text-sm font-bold text-asonex-emerald hover:text-asonex-wine" wire:navigate>Complete</a>
+                            @endif
                         </div>
                     @endforeach
                 </div>
             </section>
 
-            <aside class="rounded-3xl bg-[#1B1B1B] p-6 text-white sm:p-8">
-                <p class="text-sm font-bold uppercase tracking-[0.14em] text-[#D4AF37]">Your storefront</p>
-                <h2 class="mt-4 font-display text-3xl font-semibold">A professional home for your brand.</h2>
-                <p class="mt-4 text-sm leading-6 text-white/65">Your public page will bring together your story, ready-to-wear pieces and made-to-measure services.</p>
-                <div class="mt-8 border-t border-white/10 pt-5 text-sm text-white/50">
+            <aside class="relative overflow-hidden rounded-[1.5rem] bg-asonex-charcoal p-6 text-white shadow-sm sm:p-7">
+                <span class="absolute -right-12 -top-12 size-36 rounded-full border border-asonex-gold/20"></span>
+                <span class="designer-eyebrow">Public storefront</span>
+                <h2 class="mt-3 max-w-sm font-display text-3xl font-semibold leading-tight">Your brand deserves a polished home.</h2>
+                <p class="mt-4 text-sm leading-6 text-white/65">Keep your story, fulfilment details and collections current so shoppers know exactly what to expect.</p>
+                <div class="mt-7 border-t border-white/10 pt-5 text-sm leading-6 text-white/55">
                     @if ($profile->is_published)
-                        Your storefront is live at /designers/{{ $profile->slug }}
+                        <span class="mb-2 inline-flex items-center gap-2 font-bold text-emerald-300"><span class="size-2 rounded-full bg-emerald-400"></span>Storefront live</span>
+                        <p>/designers/{{ $profile->slug }}</p>
                     @else
                         Complete your business profile to publish your storefront.
                     @endif
@@ -62,13 +90,14 @@
             </aside>
         </div>
 
-        <section class="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 px-6 py-5 dark:border-zinc-700">
+        <section class="designer-panel overflow-hidden">
+            <div class="designer-panel-header">
                 <div>
-                    <h2 class="font-display text-2xl font-semibold text-zinc-950 dark:text-white">Recent orders</h2>
+                    <p class="designer-eyebrow !text-asonex-wine">Latest activity</p>
+                    <h2 class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">Recent orders</h2>
                     <p class="mt-1 text-sm text-zinc-500">The latest purchases assigned to your brand.</p>
                 </div>
-                <flux:button :href="route('designer.orders.index')" variant="ghost" wire:navigate>View all orders</flux:button>
+                <a href="{{ route('designer.orders.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-asonex-emerald hover:text-asonex-wine" wire:navigate>View all orders <flux:icon.arrow-right class="size-4" /></a>
             </div>
 
             @if ($recentOrders->isEmpty())
@@ -77,17 +106,17 @@
                     <p class="mt-2 text-sm text-zinc-500">New customer purchases will appear here automatically.</p>
                 </div>
             @else
-                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <div class="divide-y divide-asonex-gold/15">
                     @foreach ($recentOrders as $order)
-                        <a href="{{ route('designer.orders.show', $order->reference) }}" class="grid gap-3 px-6 py-4 transition hover:bg-zinc-50 sm:grid-cols-[1fr_1fr_auto] sm:items-center dark:hover:bg-zinc-800/60">
+                        <a href="{{ route('designer.orders.show', $order->reference) }}" class="grid gap-3 px-5 py-5 transition hover:bg-asonex-ivory/60 sm:grid-cols-[1fr_1fr_auto] sm:items-center sm:px-6 dark:hover:bg-white/5">
                             <div>
-                                <p class="font-semibold text-zinc-950 dark:text-white">{{ $order->reference }}</p>
+                                <p class="font-bold text-asonex-charcoal dark:text-white">{{ $order->reference }}</p>
                                 <p class="mt-1 text-sm text-zinc-500">{{ $order->order->contact_name }}</p>
                             </div>
                             <div class="text-sm text-zinc-500">{{ $order->order->placed_at->format('d M Y, g:i A') }}</div>
                             <div class="sm:text-right">
-                                <p class="font-semibold text-zinc-950 dark:text-white">{{ $order->formattedTotal() }}</p>
-                                <p class="mt-1 text-sm text-[#6A0D2B]">{{ $order->status->label() }}</p>
+                                <p class="font-bold text-asonex-charcoal dark:text-white">{{ $order->formattedTotal() }}</p>
+                                <span class="mt-1 inline-flex rounded-full bg-asonex-ivory px-2.5 py-1 text-xs font-bold text-asonex-wine dark:bg-white/10">{{ $order->status->label() }}</span>
                             </div>
                         </a>
                     @endforeach

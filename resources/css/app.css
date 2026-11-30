@@ -190,6 +190,106 @@ select:focus[data-flux-control] {
     letter-spacing: -0.04em;
 }
 
+@layer components {
+    .designer-page {
+        @apply mx-auto w-full max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10;
+    }
+
+    .designer-page-header {
+        @apply relative overflow-hidden rounded-[1.75rem] bg-asonex-emerald px-5 py-7 text-white shadow-sm sm:px-8 sm:py-9;
+        background-image:
+            radial-gradient(circle at 88% 16%, rgb(212 175 55 / 0.22), transparent 25%),
+            linear-gradient(135deg, #0B3D2E 0%, #082F24 100%);
+    }
+
+    .designer-page-header::after {
+        position: absolute;
+        right: -3.5rem;
+        bottom: -5rem;
+        width: 13rem;
+        height: 13rem;
+        border: 1px solid rgb(212 175 55 / 0.2);
+        border-radius: 9999px;
+        content: '';
+    }
+
+    .designer-page-header > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .designer-eyebrow {
+        @apply text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-asonex-gold;
+        font-family: var(--font-ui);
+    }
+
+    .designer-page-title {
+        @apply mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.75rem];
+    }
+
+    .designer-page-copy {
+        @apply mt-2 max-w-2xl text-sm leading-6 text-white/70 sm:text-base;
+    }
+
+    .designer-panel {
+        @apply rounded-[1.5rem] border border-asonex-gold/15 bg-white shadow-[0_14px_45px_-35px_rgba(11,61,46,0.55)] dark:border-white/10 dark:bg-zinc-900;
+    }
+
+    .designer-panel-header {
+        @apply flex flex-col gap-3 border-b border-asonex-gold/15 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6;
+    }
+
+    .designer-stat-card {
+        @apply relative overflow-hidden rounded-[1.35rem] border border-asonex-gold/15 bg-white p-5 shadow-[0_14px_40px_-34px_rgba(11,61,46,0.7)] transition duration-200 hover:-translate-y-0.5 hover:border-asonex-gold/35 dark:border-white/10 dark:bg-zinc-900;
+    }
+
+    .designer-stat-icon {
+        @apply flex size-10 items-center justify-center rounded-xl bg-asonex-ivory text-asonex-emerald dark:bg-white/10 dark:text-asonex-gold;
+    }
+
+    .designer-pill {
+        @apply inline-flex items-center rounded-full border border-asonex-gold/20 bg-asonex-ivory px-3 py-1.5 text-xs font-bold text-asonex-emerald dark:bg-white/10 dark:text-white;
+    }
+
+    .designer-action-primary {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-asonex-gold px-4 py-2.5 text-sm font-extrabold text-asonex-charcoal transition hover:bg-[#e0bf52] focus:outline-none focus:ring-2 focus:ring-asonex-gold focus:ring-offset-2 focus:ring-offset-asonex-emerald;
+    }
+
+    .designer-action-secondary {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-bold text-white transition hover:border-white/45 hover:bg-white/15;
+    }
+
+    .designer-filter-pill {
+        @apply inline-flex shrink-0 items-center gap-2 rounded-full border border-transparent px-4 py-2 text-sm font-bold text-zinc-500 transition hover:bg-asonex-ivory hover:text-asonex-emerald dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white;
+    }
+
+    .designer-filter-pill-active {
+        @apply border-asonex-emerald bg-asonex-emerald text-white shadow-sm hover:bg-asonex-emerald hover:text-white;
+    }
+}
+
+.designer-sidebar [data-flux-sidebar-item][data-current] {
+    border-color: rgb(212 175 55 / 0.3) !important;
+    background: rgb(247 243 232 / 0.95) !important;
+    color: #0B3D2E !important;
+    box-shadow: inset 3px 0 0 #D4AF37;
+}
+
+.dark .designer-sidebar [data-flux-sidebar-item][data-current] {
+    border-color: rgb(212 175 55 / 0.25) !important;
+    background: rgb(212 175 55 / 0.08) !important;
+    color: #F7F3E8 !important;
+}
+
+.designer-sidebar [data-flux-sidebar-group] > div:first-child {
+    color: #8b806b;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */

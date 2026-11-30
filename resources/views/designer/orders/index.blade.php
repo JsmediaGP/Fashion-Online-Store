@@ -1,26 +1,31 @@
 <x-layouts::app :title="__('Orders')">
-    <div class="mx-auto w-full max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:py-10">
-        <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <p class="text-sm font-bold uppercase tracking-[0.16em] text-[#6A0D2B]">Order management</p>
-                <h1 class="mt-2 font-display text-4xl font-semibold tracking-tight text-zinc-950 dark:text-white">Orders</h1>
-                <p class="mt-2 text-base text-zinc-600 dark:text-zinc-300">Review purchases and move every paid order through fulfilment.</p>
+    <div class="designer-page">
+        <header class="designer-page-header">
+            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="designer-eyebrow">Order management</p>
+                    <h1 class="designer-page-title">Orders</h1>
+                    <p class="designer-page-copy">Track every purchase, confirm delivery costs and move paid work through fulfilment.</p>
+                </div>
+                <a href="{{ route('designer.studio') }}" class="designer-action-secondary" wire:navigate><flux:icon.arrow-left class="size-4" /> Studio overview</a>
             </div>
-            <flux:button :href="route('designer.studio')" variant="ghost" wire:navigate>Back to studio</flux:button>
         </header>
 
         <div class="grid gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="text-sm font-medium text-zinc-500">All orders</p>
-                <p class="mt-3 text-3xl font-semibold text-zinc-950 dark:text-white">{{ $statusCounts->sum() }}</p>
+            <div class="designer-stat-card">
+                <div class="flex items-start justify-between gap-4"><span class="designer-stat-icon"><flux:icon.clipboard-document-list class="size-5" /></span><span class="designer-pill">Total</span></div>
+                <p class="mt-5 text-sm font-semibold text-zinc-500">All orders</p>
+                <p class="mt-1 font-display text-3xl font-semibold text-asonex-charcoal dark:text-white">{{ $statusCounts->sum() }}</p>
             </div>
-            <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="text-sm font-medium text-zinc-500">Needs delivery quote</p>
-                <p class="mt-3 text-3xl font-semibold text-zinc-950 dark:text-white">{{ $statusCounts->get(App\Enums\OrderStatus::AwaitingDeliveryQuote->value, 0) }}</p>
+            <div class="designer-stat-card">
+                <div class="flex items-start justify-between gap-4"><span class="designer-stat-icon"><flux:icon.truck class="size-5" /></span><span class="size-2 rounded-full bg-asonex-wine"></span></div>
+                <p class="mt-5 text-sm font-semibold text-zinc-500">Needs delivery quote</p>
+                <p class="mt-1 font-display text-3xl font-semibold text-asonex-charcoal dark:text-white">{{ $statusCounts->get(App\Enums\OrderStatus::AwaitingDeliveryQuote->value, 0) }}</p>
             </div>
-            <div class="rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="text-sm font-medium text-zinc-500">Needs fulfilment</p>
-                <p class="mt-3 text-3xl font-semibold text-zinc-950 dark:text-white">{{ collect([
+            <div class="designer-stat-card">
+                <div class="flex items-start justify-between gap-4"><span class="designer-stat-icon"><flux:icon.clock class="size-5" /></span><span class="size-2 rounded-full bg-asonex-gold"></span></div>
+                <p class="mt-5 text-sm font-semibold text-zinc-500">Needs fulfilment</p>
+                <p class="mt-1 font-display text-3xl font-semibold text-asonex-charcoal dark:text-white">{{ collect([
                     App\Enums\OrderStatus::Confirmed,
                     App\Enums\OrderStatus::Processing,
                     App\Enums\OrderStatus::Shipped,
@@ -29,11 +34,11 @@
             </div>
         </div>
 
-        <section class="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900">
-            <div class="flex gap-2 overflow-x-auto border-b border-zinc-200 px-5 py-4 dark:border-zinc-700">
-                <a href="{{ route('designer.orders.index') }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $selectedStatus ? 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' : 'bg-[#0B3D2E] text-white' }}">All</a>
+        <section class="designer-panel overflow-hidden">
+            <div class="flex gap-1 overflow-x-auto border-b border-asonex-gold/15 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:py-4">
+                <a href="{{ route('designer.orders.index') }}" class="designer-filter-pill {{ $selectedStatus ? '' : 'designer-filter-pill-active' }}">All <span class="rounded-full bg-current/10 px-2 py-0.5 text-xs">{{ $statusCounts->sum() }}</span></a>
                 @foreach (\App\Enums\OrderStatus::cases() as $status)
-                    <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="shrink-0 rounded-full px-4 py-2 text-sm font-semibold {{ $selectedStatus === $status ? 'bg-[#0B3D2E] text-white' : 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' }}">{{ $status->label() }}</a>
+                    <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="designer-filter-pill {{ $selectedStatus === $status ? 'designer-filter-pill-active' : '' }}">{{ $status->label() }} <span class="rounded-full bg-current/10 px-2 py-0.5 text-xs">{{ $statusCounts->get($status->value, 0) }}</span></a>
                 @endforeach
             </div>
 
@@ -44,13 +49,13 @@
                     <p class="mt-2 text-sm text-zinc-500">Orders matching this status will appear here.</p>
                 </div>
             @else
-                <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                <div class="divide-y divide-asonex-gold/15">
                     @foreach ($orders as $order)
-                        <a href="{{ route('designer.orders.show', $order->reference) }}" class="grid gap-4 px-5 py-5 transition hover:bg-zinc-50 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-center dark:hover:bg-zinc-800/60">
+                        <a href="{{ route('designer.orders.show', $order->reference) }}" class="group grid gap-4 px-5 py-5 transition hover:bg-asonex-ivory/60 sm:grid-cols-[1.2fr_1fr_1fr_auto] sm:items-center sm:px-6 dark:hover:bg-white/5">
                             <div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <p class="font-semibold text-zinc-950 dark:text-white">{{ $order->reference }}</p>
-                                    <span class="rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $order->status->label() }}</span>
+                                    <p class="font-bold text-asonex-charcoal transition group-hover:text-asonex-emerald dark:text-white">{{ $order->reference }}</p>
+                                    <span class="rounded-full bg-asonex-ivory px-2.5 py-1 text-xs font-bold text-asonex-wine ring-1 ring-asonex-gold/15 dark:bg-white/10 dark:text-white">{{ $order->status->label() }}</span>
                                 </div>
                                 <p class="mt-2 text-sm text-zinc-500">{{ $order->order->contact_name }} · {{ $order->items->sum('quantity') }} {{ \Illuminate\Support\Str::plural('item', $order->items->sum('quantity')) }}</p>
                             </div>
@@ -63,7 +68,7 @@
                                 <p class="mt-1 text-sm font-medium text-zinc-900 dark:text-white">{{ $order->fulfilment_method->label() }}</p>
                             </div>
                             <div class="sm:text-right">
-                                <p class="font-bold text-zinc-950 dark:text-white">{{ $order->formattedTotal() }}</p>
+                                <p class="font-extrabold text-asonex-charcoal dark:text-white">{{ $order->formattedTotal() }}</p>
                                 <p class="mt-1 text-sm {{ $order->order->payment_status === \App\Enums\PaymentStatus::Paid ? 'text-emerald-600' : 'text-amber-600' }}">{{ $order->order->payment_status->label() }}</p>
                             </div>
                         </a>
