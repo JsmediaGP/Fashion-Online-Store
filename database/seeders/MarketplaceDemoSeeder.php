@@ -505,8 +505,8 @@ class MarketplaceDemoSeeder extends Seeder
     {
         $publicDisk = Storage::disk('public');
         $sources = [
-            'products/demo/adire-wrap-dress.jpg' => storage_path('app/public/products/demo/adire-wrap-dress.jpg'),
-            'products/demo/sculpted-ankara-set.jpg' => storage_path('app/public/products/demo/sculpted-ankara-set.jpg'),
+            'products/demo/adire-wrap-dress.jpg' => $this->localMediaOr('app/public/products/demo/adire-wrap-dress.jpg', 'images/editorial/designers-studio.jpg'),
+            'products/demo/sculpted-ankara-set.jpg' => $this->localMediaOr('app/public/products/demo/sculpted-ankara-set.jpg', 'images/editorial/hero-abuja.jpg'),
             'products/demo/model-lagos.jpg' => public_path('images/editorial/model-lagos.jpg'),
             'products/demo/designers-studio.jpg' => public_path('images/editorial/designers-studio.jpg'),
             'products/demo/hero-abuja.jpg' => public_path('images/editorial/hero-abuja.jpg'),
@@ -530,5 +530,15 @@ class MarketplaceDemoSeeder extends Seeder
         if (! Storage::disk('local')->put('fulfilment-proofs/demo/dispatch-proof.jpg', $proof)) {
             throw new RuntimeException('Could not prepare the private demo dispatch proof.');
         }
+    }
+
+    /**
+     * Fresh checkouts do not include uploaded files, so use a bundled image when one is missing.
+     */
+    private function localMediaOr(string $storagePath, string $bundledPath): string
+    {
+        $localPath = storage_path($storagePath);
+
+        return is_file($localPath) ? $localPath : public_path($bundledPath);
     }
 }
