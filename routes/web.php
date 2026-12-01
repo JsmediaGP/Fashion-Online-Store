@@ -170,6 +170,21 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('designer-applications.index');
             Route::livewire('designer-applications/{designerApplication}', 'pages::admin.designers.show')
                 ->name('designer-applications.show');
+            Route::livewire('users', 'pages::admin.users.index')
+                ->middleware('can:manage-users')
+                ->name('users.index');
+            Route::livewire('orders', 'pages::admin.orders.index')
+                ->name('orders.index');
+            Route::livewire('orders/{order:order_number}', 'pages::admin.orders.show')
+                ->name('orders.show');
+            Route::livewire('payments', 'pages::admin.payments.index')
+                ->middleware('can:view-payments')
+                ->name('payments.index');
+            Route::livewire('products', 'pages::admin.products.index')
+                ->name('products.index');
+            Route::livewire('audit-log', 'pages::admin.audit-log.index')
+                ->middleware('can:view-audit-log')
+                ->name('audit-log.index');
             Route::livewire('categories', 'pages::admin.catalog.categories')
                 ->name('categories.index');
             Route::get('cancellation-requests', [AdminOrderCancellationController::class, 'index'])

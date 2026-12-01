@@ -3,9 +3,11 @@
 namespace App\Actions\Designers;
 
 use App\Enums\DesignerApplicationStatus;
+use App\Enums\UserRole;
 use App\Models\AuditLog;
 use App\Models\DesignerApplication;
 use App\Models\User;
+use App\Notifications\CustomRequestUpdated;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -14,7 +16,7 @@ class SubmitDesignerApplication
     /** @param array<string, mixed> $data */
     public function handle(User $user, array $data): DesignerApplication
     {
-        return DB::transaction(function () use ($user, $data): DesignerApplication {
+        $application = DB::transaction(function () use ($user, $data): DesignerApplication {
             $application = $user->designerApplication;
 
             abort_if($application && ! $application->status->canBeEdited(), 422, 'This application cannot be edited now.');
@@ -37,6 +39,12 @@ class SubmitDesignerApplication
 
             return $application;
         });
+
+        User::query()
+            ->whereIn('role', [UserRole::Staff, UserRole::Administrator])
+            ->each(fn (User $reviewer) => $reviewer->notify(new CustomRequestUpdated('Designer application to review', "{$application->brand_name} submitted a designer application.", route('admin.designer-applications.show', $application))));
+
+        return $application;
     }
 
     private function uniqueSlug(string $brandName, ?int $exceptId): string

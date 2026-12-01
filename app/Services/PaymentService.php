@@ -12,6 +12,8 @@ use App\Models\DesignerOrder;
 use App\Models\Order;
 use App\Models\OrderCancellationRequest;
 use App\Models\PaymentTransaction;
+use App\Notifications\DesignerOrderPaid;
+use App\Notifications\PaymentConfirmed;
 use App\Payments\PaymentVerification;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -136,8 +138,9 @@ class PaymentService
     private function recordVerification(PaymentTransaction $payment, PaymentVerification $verification): PaymentTransaction
     {
         $refundCases = [];
+        $wasConfirmed = false;
 
-        $recordedPayment = DB::transaction(function () use ($payment, $verification, &$refundCases): PaymentTransaction {
+        $recordedPayment = DB::transaction(function () use ($payment, $verification, &$refundCases, &$wasConfirmed): PaymentTransaction {
             $lockedPayment = PaymentTransaction::query()->lockForUpdate()->findOrFail($payment->id);
             $order = Order::query()->lockForUpdate()->findOrFail($lockedPayment->order_id);
 
@@ -160,8 +163,9 @@ class PaymentService
             ]);
 
             if ($transactionStatus === PaymentTransactionStatus::Successful) {
+                $wasConfirmed = ! $this->isSettled($order);
                 $refundCases = $this->confirmOrder($order, $lockedPayment);
-            } elseif ($order->payment_status !== PaymentStatus::Paid) {
+            } elseif (! $this->isSettled($order)) {
                 $order->update([
                     'payment_status' => $transactionStatus === PaymentTransactionStatus::Pending
                         ? PaymentStatus::Pending
@@ -174,13 +178,17 @@ class PaymentService
 
         $this->cancellations->notifyUnexpectedPayment($refundCases);
 
+        if ($wasConfirmed) {
+            $this->notifyPaymentConfirmed($recordedPayment);
+        }
+
         return $recordedPayment;
     }
 
     /** @return list<OrderCancellationRequest> */
     private function confirmOrder(Order $order, PaymentTransaction $payment): array
     {
-        if ($order->payment_status === PaymentStatus::Paid) {
+        if ($this->isSettled($order)) {
             if (! $order->paymentTransactions()
                 ->whereKeyNot($payment->id)
                 ->where('status', PaymentTransactionStatus::Successful)
@@ -220,6 +228,24 @@ class PaymentService
         return $this->cancellations->openRefundsForCancelledItems($order, $payment);
     }
 
+    private function isSettled(Order $order): bool
+    {
+        return in_array($order->payment_status, [PaymentStatus::Paid, PaymentStatus::Refunded], true);
+    }
+
+    private function notifyPaymentConfirmed(PaymentTransaction $payment): void
+    {
+        $order = $payment->order()->with(['user', 'designerOrders.designerProfile.user'])->firstOrFail();
+        $confirmedOrders = $order->designerOrders->where('status', OrderStatus::Confirmed);
+
+        if ($confirmedOrders->isEmpty()) {
+            return;
+        }
+
+        $order->user?->notify(new PaymentConfirmed($order->order_number, '₦'.number_format($payment->amount_minor / 100, 2)));
+        $confirmedOrders->each(fn (DesignerOrder $designerOrder) => $designerOrder->designerProfile?->user?->notify(new DesignerOrderPaid($designerOrder->reference, $designerOrder->formattedTotal())));
+    }
+
     private function rejectVerification(PaymentTransaction $payment, Order $order, string $message): PaymentTransaction
     {
         $payment->update([
@@ -228,7 +254,7 @@ class PaymentService
             'verified_at' => now(),
         ]);
 
-        if ($order->payment_status !== PaymentStatus::Paid) {
+        if (! $this->isSettled($order)) {
             $order->update(['payment_status' => PaymentStatus::Failed]);
         }
 

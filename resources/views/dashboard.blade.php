@@ -64,9 +64,14 @@
         @elseif ($user->canReviewDesignerApplications())
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
+                    ...($user->can('manage-users') ? [['Users', 'Find, suspend and reactivate accounts.', 'users', route('admin.users.index')]] : []),
+                    ['Orders', 'Look up any order to help a customer or designer.', 'clipboard-document-list', route('admin.orders.index')],
+                    ...($user->can('view-payments') ? [['Payments', 'Check collections, failures and repeated payments.', 'credit-card', route('admin.payments.index')]] : []),
+                    ['Products', 'Take down listings that break the rules.', 'shopping-bag', route('admin.products.index')],
                     ['Designer reviews', 'Approve, reject or request changes to applications.', 'clipboard-document-check', route('admin.designer-applications.index')],
                     ['Product categories', 'Control how products are organised and browsed.', 'squares-2x2', route('admin.categories.index')],
                     ['Cancellations & refunds', 'Decide cancellation requests and record refunds.', 'receipt-refund', route('admin.cancellation-requests.index')],
+                    ...($user->can('view-audit-log') ? [['Audit log', 'See who did what, and when.', 'document-magnifying-glass', route('admin.audit-log.index')]] : []),
                 ] as [$label, $description, $icon, $url])
                     <a href="{{ $url }}" class="designer-stat-card group">
                         <div class="flex items-start justify-between gap-4">

@@ -9,6 +9,11 @@ enum UserRole: string
     case Staff = 'staff';
     case Administrator = 'administrator';
 
+    public function label(): string
+    {
+        return ucfirst($this->value);
+    }
+
     public function canReviewDesignerApplications(): bool
     {
         return in_array($this, [self::Staff, self::Administrator], true);

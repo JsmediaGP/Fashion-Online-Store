@@ -1,7 +1,6 @@
 @php
     $isDesigner = auth()->user()->role === \App\Enums\UserRole::Designer;
     $designerProfile = $isDesigner ? auth()->user()->designerProfile : null;
-    $unreadNotificationCount = $isDesigner ? auth()->user()->unreadNotifications()->count() : 0;
 @endphp
 
 <!DOCTYPE html>
@@ -49,12 +48,33 @@
                         <flux:sidebar.item icon="clipboard-document-check" :href="route('admin.designer-applications.index')" :current="request()->routeIs('admin.designer-applications.*')" wire:navigate>
                             {{ __('Designer reviews') }}
                         </flux:sidebar.item>
+                        @can('manage-users')
+                            <flux:sidebar.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')" wire:navigate>
+                                {{ __('Users') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.orders.index')" :current="request()->routeIs('admin.orders.*')" wire:navigate>
+                            {{ __('Orders') }}
+                        </flux:sidebar.item>
+                        @can('view-payments')
+                            <flux:sidebar.item icon="credit-card" :href="route('admin.payments.index')" :current="request()->routeIs('admin.payments.*')" wire:navigate>
+                                {{ __('Payments') }}
+                            </flux:sidebar.item>
+                        @endcan
+                        <flux:sidebar.item icon="shopping-bag" :href="route('admin.products.index')" :current="request()->routeIs('admin.products.*')" wire:navigate>
+                            {{ __('Products') }}
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="squares-2x2" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.*')" wire:navigate>
                             {{ __('Product categories') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="receipt-refund" :href="route('admin.cancellation-requests.index')" :current="request()->routeIs('admin.cancellation-requests.*')">
                             {{ __('Cancellations & refunds') }}
                         </flux:sidebar.item>
+                        @can('view-audit-log')
+                            <flux:sidebar.item icon="document-magnifying-glass" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
+                                {{ __('Audit log') }}
+                            </flux:sidebar.item>
+                        @endcan
                     @elseif (auth()->user()->role === \App\Enums\UserRole::Designer)
                         <flux:sidebar.item icon="identification" :href="route('designer.business-profile')" :current="request()->routeIs('designer.business-profile')" wire:navigate>
                             {{ __('Business profile') }}
@@ -68,14 +88,14 @@
                         <flux:sidebar.item icon="scissors" :href="route('designer.custom-requests.index')" :current="request()->routeIs('designer.custom-requests.*')">
                             {{ __('Custom requests') }}
                         </flux:sidebar.item>
-                        <flux:sidebar.item icon="bell" :href="route('account.notifications.index')" :current="request()->routeIs('account.notifications.*')" :badge="$unreadNotificationCount ?: null" badge-color="amber">
-                            {{ __('Notifications') }}
-                        </flux:sidebar.item>
                     @else
                         <flux:sidebar.item icon="document-text" :href="route('designer.application')" :current="request()->routeIs('designer.application')" wire:navigate>
                             {{ auth()->user()->designerApplication ? __('Designer application') : __('Become a designer') }}
                         </flux:sidebar.item>
                     @endif
+                    <flux:sidebar.item icon="bell" :href="route('account.notifications.index')" :current="request()->routeIs('account.notifications.*')" x-data x-on:click.prevent="$flux.modal('notifications').show(); $dispatch('notifications-opened')" aria-haspopup="dialog">
+                        <span class="flex w-full items-center justify-between gap-3">{{ __('Notifications') }} <livewire:notifications.badge /></span>
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 
@@ -96,6 +116,11 @@
             @endif
 
             <flux:spacer />
+
+            <a href="{{ route('account.notifications.index') }}" x-data x-on:click.prevent="$flux.modal('notifications').show(); $dispatch('notifications-opened')" aria-haspopup="dialog" class="relative flex size-10 items-center justify-center rounded-xl text-asonex-charcoal transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10" aria-label="Notifications">
+                <flux:icon.bell class="size-5" />
+                <livewire:notifications.badge :floating="true" />
+            </a>
 
             <flux:dropdown position="top" align="end">
                 <flux:profile
@@ -147,6 +172,8 @@
         </flux:header>
 
         {{ $slot }}
+
+        <livewire:notifications.modal />
 
         @persist('toast')
             <flux:toast.group>

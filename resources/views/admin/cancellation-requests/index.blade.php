@@ -51,6 +51,8 @@
                                     <summary class="cursor-pointer text-sm font-bold text-red-700 dark:text-red-300">Reject request</summary>
                                     <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="mt-3 space-y-3">@csrf @method('PATCH')<input type="hidden" name="action" value="reject"><textarea name="resolution_note" rows="3" required maxlength="2000" class="designer-input" placeholder="Explain the rejection"></textarea><button class="designer-button-danger w-full">Confirm rejection</button></form>
                                 </details>
+                            @elseif($case->status === \App\Enums\CancellationRequestStatus::RefundPending && auth()->user()->cannot('record-refunds'))
+                                <div class="designer-notice">Refund due: {{ $case->formattedRefundAmount() }}. An administrator will record it.</div>
                             @elseif($case->status === \App\Enums\CancellationRequestStatus::RefundPending)
                                 <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="space-y-3 rounded-2xl border border-asonex-gold/40 bg-asonex-gold/10 p-4">
                                     @csrf @method('PATCH')

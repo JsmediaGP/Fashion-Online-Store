@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\Category;
+use App\Services\AuditLogger;
 use Flux\Flux;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
@@ -26,7 +28,9 @@ new #[Title('Product categories')] class extends Component {
         $category = $this->editingId ? Category::findOrFail($this->editingId) : new Category;
         $category->fill($data);
         $category->slug = $this->uniqueSlug($this->name, $category->id);
+        $isNew = ! $category->exists;
         $category->save();
+        app(AuditLogger::class)->record(Auth::user(), $isNew ? 'category.created' : 'category.updated', $category, ['name' => $category->name]);
 
         $this->resetForm();
         Flux::toast(variant: 'success', text: 'Category saved.');
@@ -47,6 +51,7 @@ new #[Title('Product categories')] class extends Component {
     {
         $category = Category::findOrFail($categoryId);
         $category->update(['is_active' => ! $category->is_active]);
+        app(AuditLogger::class)->record(Auth::user(), $category->is_active ? 'category.activated' : 'category.hidden', $category, ['name' => $category->name]);
         Flux::toast(variant: 'success', text: $category->is_active ? 'Category activated.' : 'Category hidden.');
     }
 

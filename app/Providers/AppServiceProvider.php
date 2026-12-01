@@ -3,6 +3,11 @@
 namespace App\Providers;
 
 use App\Contracts\PaymentGateway;
+use App\Enums\UserRole;
+use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
+use App\Http\Middleware\EnsureUserIsDesigner;
+use App\Models\User;
 use App\Payments\PaystackGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -10,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -28,7 +34,18 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
-        Gate::define('review-designer-applications', fn ($user): bool => $user->canReviewDesignerApplications());
+        Gate::define('review-designer-applications', fn (User $user): bool => $user->canReviewDesignerApplications());
+        Gate::define('moderate-products', fn (User $user): bool => $user->canReviewDesignerApplications());
+
+        foreach (['manage-users', 'view-payments', 'record-refunds', 'view-audit-log'] as $ability) {
+            Gate::define($ability, fn (User $user): bool => $user->role === UserRole::Administrator);
+        }
+
+        Livewire::addPersistentMiddleware([
+            EnsureAccountIsActive::class,
+            EnsureUserCanReviewDesignerApplications::class,
+            EnsureUserIsDesigner::class,
+        ]);
     }
 
     /**

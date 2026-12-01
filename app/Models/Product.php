@@ -26,11 +26,12 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $materials
  * @property string|null $care_instructions
  * @property int|null $production_days
+ * @property string|null $takedown_reason
  */
 #[Fillable([
     'designer_profile_id', 'category_id', 'status', 'type', 'name', 'slug',
     'description', 'price_minor', 'currency', 'materials', 'care_instructions',
-    'production_days', 'published_at',
+    'production_days', 'published_at', 'taken_down_at', 'takedown_reason',
 ])]
 class Product extends Model
 {
@@ -40,6 +41,7 @@ class Product extends Model
             'status' => ProductStatus::class,
             'type' => ProductType::class,
             'published_at' => 'immutable_datetime',
+            'taken_down_at' => 'immutable_datetime',
         ];
     }
 

@@ -13,6 +13,8 @@ use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\ProductVariant;
 use App\Models\User;
+use App\Notifications\DeliveryPricingNeeded;
+use App\Notifications\OrderPlaced;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,7 +25,7 @@ class OrderService
     /** @param array<string, mixed> $data */
     public function place(User $user, array $data): Order
     {
-        return DB::transaction(function () use ($user, $data): Order {
+        $order = DB::transaction(function () use ($user, $data): Order {
             $cart = Cart::query()->whereBelongsTo($user)->lockForUpdate()->first();
 
             if (! $cart) {
@@ -104,8 +106,15 @@ class OrderService
 
             CartItem::query()->whereBelongsTo($cart)->delete();
 
-            return $order->load(['designerOrders.items']);
+            return $order->load(['designerOrders.items', 'designerOrders.designerProfile.user']);
         });
+
+        $user->notify(new OrderPlaced($order->order_number, $order->formattedTotal(), $order->status === OrderStatus::AwaitingDeliveryQuote));
+        $order->designerOrders
+            ->where('status', OrderStatus::AwaitingDeliveryQuote)
+            ->each(fn (DesignerOrder $designerOrder) => $designerOrder->designerProfile?->user?->notify(new DeliveryPricingNeeded($designerOrder->reference)));
+
+        return $order;
     }
 
     /**

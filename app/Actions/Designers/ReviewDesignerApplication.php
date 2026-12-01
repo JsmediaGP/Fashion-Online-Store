@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\DesignerApplication;
 use App\Models\DesignerProfile;
 use App\Models\User;
+use App\Notifications\DesignerApplicationDecided;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -18,7 +19,7 @@ class ReviewDesignerApplication
     {
         $this->ensureReviewable($application, $reviewer);
 
-        return DB::transaction(function () use ($application, $reviewer): DesignerProfile {
+        $profile = DB::transaction(function () use ($application, $reviewer): DesignerProfile {
             $application->update([
                 'status' => DesignerApplicationStatus::Approved,
                 'review_notes' => null,
@@ -52,6 +53,10 @@ class ReviewDesignerApplication
 
             return $profile;
         });
+
+        $application->user?->notify(new DesignerApplicationDecided(DesignerApplicationStatus::Approved, $application->brand_name));
+
+        return $profile;
     }
 
     public function requestRevision(DesignerApplication $application, User $reviewer, string $notes): void
@@ -80,6 +85,8 @@ class ReviewDesignerApplication
 
             $this->audit($reviewer, $application, $status->value, ['notes' => trim($notes)]);
         });
+
+        $application->user?->notify(new DesignerApplicationDecided($status, $application->brand_name, trim($notes)));
     }
 
     private function ensureReviewable(DesignerApplication $application, User $reviewer): void
