@@ -65,8 +65,14 @@
                         @if ($product->production_days)<div class="flex justify-between gap-5"><span class="text-black/60">Production time</span><span class="font-semibold">{{ $product->production_days }} days</span></div>@endif
                     </div>
 
-                    @if ($product->type === \App\Enums\ProductType::ReadyToWear)
+                    @if ($message = $product->designerProfile->availabilityMessage())<div class="designer-notice mt-7"><p class="font-semibold">{{ $message }}</p>@if ($product->designerProfile->availability_note)<p class="mt-1">{{ $product->designerProfile->availability_note }}</p>@endif</div>@endif
+
+                    @if (! $product->designerProfile->is_accepting_orders)
+                        <button type="button" disabled class="designer-button mt-5 w-full cursor-not-allowed opacity-50">Not taking orders</button>
+                    @elseif ($product->type === \App\Enums\ProductType::ReadyToWear)
                         <livewire:products.add-to-cart :product="$product" />
+                    @elseif ($blocker = $product->designerProfile->customRequestBlocker())
+                        <p class="designer-notice mt-5">{{ $blocker }}</p>
                     @else
                         <a href="{{ auth()->check() ? route('account.custom-requests.create',[$product->designerProfile,'product'=>$product->name]) : route('login') }}" class="mt-7 w-full designer-button">Request this made-to-order piece</a>
                     @endif

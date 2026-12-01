@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\CustomRequestStatus;
 use App\Enums\DesignerProfileStatus;
 use App\Enums\PayoutAccountStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -20,6 +22,11 @@ use Illuminate\Validation\ValidationException;
  * @property string $slug
  * @property array<int, string> $categories
  * @property bool $is_published
+ * @property bool $is_accepting_orders
+ * @property int|null $custom_order_limit
+ * @property CarbonImmutable|null $away_from
+ * @property CarbonImmutable|null $away_until
+ * @property string|null $availability_note
  * @property-read DesignerPayoutAccount|null $payoutAccount
  */
 #[Fillable([
@@ -29,9 +36,12 @@ use Illuminate\Validation\ValidationException;
     'offers_custom_orders', 'turnaround_min_days', 'turnaround_max_days',
     'pickup_available', 'delivery_available', 'pickup_address', 'return_policy',
     'alteration_policy', 'is_published', 'profile_completed_at', 'published_at', 'approved_at',
+    'is_accepting_orders', 'custom_order_limit', 'away_from', 'away_until', 'availability_note',
 ])]
 class DesignerProfile extends Model
 {
+    protected $attributes = ['is_accepting_orders' => true];
+
     protected function casts(): array
     {
         return [
@@ -42,6 +52,9 @@ class DesignerProfile extends Model
             'pickup_available' => 'boolean',
             'delivery_available' => 'boolean',
             'is_published' => 'boolean',
+            'is_accepting_orders' => 'boolean',
+            'away_from' => 'immutable_date',
+            'away_until' => 'immutable_date',
             'profile_completed_at' => 'immutable_datetime',
             'published_at' => 'immutable_datetime',
             'approved_at' => 'immutable_datetime',
@@ -115,6 +128,57 @@ class DesignerProfile extends Model
     public function canTakeOrders(): bool
     {
         return $this->status === DesignerProfileStatus::Active && $this->is_published && $this->hasPayoutDetails();
+    }
+
+    /**
+     * A designer who pauses stays visible in the shop but takes no new orders.
+     */
+    public function isSellingNow(): bool
+    {
+        return $this->canTakeOrders() && $this->is_accepting_orders;
+    }
+
+    public function isAway(): bool
+    {
+        return $this->away_from !== null
+            && $this->away_until !== null
+            && today()->betweenIncluded($this->away_from, $this->away_until);
+    }
+
+    /**
+     * Count the paid custom pieces this designer is still making.
+     */
+    public function customWorkload(): int
+    {
+        return $this->customRequests()
+            ->whereIn('status', [CustomRequestStatus::Confirmed, CustomRequestStatus::InProduction, CustomRequestStatus::Fitting])
+            ->count();
+    }
+
+    /**
+     * Explain why a new custom request cannot be sent, or return null when it can.
+     */
+    public function customRequestBlocker(): ?string
+    {
+        return match (true) {
+            ! $this->canTakeOrders() || ! $this->offers_custom_orders => 'This designer is not accepting custom requests.',
+            ! $this->is_accepting_orders => "{$this->brand_name} is not taking new orders right now.",
+            $this->isAway() => "{$this->brand_name} is away until {$this->away_until?->format('j F Y')}. Please send your request after that date.",
+            $this->custom_order_limit !== null && $this->customWorkload() >= $this->custom_order_limit => "{$this->brand_name} is fully booked for custom pieces. Please check again soon.",
+            default => null,
+        };
+    }
+
+    /**
+     * Summarise the designer's availability for shoppers, or return null when nothing is unusual.
+     */
+    public function availabilityMessage(): ?string
+    {
+        return match (true) {
+            ! $this->is_accepting_orders => "{$this->brand_name} is not taking new orders right now.",
+            $this->isAway() => "{$this->brand_name} is away until {$this->away_until?->format('j F Y')}. Orders placed now will be handled after that.",
+            default => null,
+        };
     }
 
     public function ensurePayoutDetails(string $errorKey): void

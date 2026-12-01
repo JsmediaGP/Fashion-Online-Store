@@ -25,8 +25,10 @@ class CustomRequestService
      */
     public function create(User $user, DesignerProfile $designer, ?MeasurementProfile $profile, array $data, array $images): CustomRequest
     {
-        if (! $designer->canTakeOrders() || ! $designer->offers_custom_orders) {
-            throw ValidationException::withMessages(['designer_profile_id' => 'This designer is not accepting custom requests.']);
+        $blocker = $designer->customRequestBlocker();
+
+        if ($blocker !== null) {
+            throw ValidationException::withMessages(['designer_profile_id' => $blocker]);
         }
 
         if ($profile !== null && $profile->user_id !== $user->id) {
@@ -50,7 +52,7 @@ class CustomRequestService
                     : ['unit' => $data['measurement_unit'], 'measurements' => array_filter($data['measurements'] ?? [], fn (mixed $value): bool => filled($value))];
 
                 $request = CustomRequest::create([
-                    ...collect($data)->except(['reference_images', 'measurements', 'measurement_unit', 'budget_min', 'budget_max'])->all(),
+                    ...collect($data)->except(['reference_images', 'save_address', 'measurements', 'measurement_unit', 'budget_min', 'budget_max'])->all(),
                     'user_id' => $user->id,
                     'designer_profile_id' => $designer->id,
                     'measurement_profile_id' => $profile?->id,

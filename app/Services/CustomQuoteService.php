@@ -87,6 +87,7 @@ class CustomQuoteService
             $platformFee = $this->platformFee->calculate($lockedQuote->subtotal_minor);
             $order = Order::create([
                 'user_id' => $customer->id,
+                'policy_version' => config('marketplace.policy_version'),
                 'order_number' => $this->orderNumber(),
                 'status' => $orderStatus,
                 'payment_status' => PaymentStatus::Pending,

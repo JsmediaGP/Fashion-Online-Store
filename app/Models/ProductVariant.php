@@ -60,7 +60,7 @@ class ProductVariant extends Model
         return $this->is_active
             && $this->product->type === ProductType::ReadyToWear
             && $this->product->status === ProductStatus::Published
-            && $this->product->designerProfile->canTakeOrders();
+            && $this->product->designerProfile->isSellingNow();
     }
 
     public function canAddToCart(): bool

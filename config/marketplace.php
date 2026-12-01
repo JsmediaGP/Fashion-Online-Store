@@ -90,4 +90,37 @@ return [
         '057' => 'Zenith Bank',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Policies and Support
+    |--------------------------------------------------------------------------
+    |
+    | Every order records the policy version it was placed under. Change the
+    | version whenever the wording of a policy changes. The support address is
+    | hidden from the public pages until it is set.
+    |
+    */
+
+    'policy_version' => '2026-12-01',
+
+    'support_email' => env('MARKETPLACE_SUPPORT_EMAIL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Custom Order Monitoring
+    |--------------------------------------------------------------------------
+    |
+    | Days without progress before a custom order is shown to the team as stuck,
+    | and how long the team must wait before sending another reminder.
+    |
+    */
+
+    'custom_monitoring' => [
+        'designer_reply_days' => 2,
+        'customer_reply_days' => 5,
+        'production_update_days' => 5,
+        'due_soon_days' => 3,
+        'reminder_hours' => 24,
+    ],
+
 ];

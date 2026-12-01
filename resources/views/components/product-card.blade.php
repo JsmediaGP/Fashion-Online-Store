@@ -37,7 +37,9 @@
 
         <span class="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[0.7rem] font-bold shadow-sm backdrop-blur">{{ $product->type->label() }}</span>
 
-        @if ($lowStock)
+        @if (! $product->designerProfile->is_accepting_orders)
+            <span class="absolute bottom-3 left-3 rounded-lg bg-black/75 px-2.5 py-1 text-[0.7rem] font-bold text-white">Not taking orders</span>
+        @elseif ($lowStock)
             <span class="absolute bottom-3 left-3 rounded-lg bg-asonex-emerald px-2.5 py-1 text-[0.7rem] font-bold text-white">Only {{ $stock }} left</span>
         @elseif ($product->type === \App\Enums\ProductType::ReadyToWear && $stock === 0)
             <span class="absolute bottom-3 left-3 rounded-lg bg-black/75 px-2.5 py-1 text-[0.7rem] font-bold text-white">Sold out</span>

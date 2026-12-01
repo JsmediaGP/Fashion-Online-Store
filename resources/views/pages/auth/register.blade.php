@@ -85,6 +85,8 @@
             </div>
         </form>
 
+        <p class="text-center text-sm leading-6 text-[#555555]">By creating an account you accept the <a href="{{ route('policies.terms') }}" class="font-semibold text-asonex-emerald underline">terms</a> and <a href="{{ route('policies.privacy') }}" class="font-semibold text-asonex-emerald underline">privacy policy</a>.</p>
+
         @if ($isDesigner)
             <p class="rounded-xl border border-asonex-gold/30 bg-asonex-gold/10 px-4 py-3 text-sm leading-6 text-asonex-charcoal">Designer accounts are reviewed before products or custom services can be published. Creating an account does not guarantee approval.</p>
         @endif

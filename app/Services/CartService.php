@@ -106,6 +106,12 @@ class CartService
 
     private function ensurePurchasable(ProductVariant $variant): void
     {
+        $designer = $variant->product->designerProfile;
+
+        if ($designer->canTakeOrders() && ! $designer->is_accepting_orders) {
+            throw new CartException('variantId', "{$designer->brand_name} is not taking new orders right now.");
+        }
+
         if (! $variant->isAvailableForSale()) {
             throw new CartException('variantId', 'This option is no longer available for purchase.');
         }

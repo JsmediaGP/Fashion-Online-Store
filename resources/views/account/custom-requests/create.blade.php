@@ -5,7 +5,7 @@
     $selectedFulfilment = old('fulfilment_method', $designer->pickup_available ? 'pickup' : 'local_delivery');
     $controlClass = 'block w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base text-asonex-charcoal shadow-sm outline-none transition placeholder:text-black/55 hover:border-black/25 focus:border-asonex-emerald focus:ring-4 focus:ring-asonex-emerald/10 sm:text-sm';
     $fieldClass = 'mt-2 '.$controlClass;
-    $selectClass = $controlClass.' appearance-none pr-11';
+    $selectClass = $controlClass.' pe-11';
     $labelClass = 'block text-sm font-semibold text-asonex-charcoal';
 @endphp
 
@@ -103,7 +103,7 @@
                                         <option value="{{ $source->value }}" @selected(old('fabric_source') === $source->value)>{{ $source->label() }}</option>
                                     @endforeach
                                 </select>
-                                <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-black/60"><flux:icon.chevron-down class="size-4" /></span>
+                                
                             </span>
                         </label>
                         <label class="{{ $labelClass }} sm:col-span-2">Fabric preference or details
@@ -165,7 +165,7 @@
                                                 <option value="{{ $profile->id }}">{{ $profile->name }} · {{ ucfirst($profile->unit) }}{{ $profile->is_default ? ' · Default' : '' }}</option>
                                             @endforeach
                                         </select>
-                                        <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-black/60"><flux:icon.chevron-down class="size-4" /></span>
+                                        
                                     </span>
                                 </label>
                                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-black/60"><span>A secure snapshot will be attached to this request.</span><a href="{{ route('account.measurements.index') }}" class="font-bold text-asonex-emerald">Manage profiles</a></div>
@@ -177,7 +177,7 @@
 
                         <div x-show="measurementMode === 'manual'" @if($measurementMode !== 'manual') x-cloak @endif class="mt-5">
                             <div class="grid gap-4 min-[600px]:grid-cols-[14rem_1fr] min-[600px]:items-end">
-                                <label class="{{ $labelClass }}">Measurement unit <span class="text-asonex-wine">*</span><span class="relative mt-2 block"><select name="measurement_unit" :disabled="measurementMode !== 'manual'" class="{{ $selectClass }}" :required="measurementMode === 'manual'"><option value="inches" @selected(old('measurement_unit', 'inches') === 'inches')>Inches</option><option value="centimetres" @selected(old('measurement_unit') === 'centimetres')>Centimetres</option></select><span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-black/60"><flux:icon.chevron-down class="size-4" /></span></span></label>
+                                <label class="{{ $labelClass }}">Measurement unit <span class="text-asonex-wine">*</span><span class="relative mt-2 block"><select name="measurement_unit" :disabled="measurementMode !== 'manual'" class="{{ $selectClass }}" :required="measurementMode === 'manual'"><option value="inches" @selected(old('measurement_unit', 'inches') === 'inches')>Inches</option><option value="centimetres" @selected(old('measurement_unit') === 'centimetres')>Centimetres</option></select></span></label>
                                 <p class="rounded-xl bg-asonex-ivory px-4 py-3 text-xs leading-5 text-black/60">Measure close to the body without pulling the tape too tight. The designer may reconfirm critical measurements.</p>
                             </div>
                             <div class="mt-5 grid grid-cols-1 gap-4 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
@@ -223,11 +223,13 @@
                         <div x-show="fulfilment !== 'pickup'" x-cloak class="rounded-2xl bg-asonex-ivory p-4 sm:p-5">
                             <div class="flex items-center gap-2"><flux:icon.map-pin class="size-4 text-asonex-wine" /><h3 class="text-sm font-bold">Delivery destination</h3></div>
                             <div class="mt-4 grid gap-4 min-[540px]:grid-cols-2">
+                                <x-address-picker :addresses="$addresses" class="min-[540px]:col-span-2" />
                                 <label class="{{ $labelClass }} sm:col-span-2">Address line 1 <span class="text-asonex-wine">*</span><input name="address_line_one" value="{{ old('address_line_one') }}" autocomplete="address-line1" :disabled="fulfilment === 'pickup'" :required="fulfilment !== 'pickup'" placeholder="House number and street" class="{{ $fieldClass }}"></label>
                                 <label class="{{ $labelClass }} sm:col-span-2">Address line 2<input name="address_line_two" value="{{ old('address_line_two') }}" autocomplete="address-line2" :disabled="fulfilment === 'pickup'" placeholder="Estate, landmark or apartment (optional)" class="{{ $fieldClass }}"></label>
                                 <label class="{{ $labelClass }}">City / town <span class="text-asonex-wine">*</span><input name="city" value="{{ old('city') }}" autocomplete="address-level2" :disabled="fulfilment === 'pickup'" :required="fulfilment !== 'pickup'" class="{{ $fieldClass }}"></label>
-                                <label class="{{ $labelClass }}">State <span class="text-asonex-wine">*</span><span class="relative mt-2 block"><select name="state" autocomplete="address-level1" :disabled="fulfilment === 'pickup'" :required="fulfilment !== 'pickup'" class="{{ $selectClass }}"><option value="">Choose a state</option>@foreach($states as $state)<option value="{{ $state->value }}" @selected(old('state') === $state->value)>{{ $state->value }}</option>@endforeach</select><span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-black/60"><flux:icon.chevron-down class="size-4" /></span></span></label>
+                                <label class="{{ $labelClass }}">State <span class="text-asonex-wine">*</span><span class="relative mt-2 block"><select name="state" autocomplete="address-level1" :disabled="fulfilment === 'pickup'" :required="fulfilment !== 'pickup'" class="{{ $selectClass }}"><option value="">Choose a state</option>@foreach($states as $state)<option value="{{ $state->value }}" @selected(old('state') === $state->value)>{{ $state->value }}</option>@endforeach</select></span></label>
                                 <label class="{{ $labelClass }} sm:col-span-2">Delivery instructions<textarea name="delivery_instructions" rows="3" :disabled="fulfilment === 'pickup'" class="{{ $fieldClass }}" placeholder="Preferred terminal, landmark, receiving hours or who the rider should call.">{{ old('delivery_instructions') }}</textarea></label>
+                                <label class="flex items-center gap-2 text-sm min-[540px]:col-span-2"><input type="checkbox" name="save_address" value="1" :disabled="fulfilment === 'pickup'" class="size-5 shrink-0 accent-asonex-emerald"> Save this address for next time</label>
                             </div>
                         </div>
 
@@ -265,7 +267,7 @@
                     <button type="submit" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-asonex-gold px-5 py-3.5 font-ui text-sm font-extrabold text-asonex-charcoal transition hover:bg-[#e0be51] focus:outline-none focus:ring-4 focus:ring-asonex-gold/30">
                         Send request <flux:icon.arrow-right class="size-4" />
                     </button>
-                    <p class="mt-3 text-center text-xs text-white/70">You can review the designer’s quote before committing.</p>
+                    <p class="mt-3 text-center text-xs text-white/70">You can review the designer’s quote before committing. The <a href="{{ route('policies.terms') }}" target="_blank" class="underline">terms</a> apply.</p>
                 </section>
             </aside>
         </form>

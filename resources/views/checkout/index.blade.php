@@ -57,11 +57,13 @@
                     <section class="designer-panel">
                         <div class="border-b border-asonex-gold/20 px-5 py-4"><h2 class="designer-section-title !text-lg">3. Destination</h2><p class="mt-1 text-sm text-black/60">Required for rider, terminal and courier quotations. All Nigerian states and the FCT are supported for quote requests.</p></div>
                         <div class="grid gap-4 px-5 py-5 sm:grid-cols-2">
+                            <x-address-picker :addresses="$addresses" class="sm:col-span-2" />
                             <div class="sm:col-span-2"><label for="address_line_one" class="designer-label">Street address</label><input id="address_line_one" name="address_line_one" value="{{ old('address_line_one') }}" class="mt-2 designer-input" />@error('address_line_one')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div class="sm:col-span-2"><label for="address_line_two" class="designer-label">Apartment, suite or landmark <span class="font-normal text-black/60">(optional)</span></label><input id="address_line_two" name="address_line_two" value="{{ old('address_line_two') }}" class="mt-2 designer-input" /></div>
                             <div><label for="city" class="designer-label">City</label><input id="city" name="city" value="{{ old('city') }}" class="mt-2 designer-input" />@error('city')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div><label for="state" class="designer-label">State</label><select id="state" name="state" class="mt-2 designer-input"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->value }}" @selected(old('state') === $state->value)>{{ $state->value }}</option>@endforeach</select>@error('state')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
                             <div class="sm:col-span-2"><label for="delivery_instructions" class="designer-label">Delivery instructions <span class="font-normal text-black/60">(optional)</span></label><textarea id="delivery_instructions" name="delivery_instructions" rows="3" class="mt-2 designer-input">{{ old('delivery_instructions') }}</textarea></div>
+                            <label class="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="save_address" value="1" @checked(old('save_address')) class="size-5 shrink-0 accent-asonex-emerald"> Save this address for next time</label>
                         </div>
                     </section>
                 </div>
@@ -85,6 +87,7 @@
                         <div class="flex justify-between gap-4"><span class="text-black/60">Platform fee</span><span class="font-semibold">₦{{ number_format($platformFeeMinor / 100, 2) }}</span></div>
                         <div class="flex items-end justify-between gap-4 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total before delivery</span><span class="text-xl font-bold">₦{{ number_format(($subtotalMinor + $platformFeeMinor) / 100, 2) }}</span></div>
                         <button type="submit" class="w-full designer-button">Continue order</button>
+                        <p class="text-center text-xs leading-5 text-black/60">By continuing you accept the <a href="{{ route('policies.terms') }}" target="_blank" class="font-semibold text-asonex-emerald underline">terms</a> and <a href="{{ route('policies.returns') }}" target="_blank" class="font-semibold text-asonex-emerald underline">returns policy</a>.</p>
                         <p class="text-center text-xs leading-5 text-black/60">Pickup orders can proceed to payment. For delivery, you will pay only after accepting the designer's route-specific quote.</p>
                     </div>
                 </aside>
