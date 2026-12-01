@@ -301,7 +301,7 @@ new #[Title('Business profile')] class extends Component {
                         <span class="font-semibold text-zinc-900 dark:text-white">Home delivery</span>
                     </label>
                     <label class="rounded-2xl border border-asonex-gold/20 p-5 dark:border-white/10">
-                        <input wire:model="pickup_available" type="checkbox" class="mr-2 size-4 rounded text-asonex-emerald" />
+                        <input wire:model.live="pickup_available" type="checkbox" class="mr-2 size-4 rounded text-asonex-emerald" />
                         <span class="font-semibold text-zinc-900 dark:text-white">Customer pickup</span>
                     </label>
                 </div>
