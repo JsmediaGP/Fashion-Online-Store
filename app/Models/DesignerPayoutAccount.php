@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\IdentityDocument;
 use App\Enums\PayoutAccountStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -24,12 +25,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property PayoutAccountStatus $status
  * @property string|null $review_note
  * @property string|null $recipient_code
+ * @property CarbonImmutable|null $identity_verified_at
+ * @property bool $verified_automatically
  * @property-read DesignerProfile $designerProfile
  */
 #[Fillable([
     'designer_profile_id', 'bank_code', 'bank_name', 'account_number', 'account_last_four', 'account_name',
     'identity_document', 'document_path', 'document_original_name', 'document_mime', 'status', 'review_note',
-    'recipient_code', 'reviewed_by_user_id', 'reviewed_at',
+    'recipient_code', 'reviewed_by_user_id', 'reviewed_at', 'identity_verified_at', 'verified_automatically',
 ])]
 #[Hidden(['account_number', 'recipient_code', 'document_path'])]
 class DesignerPayoutAccount extends Model
@@ -41,6 +44,8 @@ class DesignerPayoutAccount extends Model
             'identity_document' => IdentityDocument::class,
             'status' => PayoutAccountStatus::class,
             'reviewed_at' => 'immutable_datetime',
+            'identity_verified_at' => 'immutable_datetime',
+            'verified_automatically' => 'boolean',
         ];
     }
 
@@ -53,6 +58,11 @@ class DesignerPayoutAccount extends Model
     public function isVerified(): bool
     {
         return $this->status === PayoutAccountStatus::Verified;
+    }
+
+    public function isIdentityVerified(): bool
+    {
+        return $this->isVerified() && $this->identity_verified_at !== null;
     }
 
     public function maskedNumber(): string

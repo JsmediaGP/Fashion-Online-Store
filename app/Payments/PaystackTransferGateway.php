@@ -18,11 +18,12 @@ class PaystackTransferGateway implements TransferGateway
 {
     public function __construct(private PaymentLog $log) {}
 
-    public function resolveAccountName(string $bankCode, string $accountNumber): ?string
+    public function resolveAccountName(string $bankCode, string $accountNumber, string $enteredName): string
     {
         $response = $this->request(fn (PendingRequest $client): Response => $client->get('/bank/resolve', ['account_number' => $accountNumber, 'bank_code' => $bankCode]));
 
-        return $this->string($this->data($response, 'This bank account could not be found.'), 'account_name');
+        return $this->string($this->data($response, 'This bank account could not be found.'), 'account_name')
+            ?? throw new PaymentGatewayException('The bank did not return a name for this account.');
     }
 
     public function createRecipient(DesignerPayoutAccount $account): string

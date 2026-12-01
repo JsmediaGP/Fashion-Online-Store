@@ -57,6 +57,12 @@ new #[Title('Payouts')] class extends Component {
         Flux::toast(variant: 'success', text: 'Payout details verified.');
     }
 
+    public function confirmIdentity(int $accountId, PayoutAccountService $accounts): void
+    {
+        $accounts->confirmIdentity(DesignerPayoutAccount::query()->findOrFail($accountId), Auth::user());
+        Flux::toast(variant: 'success', text: 'Identity confirmed.');
+    }
+
     public function queueUnpaid(int $profileId, DesignerFinanceService $finance): void
     {
         $count = $finance->queueUnpaid(DesignerProfile::query()->findOrFail($profileId));
@@ -91,7 +97,12 @@ new #[Title('Payouts')] class extends Component {
     /** @return Collection<int, DesignerPayoutAccount> */
     public function pendingAccounts(): Collection
     {
-        return DesignerPayoutAccount::query()->with('designerProfile.user')->where('status', PayoutAccountStatus::Pending)->oldest('updated_at')->get();
+        return DesignerPayoutAccount::query()
+            ->with('designerProfile.user')
+            ->whereNot('status', PayoutAccountStatus::Rejected)
+            ->whereNull('identity_verified_at')
+            ->oldest('updated_at')
+            ->get();
     }
 
     /** @return Collection<int, DesignerProfile> */
@@ -155,8 +166,8 @@ new #[Title('Payouts')] class extends Component {
             <div class="divide-y divide-asonex-gold/15">
                 @foreach ($accounts as $account)
                     <div wire:key="account-{{ $account->id }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                        <div class="min-w-0 text-sm"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $account->designerProfile->brand_name }} · {{ $account->designerProfile->user?->name }}</h3><p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $account->bank_name }} · {{ $account->account_number }} · {{ $account->account_name }}</p><a href="{{ route('payout-accounts.document', $account) }}" class="mt-2 inline-flex items-center gap-1.5 font-bold text-asonex-emerald dark:text-asonex-gold"><flux:icon.arrow-down-tray class="size-4" /> {{ $account->identity_document->label() }}</a></div>
-                        <div class="flex shrink-0 gap-2"><button type="button" wire:click="confirmRejection('account', {{ $account->id }})" class="designer-button-danger">Needs changes</button><button type="button" wire:click="verifyAccount({{ $account->id }})" wire:confirm="Have you checked that the name matches the identity document?" wire:loading.attr="disabled" class="designer-button">Verify</button></div>
+                        <div class="min-w-0 text-sm"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $account->designerProfile->brand_name }} · {{ $account->designerProfile->user?->name }}</h3><p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $account->bank_name }} · {{ $account->account_number }} · {{ $account->account_name }}</p><p class="mt-1 font-semibold {{ $account->isVerified() ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300' }}">{{ $account->isVerified() ? 'Bank details verified automatically. Check the ID.' : 'The bank name needs your check.' }}</p><a href="{{ route('payout-accounts.document', $account) }}" class="mt-2 inline-flex items-center gap-1.5 font-bold text-asonex-emerald dark:text-asonex-gold"><flux:icon.arrow-down-tray class="size-4" /> {{ $account->identity_document->label() }}</a></div>
+                        <div class="flex shrink-0 gap-2"><button type="button" wire:click="confirmRejection('account', {{ $account->id }})" class="designer-button-danger">Needs changes</button>@if ($account->isVerified())<button type="button" wire:click="confirmIdentity({{ $account->id }})" wire:confirm="Have you checked that the document matches {{ $account->account_name }}?" wire:loading.attr="disabled" class="designer-button">Confirm ID</button>@else<button type="button" wire:click="verifyAccount({{ $account->id }})" wire:confirm="Have you checked that the name matches the identity document?" wire:loading.attr="disabled" class="designer-button">Verify</button>@endif</div>
                     </div>
                 @endforeach
             </div>

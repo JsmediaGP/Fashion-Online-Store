@@ -7,10 +7,11 @@ use App\Enums\TransferStatus;
 use App\Models\DesignerPayout;
 use App\Models\DesignerPayoutAccount;
 use App\Services\PaymentLog;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Development stand-in that moves no money. Account numbers ending in 0000 fail.
+ * Development stand-in that moves no money. Transfers to account numbers ending in 0000 fail.
  */
 class SimulatedTransferGateway implements TransferGateway
 {
@@ -21,9 +22,16 @@ class SimulatedTransferGateway implements TransferGateway
         }
     }
 
-    public function resolveAccountName(string $bankCode, string $accountNumber): ?string
+    /**
+     * The bank "knows" the entered name, except for numbers ending in 1111 which belong to somebody else.
+     */
+    public function resolveAccountName(string $bankCode, string $accountNumber, string $enteredName): string
     {
-        return null;
+        $name = str_ends_with($accountNumber, '1111') ? 'SIMULATED OTHER PERSON' : Str::upper(trim($enteredName));
+        $this->log->write('SIMULATED account.request', ['endpoint' => 'GET /bank/resolve', 'body' => ['account_number' => $accountNumber, 'bank_code' => $bankCode]]);
+        $this->log->write('SIMULATED account.response', ['http_status' => 200, 'body' => ['status' => true, 'message' => 'SIMULATED: Account number resolved.', 'data' => ['account_number' => $accountNumber, 'account_name' => $name]]]);
+
+        return $name;
     }
 
     public function createRecipient(DesignerPayoutAccount $account): string

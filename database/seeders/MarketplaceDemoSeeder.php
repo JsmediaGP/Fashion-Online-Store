@@ -220,6 +220,7 @@ class MarketplaceDemoSeeder extends Seeder
             'document_original_name' => 'demo-id.txt',
             'document_mime' => 'text/plain',
             'status' => $isVerified ? PayoutAccountStatus::Verified : PayoutAccountStatus::Pending,
+            'identity_verified_at' => $isVerified ? now() : null,
             'recipient_code' => $isVerified ? 'SIM_RCP_DEMO_'.$number : null,
         ]);
 

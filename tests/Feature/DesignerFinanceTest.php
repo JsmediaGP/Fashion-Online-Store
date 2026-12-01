@@ -27,6 +27,7 @@ use App\Models\Order;
 use App\Models\OrderCancellationRequest;
 use App\Models\User;
 use App\Notifications\DesignerPayoutUpdated;
+use App\Services\AccountNameMatcher;
 use App\Services\DesignerFinanceService;
 use App\Services\DesignerOrderWorkflow;
 use App\Services\OrderCancellationService;
@@ -259,7 +260,8 @@ class DesignerFinanceTest extends TestCase
         $this->assertDatabaseCount('designer_payouts', 0);
         $this->assertSame(4500000, $this->balance($profile));
 
-        $this->submitAccount($profile);
+        $this->submitAccount($profile, '0123451111');
+        $this->assertDatabaseCount('designer_payouts', 0);
         Livewire::actingAs($this->admin())->test('pages::admin.payouts.index')->call('verifyAccount', $profile->payoutAccount()->sole()->id)->assertHasNoErrors();
 
         $this->assertSame(4500000, $designerOrder->payouts()->sole()->amount_minor);
@@ -305,7 +307,7 @@ class DesignerFinanceTest extends TestCase
         $profile = $this->verifiedDesigner();
         $designerOrder = $this->customOrder($profile, 10000000);
         $this->startWork($designerOrder);
-        $this->submitAccount($profile, '9999999999');
+        $this->submitAccount($profile, '9999991111');
 
         $this->assertSame(PayoutAccountStatus::Pending, $profile->payoutAccount()->sole()->status);
         $this->expectExceptionMessage('The designer’s payout details are not verified.');
@@ -329,6 +331,73 @@ class DesignerFinanceTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => UserRole::Staff]))->get(route('payout-accounts.document', $account))->assertNotFound();
         $this->actingAs($this->admin())->get(route('payout-accounts.document', $account))->assertOk();
         $this->assertDatabaseHas('audit_logs', ['event' => 'payout_account.document_viewed']);
+    }
+
+    public function test_matching_bank_details_are_verified_automatically_and_release_waiting_money(): void
+    {
+        $profile = $this->designerProfile('Ayo Stitches');
+        $designerOrder = $this->paidOrder($profile, OrderStatus::Delivered, 4500000);
+        $this->deliverAndClose($designerOrder);
+
+        $this->submitAccount($profile);
+
+        $account = $profile->payoutAccount()->sole();
+        $this->assertTrue($account->isVerified());
+        $this->assertTrue($account->verified_automatically);
+        $this->assertFalse($account->isIdentityVerified());
+        $this->assertSame(4500000, $designerOrder->payouts()->sole()->amount_minor);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'payout_account.verified_automatically', 'actor_id' => null]);
+    }
+
+    public function test_mismatching_bank_name_waits_for_an_administrator(): void
+    {
+        $profile = $this->designerProfile('Ayo Stitches');
+
+        $this->submitAccount($profile, '0123451111');
+
+        $account = $profile->payoutAccount()->sole();
+        $this->assertSame(PayoutAccountStatus::Pending, $account->status);
+        $this->assertSame('SIMULATED OTHER PERSON', $account->account_name);
+        $this->assertStringContainsString('does not match', $account->review_note);
+    }
+
+    public function test_upfront_payment_waits_until_an_administrator_confirms_the_id(): void
+    {
+        $profile = $this->designerProfile('Ayo Stitches');
+        $this->submitAccount($profile);
+        $first = $this->customOrder($profile->refresh(), 10000000);
+        $this->startWork($first);
+        $this->assertStringContainsString('identity document', $first->advance_note);
+
+        Livewire::actingAs($this->admin())->test('pages::admin.payouts.index')->call('confirmIdentity', $profile->payoutAccount()->sole()->id)->assertHasNoErrors();
+        $second = $this->customOrder($profile->refresh(), 10000000);
+        $this->startWork($second);
+
+        $this->assertSame(0, $first->payouts()->count());
+        $this->assertSame(1, $second->payouts()->count());
+    }
+
+    public function test_changed_bank_details_need_the_id_checked_again(): void
+    {
+        $profile = $this->verifiedDesigner();
+
+        $this->submitAccount($profile, '0987654321');
+
+        $account = $profile->payoutAccount()->sole();
+        $this->assertTrue($account->isVerified());
+        $this->assertFalse($account->isIdentityVerified());
+    }
+
+    #[TestWith(['ADA NGOZI OBI', 'Ada Obi', 'Ayo Stitches', true])]
+    #[TestWith(['OBI ADA', 'Ada Obi', 'Ayo Stitches', true])]
+    #[TestWith(['AYO STITCHES ENTERPRISES', 'Ada Obi', 'Ayo Stitches', true])]
+    #[TestWith(['ADA BELLO', 'Ada Obi', 'Ayo Stitches', false])]
+    #[TestWith(['TUNDE BELLO', 'Ada Obi', 'Ayo Stitches', false])]
+    #[TestWith(['ADA BELLO', 'Ada', 'Ayo Stitches', false])]
+    #[TestWith(['ÀRÀ STUDIO LTD', 'Ada Obi', 'Ara Studio', true])]
+    public function test_bank_name_matching(string $accountName, string $person, string $brand, bool $expected): void
+    {
+        $this->assertSame($expected, app(AccountNameMatcher::class)->matches($accountName, $person, $brand));
     }
 
     public function test_only_administrators_can_open_payouts(): void
@@ -451,7 +520,7 @@ class DesignerFinanceTest extends TestCase
         $profile->payoutAccount()->create([
             'bank_code' => '058', 'bank_name' => 'Guaranty Trust Bank', 'account_number' => $accountNumber, 'account_last_four' => substr($accountNumber, -4),
             'account_name' => 'AYO STITCHES', 'identity_document' => IdentityDocument::Passport, 'document_path' => 'payout-accounts/id.jpg',
-            'document_original_name' => 'id.jpg', 'document_mime' => 'image/jpeg', 'status' => PayoutAccountStatus::Verified, 'recipient_code' => 'RCP_TEST',
+            'document_original_name' => 'id.jpg', 'document_mime' => 'image/jpeg', 'status' => PayoutAccountStatus::Verified, 'recipient_code' => 'RCP_TEST', 'identity_verified_at' => now(),
         ]);
 
         return $profile->refresh();

@@ -24,14 +24,16 @@ class DesignerPayoutAccountController extends Controller
         $designer = $request->user();
         /** @var UploadedFile $document */
         $document = $request->file('document');
-        $accounts->submit($this->profile($request), $designer, [
+        $account = $accounts->submit($this->profile($request), $designer, [
             'bank_code' => $request->string('bank_code')->toString(),
             'account_number' => $request->string('account_number')->toString(),
             'account_name' => $request->string('account_name')->toString(),
             'identity_document' => $request->string('identity_document')->toString(),
         ], $document);
 
-        return to_route('designer.payout-account')->with('status', 'Your details were sent for checking.');
+        return to_route('designer.payout-account')->with('status', $account->isVerified()
+            ? 'Your bank details were verified automatically. We will check your ID next.'
+            : 'Your details were saved and sent for checking.');
     }
 
     private function profile(Request $request): DesignerProfile
