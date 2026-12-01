@@ -36,6 +36,10 @@ class DesignerOrderWorkflow
 
             $this->ensureNoPendingCancellation($lockedOrder);
 
+            if ($nextStatus === OrderStatus::Processing) {
+                $lockedOrder->designerProfile?->ensurePayoutDetails('status');
+            }
+
             if (! in_array($nextStatus, $this->availableTransitions($lockedOrder), true)) {
                 throw ValidationException::withMessages([
                     'status' => "This order cannot move from {$lockedOrder->status->label()} to {$nextStatus->label()}.",

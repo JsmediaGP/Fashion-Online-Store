@@ -151,6 +151,12 @@ new #[Title('Business profile')] class extends Component {
             return;
         }
 
+        if (! $profile->is_published && ! $profile->hasPayoutDetails()) {
+            $this->addError('publish', 'Add your bank details under Earnings before publishing your storefront.');
+
+            return;
+        }
+
         $publishing = ! $profile->is_published;
         $profile->update([
             'is_published' => $publishing,

@@ -1,6 +1,6 @@
 <x-layouts::app :title="__('Designer studio')">
     @php
-        $studioSteps = [true, (bool) $profile->profile_completed_at, $profile->is_published, $hasProducts];
+        $studioSteps = [true, (bool) $profile->profile_completed_at, $profile->hasPayoutDetails(), $profile->is_published, $hasProducts];
         $completedSteps = collect($studioSteps)->filter()->count();
     @endphp
 
@@ -24,6 +24,13 @@
                 </div>
             </div>
         </header>
+
+        @unless ($profile->hasPayoutDetails())
+            <div role="alert" class="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm font-semibold">{{ $profile->payoutAccount ? 'Your bank details need changes.' : 'Add your bank details.' }} You cannot publish, sell or start orders until you do.</p>
+                <a href="{{ route('designer.payout-account') }}" class="designer-button shrink-0">Add bank details</a>
+            </div>
+        @endunless
 
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @foreach ([
@@ -51,13 +58,14 @@
                         <h2 class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">Prepare your studio</h2>
                         <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">A complete profile helps customers trust your brand.</p>
                     </div>
-                    <span class="designer-pill">{{ $completedSteps }} of 4 complete</span>
+                    <span class="designer-pill">{{ $completedSteps }} of 5 complete</span>
                 </div>
 
                 <div class="divide-y divide-asonex-gold/15 px-5 sm:px-6">
                     @foreach ([
                         ['Designer application approved', true, null],
                         ['Complete your business profile', (bool) $profile->profile_completed_at, route('designer.business-profile')],
+                        ['Add your bank details', $profile->hasPayoutDetails(), route('designer.payout-account')],
                         ['Publish your public storefront', $profile->is_published, route('designer.business-profile')],
                         ['Create your first product', $hasProducts, route('designer.products.create')],
                     ] as [$step, $complete, $url])

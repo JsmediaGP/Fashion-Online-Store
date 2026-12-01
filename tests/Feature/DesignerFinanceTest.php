@@ -115,7 +115,7 @@ class DesignerFinanceTest extends TestCase
 
     public function test_unverified_designer_can_start_work_but_gets_no_upfront_payment(): void
     {
-        $profile = $this->designerProfile('Unverified Studio');
+        $profile = $this->withPayoutDetails($this->designerProfile('Unverified Studio'));
         $designerOrder = $this->customOrder($profile, 10000000);
 
         $this->startWork($designerOrder);

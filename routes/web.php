@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\AdminOrderCancellationController;
+use App\Http\Controllers\AdminRefundController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerCustomQuoteController;
@@ -229,6 +230,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('categories.index');
             Route::get('cancellation-requests', [AdminOrderCancellationController::class, 'index'])
                 ->name('cancellation-requests.index');
+            Route::middleware(['can:record-refunds', 'throttle:20,1'])->group(function (): void {
+                Route::post('cancellation-requests/{cancellationRequest}/refund', [AdminRefundController::class, 'cancellation'])->name('cancellation-requests.refund');
+                Route::post('issues/{issue}/refund', [AdminRefundController::class, 'issue'])->name('issues.refund');
+                Route::post('refunds/{refund}/check', [AdminRefundController::class, 'check'])->name('refunds.check');
+            });
             Route::patch('cancellation-requests/{cancellationRequest}', [AdminOrderCancellationController::class, 'update'])
                 ->name('cancellation-requests.update');
         });

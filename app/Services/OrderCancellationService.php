@@ -9,6 +9,7 @@ use App\Enums\CustomRequestStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
+use App\Enums\RefundStatus;
 use App\Enums\UserRole;
 use App\Models\DesignerOrder;
 use App\Models\Order;
@@ -130,6 +131,10 @@ class OrderCancellationService
 
                 if ($record->status !== CancellationRequestStatus::RefundPending) {
                     throw ValidationException::withMessages(['action' => 'Only an approved refund can be marked as refunded.']);
+                }
+
+                if ($record->refunds()->where('status', RefundStatus::Processing)->exists()) {
+                    throw ValidationException::withMessages(['action' => 'A refund for this case is already being processed.']);
                 }
 
                 $record->update([

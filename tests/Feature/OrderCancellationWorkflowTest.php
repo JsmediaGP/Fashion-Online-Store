@@ -376,7 +376,7 @@ class OrderCancellationWorkflowTest extends TestCase
             'instagram_handle' => '@cancellationtest',
         ]);
 
-        return app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        return $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
     }
 
     /** @return array{User, Order, DesignerOrder} */

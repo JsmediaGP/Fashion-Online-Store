@@ -85,6 +85,7 @@ class OrderIssueController extends Controller
             'designerOrder.designerProfile:id,user_id,brand_name,pickup_address',
             'item',
             'attachments',
+            'refunds',
             'alterationDesignerOrder.order:id,order_number',
             'messages' => fn ($query) => $query->when(! $isStaff, fn ($query) => $query->where('is_internal', false))->with('user:id,name,role')->oldest('id'),
         ]);

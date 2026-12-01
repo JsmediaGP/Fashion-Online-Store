@@ -33,6 +33,7 @@ class DeliveryQuoteService
 
             $designerOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($lockedQuote->designer_order_id);
             $this->ensureAwaitingQuote($designerOrder);
+            $designerOrder->designerProfile?->ensurePayoutDetails('delivery_quote');
 
             if ($lockedQuote->fulfilment_method === FulfilmentMethod::TerminalDelivery
                 && blank($data['destination_terminal'] ?? null)) {

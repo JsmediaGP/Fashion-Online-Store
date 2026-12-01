@@ -7,6 +7,7 @@ use App\Enums\TransferStatus;
 use App\Exceptions\PaymentGatewayException;
 use App\Models\DesignerPayout;
 use App\Models\DesignerPayoutAccount;
+use App\Services\PaymentLog;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -15,6 +16,8 @@ use Illuminate\Support\Facades\Log;
 
 class PaystackTransferGateway implements TransferGateway
 {
+    public function __construct(private PaymentLog $log) {}
+
     public function resolveAccountName(string $bankCode, string $accountNumber): ?string
     {
         $response = $this->request(fn (PendingRequest $client): Response => $client->get('/bank/resolve', ['account_number' => $accountNumber, 'bank_code' => $bankCode]));
@@ -38,13 +41,15 @@ class PaystackTransferGateway implements TransferGateway
 
     public function send(DesignerPayout $payout, string $recipientCode): TransferResult
     {
-        $response = $this->request(fn (PendingRequest $client): Response => $client->post('/transfer', [
+        $body = [
             'source' => 'balance',
             'amount' => $payout->amount_minor,
             'recipient' => $recipientCode,
             'reference' => $payout->reference,
             'reason' => "Asonex {$payout->designerOrder->reference}",
-        ]));
+        ];
+        $this->log->write('transfer.request', ['endpoint' => 'POST /transfer', 'body' => $body]);
+        $response = $this->request(fn (PendingRequest $client): Response => $client->post('/transfer', $body));
 
         if ($response->clientError()) {
             return new TransferResult(TransferStatus::Failed, message: $this->string((array) $response->json(), 'message') ?? 'Paystack rejected this transfer.');
@@ -83,10 +88,16 @@ class PaystackTransferGateway implements TransferGateway
         }
 
         try {
-            return $send(Http::baseUrl((string) config('services.paystack.base_url'))->withToken($secretKey)->acceptJson()->asJson()->connectTimeout(3)->timeout(15));
+            $response = $send(Http::baseUrl((string) config('services.paystack.base_url'))->withToken($secretKey)->acceptJson()->asJson()->connectTimeout(3)->timeout(15));
         } catch (ConnectionException $exception) {
+            $this->log->write('transfer.unreachable', ['message' => 'Paystack could not be reached.']);
+
             throw new PaymentGatewayException('Paystack could not be reached. Check the payout before trying again.', previous: $exception);
         }
+
+        $this->log->write('transfer.response', ['endpoint' => (string) $response->effectiveUri()?->getPath(), 'http_status' => $response->status(), 'body' => (array) $response->json()]);
+
+        return $response;
     }
 
     /** @return array<string, mixed> */

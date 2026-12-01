@@ -127,8 +127,10 @@
                         @elseif ($isStaff && $status === IssueStatus::RefundPending)
                             <h2 class="designer-section-title mt-1">Refund due: {{ OrderIssue::formatMinor($issue->amountDueMinor()) }}</h2>
                             @can('record-refunds')
-                                <p class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">Send the refund through Paystack first, then record the reference. Any return delivery above the amount paid must be sent as a bank transfer.</p>
-                                <form method="POST" action="{{ route('issues.refund', $issue) }}" class="mt-4 space-y-4">@csrf<label class="designer-label">Refund reference<input name="refund_reference" maxlength="120" required class="designer-input mt-2"></label><button class="designer-button">Record completed refund</button></form>
+                                <div class="mt-4 space-y-3">@include('admin.partials.send-refund', ['case' => $issue, 'action' => route('admin.issues.refund', $issue)])</div>
+                                <details class="mt-5 border-t border-asonex-gold/15 pt-4"><summary class="cursor-pointer text-sm font-semibold">Already refunded another way?</summary>
+                                    <form method="POST" action="{{ route('issues.refund', $issue) }}" class="mt-4 space-y-4">@csrf<label class="designer-label">Refund reference<input name="refund_reference" maxlength="120" required class="designer-input mt-2"></label><button class="designer-button-outline">Record completed refund</button></form>
+                                </details>
                             @else
                                 <p class="designer-notice mt-4">An administrator will record this refund.</p>
                             @endcan
@@ -146,6 +148,7 @@
                     @endif
                     @if ($issue->designer_response)<div class="designer-notice mt-5"><strong class="block">Designer’s response</strong>{{ $issue->designer_response }}</div>@endif
                     @if ($issue->decision_note)<div class="designer-notice mt-3"><strong class="block">Asonex decision</strong>{{ $issue->decision_note }}</div>@endif
+                    @if ($isStaff)@foreach ($issue->refunds as $refund)<p class="mt-3 text-sm">Refund {{ $refund->reference }}: {{ $refund->status->label() }}, {{ OrderIssue::formatMinor($refund->amount_minor) }}@if ($refund->bank_transfer_minor > 0) · {{ OrderIssue::formatMinor($refund->bank_transfer_minor) }} to send by bank transfer @endif</p>@endforeach @endif
                     @if ($issue->alterationDesignerOrder)<p class="mt-4 text-sm">The paid alteration continues as order <strong>{{ $issue->alterationDesignerOrder->order->order_number }}</strong>.</p>@endif
                 </section>
 

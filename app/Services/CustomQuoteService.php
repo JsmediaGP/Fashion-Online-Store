@@ -31,6 +31,7 @@ class CustomQuoteService
             if ($lockedRequest->designer_profile_id !== $designer->id) {
                 abort(404);
             }
+            $designer->ensurePayoutDetails('quote');
             if (! $lockedRequest->status->isBeforeAgreement()) {
                 throw ValidationException::withMessages(['quote' => 'This request can no longer be quoted.']);
             }

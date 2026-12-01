@@ -10,6 +10,7 @@ use App\Enums\IssueRemedy;
 use App\Enums\IssueStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\RefundStatus;
 use App\Enums\UserRole;
 use App\Models\DesignerOrder;
 use App\Models\Order;
@@ -307,6 +308,10 @@ class OrderIssueService
         Gate::forUser($administrator)->authorize('record-refunds');
 
         $issue = $this->transition($issue, [IssueStatus::RefundPending], function (OrderIssue $issue) use ($administrator, $reference): void {
+            if ($issue->refunds()->where('status', RefundStatus::Processing)->exists()) {
+                throw ValidationException::withMessages(['refund_reference' => 'A refund for this case is already being processed.']);
+            }
+
             $issue->refund_reference = trim($reference);
             $issue->refundedBy()->associate($administrator);
             $issue->refunded_at = now();

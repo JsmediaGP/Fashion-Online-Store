@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /**
  * @property int $id
@@ -114,6 +115,12 @@ class OrderIssue extends Model
     public function refundedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'refunded_by_user_id');
+    }
+
+    /** @return MorphMany<Refund, $this> */
+    public function refunds(): MorphMany
+    {
+        return $this->morphMany(Refund::class, 'refundable');
     }
 
     /** @return HasMany<OrderIssueAttachment, $this> */

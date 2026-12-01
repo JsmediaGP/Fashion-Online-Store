@@ -9,9 +9,9 @@ use App\Enums\CancellationRequestStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
 use App\Enums\DesignerApplicationStatus;
+use App\Enums\DesignerProfileStatus;
 use App\Enums\FabricSource;
 use App\Enums\FulfilmentMethod;
-use App\Enums\IdentityDocument;
 use App\Enums\IssueParty;
 use App\Enums\IssueReason;
 use App\Enums\IssueRemedy;
@@ -19,7 +19,6 @@ use App\Enums\IssueStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
-use App\Enums\PayoutAccountStatus;
 use App\Enums\UserRole;
 use App\Models\CustomRequest;
 use App\Models\DesignerApplication;
@@ -41,7 +40,6 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Accounts and orders placed at the exact point where each workflow can be tested.
@@ -150,10 +148,8 @@ class WorkflowTestSeeder extends Seeder
     private function payouts(User $shopper): void
     {
         $designers = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->get();
-        [$first, $second] = [$designers->firstOrFail(), $designers->skip(1)->firstOrFail()];
-
-        $this->payoutAccount($first, '0123456789', PayoutAccountStatus::Verified);
-        $this->payoutAccount($second, '9876543210', PayoutAccountStatus::Pending);
+        $first = $designers->firstOrFail();
+        $this->designerWithoutBankDetails($shopper->password);
 
         $order = $this->paid($this->order($shopper, 'TEST-CUSTOM-START', OrderStatus::Confirmed, CarbonImmutable::now()->subHours(2), [[$first, FulfilmentMethod::Pickup]]));
         $designerOrder = $order->designerOrders()->firstOrFail();
@@ -178,23 +174,38 @@ class WorkflowTestSeeder extends Seeder
         ]);
     }
 
-    private function payoutAccount(DesignerProfile $designer, string $number, PayoutAccountStatus $status): void
+    private function designerWithoutBankDetails(string $password): void
     {
-        $path = "payout-accounts/{$designer->id}/demo-id.txt";
-        Storage::disk('local')->put($path, 'Demo identity document. Not a real ID.');
+        $designer = $this->user('Bola Adeniyi', 'nobank@fashionhub.test', $password, ['role' => UserRole::Designer]);
 
-        $designer->payoutAccount()->create([
-            'bank_code' => '058',
-            'bank_name' => 'Guaranty Trust Bank',
-            'account_number' => $number,
-            'account_last_four' => substr($number, -4),
-            'account_name' => str((string) $designer->user?->name)->upper()->toString(),
-            'identity_document' => IdentityDocument::NationalId,
-            'document_path' => $path,
-            'document_original_name' => 'demo-id.txt',
-            'document_mime' => 'text/plain',
-            'status' => $status,
-            'recipient_code' => $status === PayoutAccountStatus::Verified ? 'SIM_RCP_DEMO' : null,
+        $application = DesignerApplication::query()->create([
+            'user_id' => $designer->id,
+            'status' => DesignerApplicationStatus::Approved,
+            'brand_name' => 'Bola Adeniyi Studio',
+            'slug' => 'bola-adeniyi-studio',
+            'business_phone' => (string) $designer->phone,
+            'city' => 'Abeokuta',
+            'state' => 'Ogun',
+            'years_experience' => 3,
+            'categories' => ['Dresses'],
+            'bio' => 'A new designer who has not added bank details yet.',
+            'submitted_at' => now()->subDays(2),
+            'reviewed_at' => now()->subDay(),
+        ]);
+
+        DesignerProfile::query()->create([
+            'user_id' => $designer->id,
+            'designer_application_id' => $application->id,
+            'status' => DesignerProfileStatus::Active,
+            'brand_name' => 'Bola Adeniyi Studio',
+            'slug' => 'bola-adeniyi-studio',
+            'bio' => 'A new designer who has not added bank details yet.',
+            'city' => 'Abeokuta',
+            'state' => 'Ogun',
+            'categories' => ['Dresses'],
+            'business_email' => $designer->email,
+            'business_phone' => (string) $designer->phone,
+            'approved_at' => now(),
         ]);
     }
 

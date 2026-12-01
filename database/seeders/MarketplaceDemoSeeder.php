@@ -8,9 +8,11 @@ use App\Enums\DesignerApplicationStatus;
 use App\Enums\DesignerProfileStatus;
 use App\Enums\FulfilmentConfirmationMethod;
 use App\Enums\FulfilmentMethod;
+use App\Enums\IdentityDocument;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
+use App\Enums\PayoutAccountStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Enums\UserRole;
@@ -202,6 +204,23 @@ class MarketplaceDemoSeeder extends Seeder
             'profile_completed_at' => now()->subMonths(3),
             'published_at' => now()->subMonths(3),
             'approved_at' => now()->subMonths(3),
+        ]);
+
+        $documentPath = "payout-accounts/{$profile->id}/demo-id.txt";
+        Storage::disk('local')->put($documentPath, 'Demo identity document. Not a real ID.');
+        $isVerified = $number !== 2;
+        $profile->payoutAccount()->create([
+            'bank_code' => '058',
+            'bank_name' => 'Guaranty Trust Bank',
+            'account_number' => '012345678'.$number,
+            'account_last_four' => '678'.$number,
+            'account_name' => Str::upper(Str::ascii($data['owner'])),
+            'identity_document' => IdentityDocument::NationalId,
+            'document_path' => $documentPath,
+            'document_original_name' => 'demo-id.txt',
+            'document_mime' => 'text/plain',
+            'status' => $isVerified ? PayoutAccountStatus::Verified : PayoutAccountStatus::Pending,
+            'recipient_code' => $isVerified ? 'SIM_RCP_DEMO_'.$number : null,
         ]);
 
         foreach (self::PRODUCTS as $productIndex => $productData) {

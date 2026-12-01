@@ -44,6 +44,10 @@ class ProductService
                 throw ValidationException::withMessages(['form.name' => 'This product can no longer be edited.']);
             }
 
+            if ($publish) {
+                $designerProfile->ensurePayoutDetails('form.name');
+            }
+
             $product->fill([
                 'category_id' => $data['categoryId'],
                 'type' => $data['type'],

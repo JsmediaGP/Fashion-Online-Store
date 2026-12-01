@@ -17,7 +17,7 @@ class AdminOrderCancellationController extends Controller
     {
         $selectedStatus = CancellationRequestStatus::tryFrom($request->string('status')->toString());
         $cancellationRequests = OrderCancellationRequest::query()
-            ->with(['order.user', 'designerOrder.designerProfile', 'requestedBy'])
+            ->with(['order.user', 'designerOrder.designerProfile', 'requestedBy', 'refunds'])
             ->when($selectedStatus, fn ($query) => $query->where('status', $selectedStatus))
             ->latest()
             ->paginate(20)

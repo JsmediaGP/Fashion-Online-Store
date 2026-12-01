@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -79,6 +80,12 @@ class OrderCancellationRequest extends Model
     public function resolvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by_user_id');
+    }
+
+    /** @return MorphMany<Refund, $this> */
+    public function refunds(): MorphMany
+    {
+        return $this->morphMany(Refund::class, 'refundable');
     }
 
     public function formattedRefundAmount(): ?string

@@ -33,6 +33,7 @@ class DesignerFinanceService
     public function __construct(
         private TransferGateway $transfers,
         private AuditLogger $audit,
+        private PaymentLog $log,
     ) {}
 
     /**
@@ -312,6 +313,7 @@ class DesignerFinanceService
         });
 
         $payout->refresh();
+        $this->logBalance($payout);
 
         if ($changed) {
             $payout->status === TransferStatus::Paid
@@ -418,6 +420,24 @@ class DesignerFinanceService
         ]);
 
         return true;
+    }
+
+    private function logBalance(DesignerPayout $payout): void
+    {
+        $order = $payout->designerOrder->load('payouts');
+        $profile = $payout->designerProfile;
+
+        $this->log->write('designer.balance', [
+            'designer' => $profile->brand_name,
+            'payout' => $payout->reference,
+            'payout_status' => $payout->status->value,
+            'order' => $order->reference,
+            'order_value' => $this->log->naira($order->total_minor),
+            'sent_to_designer' => $this->log->naira($order->sentMinor()),
+            'being_processed' => $this->log->naira($order->beingSentMinor()),
+            'remaining_on_order' => $this->log->naira($order->remainingMinor()),
+            'account_balance' => $this->log->naira($this->balance($profile)),
+        ]);
     }
 
     private function notify(DesignerPayout $payout, string $heading, string $body): void
