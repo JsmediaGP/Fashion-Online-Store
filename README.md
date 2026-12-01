@@ -4,12 +4,6 @@ This repository will contain a Laravel marketplace for Nigerian fashion designer
 
 The product will launch as a responsive web application. Ready-to-wear will be the primary public shopping experience, while custom sewing will begin as a controlled service offered by approved designers.
 
-## Project documents
-
-- [Product blueprint](docs/PRODUCT_BLUEPRINT.md)
-- [System modules](docs/MODULES.md)
-- [Delivery roadmap](docs/ROADMAP.md)
-
 ## Current status
 
 Milestone One is in progress. The repository now contains Laravel 13 with the official Livewire starter kit, authentication, email verification, password reset, passkeys, two-factor authentication, marketplace account roles, designer applications, designer profiles, administrative review actions, and audit logging.
