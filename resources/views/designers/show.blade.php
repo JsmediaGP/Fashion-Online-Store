@@ -18,6 +18,7 @@
                 </div>
             </div>
 
+            @if (session('status'))<div class="mx-auto max-w-7xl px-5 pt-6 sm:px-8"><div role="status" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{{ session('status') }}</div></div>@endif
             <div class="mx-auto grid max-w-7xl gap-12 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:py-16">
                 <div>
                     <p class="designer-eyebrow !text-asonex-wine">About the brand</p>
@@ -62,12 +63,15 @@
                 <aside class="h-fit designer-panel p-6 lg:sticky lg:top-36">
                     <h2 class="font-display text-2xl font-semibold">Work with this designer</h2>
                     <div class="mt-6 space-y-4 text-sm">
-                        @if ($designerProfile->offers_ready_to_wear)<div class="flex justify-between gap-4"><span class="text-black/60">Ready-to-wear</span><span class="font-semibold">Available</span></div>@endif
-                        @if ($designerProfile->offers_custom_orders)<div class="flex justify-between gap-4"><span class="text-black/60">Custom orders</span><span class="font-semibold">Available</span></div>@endif
+                        @if ($designerProfile->offers_ready_to_wear)<div class="flex justify-between gap-4"><span class="text-black/60">Ready-to-wear</span><span class="font-semibold">{{ $designerProfile->is_accepting_orders ? 'Available' : 'Paused' }}</span></div>@endif
+                        @if ($designerProfile->offers_custom_orders)<div class="flex justify-between gap-4"><span class="text-black/60">Custom orders</span><span class="font-semibold">{{ $designerProfile->customRequestBlocker() === null ? 'Available' : 'Closed for now' }}</span></div>@endif
                         @if ($designerProfile->turnaround_min_days)<div class="flex justify-between gap-4"><span class="text-black/60">Turnaround</span><span class="font-semibold">{{ $designerProfile->turnaround_min_days }}–{{ $designerProfile->turnaround_max_days }} days</span></div>@endif
                         <div class="flex justify-between gap-4"><span class="text-black/60">Fulfilment</span><span class="text-right font-semibold">{{ collect([$designerProfile->delivery_available ? 'Delivery' : null, $designerProfile->pickup_available ? 'Pickup' : null])->filter()->join(' & ') }}</span></div>
                     </div>
-                    @if($designerProfile->offers_custom_orders)<a href="{{ auth()->check() ? route('account.custom-requests.create',$designerProfile) : route('login',['redirect'=>route('account.custom-requests.create',$designerProfile)]) }}" class="mt-7 w-full designer-button">Request a custom piece</a>@endif
+                    @if ($message = $designerProfile->availabilityMessage())<div class="designer-notice mt-5"><p class="font-semibold">{{ $message }}</p>@if ($designerProfile->availability_note)<p class="mt-1">{{ $designerProfile->availability_note }}</p>@endif</div>@endif
+                    @php($requestBlocker = $designerProfile->customRequestBlocker())
+                    @if ($designerProfile->offers_custom_orders && $requestBlocker !== null && $designerProfile->availabilityMessage() === null)<p class="designer-notice mt-7">{{ $requestBlocker }}</p>@endif
+                    @if($designerProfile->offers_custom_orders && $requestBlocker === null)<a href="{{ auth()->check() ? route('account.custom-requests.create',$designerProfile) : route('login',['redirect'=>route('account.custom-requests.create',$designerProfile)]) }}" class="mt-7 w-full designer-button">Request a custom piece</a>@endif
                     <div class="mt-6 border-t border-asonex-gold/20 pt-5 text-sm leading-6 text-black/60">
                         @if ($designerProfile->instagram_handle)<p>Instagram: {{ $designerProfile->instagram_handle }}</p>@endif
                         @if ($designerProfile->website_url)<a href="{{ $designerProfile->website_url }}" rel="nofollow noopener" target="_blank" class="font-semibold text-asonex-emerald">Visit website</a>@endif

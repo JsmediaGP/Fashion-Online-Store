@@ -10,6 +10,7 @@ use App\Enums\OrderStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Models\Category;
+use App\Models\DeliveryAddress;
 use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\Product;
@@ -140,6 +141,30 @@ class CheckoutTest extends TestCase
         ]);
         $this->assertSame(4, $variant->refresh()->stock_quantity);
         $this->assertDatabaseCount('cart_items', 0);
+    }
+
+    public function test_checkout_can_save_the_address_and_records_the_policy_version(): void
+    {
+        [, $variant, $profile] = $this->publishedProduct();
+        $customer = User::factory()->create();
+        app(CartService::class)->add($customer, $variant, 1);
+
+        $this->actingAs($customer)->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::CourierDelivery, ['save_address' => '1']))->assertSessionHasNoErrors();
+
+        $order = Order::query()->sole();
+        $this->assertSame(config('marketplace.policy_version'), $order->policy_version);
+        $this->assertSame($order->address_line_one, $customer->deliveryAddresses()->sole()->address_line_one);
+    }
+
+    public function test_checkout_offers_only_the_customers_own_saved_addresses(): void
+    {
+        [, $variant] = $this->publishedProduct();
+        $customer = User::factory()->create();
+        app(CartService::class)->add($customer, $variant, 1);
+        $own = DeliveryAddress::factory()->for($customer)->create();
+        $other = DeliveryAddress::factory()->create();
+
+        $this->actingAs($customer)->get(route('checkout.index'))->assertSee($own->address_line_one)->assertDontSee($other->address_line_one);
     }
 
     public function test_customer_can_choose_pickup_without_a_delivery_address(): void

@@ -10,6 +10,7 @@ use App\Models\CustomRequestMessage;
 use App\Models\DesignerProfile;
 use App\Models\MeasurementProfile;
 use App\Models\User;
+use App\Services\AddressBook;
 use App\Services\AuthenticationRedirector;
 use App\Services\CustomRequestService;
 use Illuminate\Contracts\View\View;
@@ -47,21 +48,32 @@ class CustomRequestController extends Controller
         }
         abort_unless($designerProfile->canTakeOrders() && $designerProfile->offers_custom_orders, 404);
 
+        $blocker = $designerProfile->customRequestBlocker();
+
+        if ($blocker !== null) {
+            return to_route('designers.show', $designerProfile)->with('status', $blocker);
+        }
+
         return view('account.custom-requests.create', [
             'designer' => $designerProfile,
             'profiles' => $user->measurementProfiles()->latest()->get(),
             'fabricSources' => FabricSource::cases(),
             'states' => NigeriaState::cases(),
+            'addresses' => $user->deliveryAddresses()->ordered()->get(),
         ]);
     }
 
-    public function store(StoreCustomRequestRequest $request, CustomRequestService $service): RedirectResponse
+    public function store(StoreCustomRequestRequest $request, CustomRequestService $service, AddressBook $addresses): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
         $designer = DesignerProfile::query()->findOrFail($request->integer('designer_profile_id'));
         $profile = $request->filled('measurement_profile_id') ? MeasurementProfile::query()->findOrFail($request->integer('measurement_profile_id')) : null;
         $customRequest = $service->create($user, $designer, $profile, $request->validated(), $request->file('reference_images', []));
+
+        if ($request->boolean('save_address')) {
+            $addresses->remember($user, $request->validated());
+        }
 
         return to_route('account.custom-requests.show', $customRequest)->with('status', 'Your custom request has been sent to the designer.');
     }

@@ -65,10 +65,11 @@
         <main>{{ $slot }}</main>
 
         <footer class="mt-16 border-t border-asonex-gold/30 bg-asonex-charcoal text-white">
-            <div class="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-3 sm:px-8">
+            <div class="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
                 <div><p class="asonex-wordmark text-2xl">Asonex Nigeria</p><p class="mt-3 max-w-sm text-sm leading-6 text-white/70">A marketplace for discovering and ordering from independent Nigerian fashion designers.</p></div>
                 <div><p class="text-sm font-bold">Shop</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('home', ['type' => 'ready_to_wear']) }}">Ready-to-wear</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('home', ['type' => 'made_to_order']) }}">Made-to-order</a></div></div>
                 <div><p class="text-sm font-bold">Designers</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('designer.application') }}">Sell on Asonex</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('register', ['type' => 'designer']) }}">Create a designer account</a></div></div>
+                <div><p class="text-sm font-bold">Help</p><div class="mt-2 text-sm text-white/70">@foreach (['help' => 'Help', 'returns' => 'Returns and refunds', 'terms' => 'Terms of use', 'privacy' => 'Privacy'] as $page => $label)<a class="flex min-h-11 items-center hover:text-white" href="{{ route("policies.{$page}") }}">{{ $label }}</a>@endforeach</div></div>
             </div>
         </footer>
 

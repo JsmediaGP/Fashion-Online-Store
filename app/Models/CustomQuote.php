@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CustomQuoteStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\CustomQuoteFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $subtotal_minor
  * @property int $production_days
  * @property Carbon $expires_at
+ * @property CarbonImmutable|null $expected_completion_date
  * @property-read CustomRequest $customRequest
  */
 #[Fillable(['custom_request_id', 'designer_profile_id', 'version', 'status', 'line_items', 'subtotal_minor', 'production_days', 'expected_completion_date', 'expires_at', 'notes', 'accepted_at', 'reminder_sent_at'])]

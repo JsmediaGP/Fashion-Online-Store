@@ -39,6 +39,7 @@ class PlaceOrderRequest extends FormRequest
             'state' => [Rule::requiredIf($requiresAddress), 'nullable', Rule::enum(NigeriaState::class)],
             'delivery_instructions' => ['nullable', 'string', 'max:500'],
             'customer_note' => ['nullable', 'string', 'max:500'],
+            'save_address' => ['sometimes', 'boolean'],
         ];
     }
 

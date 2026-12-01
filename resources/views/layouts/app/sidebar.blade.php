@@ -56,6 +56,9 @@
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.orders.index')" :current="request()->routeIs('admin.orders.*')" wire:navigate>
                             {{ __('Orders') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="scissors" :href="route('admin.custom-orders.index')" :current="request()->routeIs('admin.custom-orders.*')" wire:navigate>
+                            {{ __('Custom orders') }}
+                        </flux:sidebar.item>
                         @can('view-payments')
                             <flux:sidebar.item icon="credit-card" :href="route('admin.payments.index')" :current="request()->routeIs('admin.payments.*')" wire:navigate>
                                 {{ __('Payments') }}
@@ -90,6 +93,9 @@
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('designer.orders.index')" :current="request()->routeIs('designer.orders.*')" wire:navigate>
                             {{ __('Orders') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar-days" :href="route('designer.availability')" :current="request()->routeIs('designer.availability')" wire:navigate>
+                            {{ __('Availability') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="banknotes" :href="route('designer.earnings')" :current="request()->routeIs('designer.earnings', 'designer.payout-account')" wire:navigate>
                             {{ __('Earnings') }}

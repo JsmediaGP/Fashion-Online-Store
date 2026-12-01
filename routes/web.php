@@ -17,6 +17,7 @@ use App\Http\Controllers\CustomRequestAttachmentController;
 use App\Http\Controllers\CustomRequestController;
 use App\Http\Controllers\CustomRequestMessageController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeliveryAddressController;
 use App\Http\Controllers\DesignerCustomQuoteController;
 use App\Http\Controllers\DesignerCustomRequestController;
 use App\Http\Controllers\DesignerDeliveryConfirmationController;
@@ -41,6 +42,7 @@ use App\Http\Controllers\PaymentInitiationController;
 use App\Http\Controllers\PayoutAccountDocumentController;
 use App\Http\Controllers\PaystackCallbackController;
 use App\Http\Controllers\PaystackWebhookController;
+use App\Http\Controllers\PolicyPageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
@@ -52,6 +54,10 @@ Route::get('/', ShopController::class)->name('home');
 Route::get('shop', ShopController::class)->name('shop');
 Route::get('designers/{designerProfile:slug}', [DesignerStorefrontController::class, 'show'])->name('designers.show');
 Route::get('products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+foreach (['terms', 'privacy', 'returns', 'help'] as $page) {
+    Route::get($page, PolicyPageController::class)->name("policies.{$page}");
+}
+
 Route::get('payments/paystack/callback', PaystackCallbackController::class)
     ->middleware('throttle:actions')
     ->name('payments.paystack.callback');
@@ -74,6 +80,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['measurements' => 'measurementProfile'])
         ->names('account.measurements');
+    Route::resource('account/addresses', DeliveryAddressController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['addresses' => 'deliveryAddress'])
+        ->names('account.addresses')
+        ->middlewareFor(['store', 'update', 'destroy'], 'throttle:actions');
     Route::get('account/custom-requests', [CustomRequestController::class, 'index'])->name('account.custom-requests.index');
     Route::get('account/custom-requests/create/{designerProfile:slug}', [CustomRequestController::class, 'create'])->name('account.custom-requests.create');
     Route::post('account/custom-requests', [CustomRequestController::class, 'store'])->middleware('throttle:sensitive')->name('account.custom-requests.store');
@@ -147,6 +158,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('designer/business-profile', 'pages::designer.business-profile')
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.business-profile');
+    Route::livewire('designer/availability', 'pages::designer.availability')
+        ->middleware(EnsureUserIsDesigner::class)
+        ->name('designer.availability');
     Route::livewire('designer/products', 'pages::designer.products.index')
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.products.index');
@@ -216,6 +230,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('orders.index');
             Route::livewire('orders/{order:order_number}', 'pages::admin.orders.show')
                 ->name('orders.show');
+            Route::livewire('custom-orders', 'pages::admin.custom-orders.index')
+                ->name('custom-orders.index');
+            Route::livewire('custom-orders/{customRequest:reference}', 'pages::admin.custom-orders.show')
+                ->name('custom-orders.show');
             Route::livewire('payments', 'pages::admin.payments.index')
                 ->middleware('can:view-payments')
                 ->name('payments.index');

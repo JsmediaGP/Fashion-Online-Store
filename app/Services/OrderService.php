@@ -55,6 +55,7 @@ class OrderService
             $platformFee = $this->platformFee->calculate($subtotal);
             $order = Order::create([
                 'user_id' => $user->id,
+                'policy_version' => config('marketplace.policy_version'),
                 'order_number' => $this->uniqueOrderNumber(),
                 'status' => $awaitingDeliveryQuote ? OrderStatus::AwaitingDeliveryQuote : OrderStatus::AwaitingPayment,
                 'payment_status' => PaymentStatus::Pending,
@@ -136,6 +137,10 @@ class OrderService
 
             if ($profile === null) {
                 throw ValidationException::withMessages(['cart' => "The designer for {$variant->product->name} is no longer available."]);
+            }
+
+            if ($profile->canTakeOrders() && ! $profile->is_accepting_orders) {
+                throw ValidationException::withMessages(['cart' => "{$profile->brand_name} is not taking new orders right now. Remove their items to continue."]);
             }
 
             if (! $variant->isAvailableForSale()) {

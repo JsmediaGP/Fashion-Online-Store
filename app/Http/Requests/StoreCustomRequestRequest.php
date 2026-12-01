@@ -48,6 +48,7 @@ class StoreCustomRequestRequest extends FormRequest
             'state' => ['nullable', 'required_unless:fulfilment_method,pickup', 'string', 'max:100'],
             'delivery_instructions' => ['nullable', 'string', 'max:2000'],
             'customer_note' => ['nullable', 'string', 'max:2000'],
+            'save_address' => ['sometimes', 'boolean'],
             'measurements' => ['required_without:measurement_profile_id', 'array', 'min:1'],
             'measurements.*' => ['nullable', 'numeric', 'min:0', 'max:500'],
             'measurement_unit' => ['required_without:measurement_profile_id', 'nullable', 'in:inches,centimetres'],

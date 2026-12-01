@@ -12,7 +12,7 @@
     </x-layouts::marketplace>
 @else
     <x-layouts::app :title="$title ?? null">
-        @if (request()->routeIs('account.custom-requests.*', 'account.measurements.*'))
+        @if (request()->routeIs('account.custom-requests.*', 'account.measurements.*', 'account.addresses.*'))
             <div class="asonex-light mx-auto w-full max-w-7xl rounded-[1.75rem] bg-asonex-ivory p-4 text-asonex-charcoal sm:p-6">{{ $slot }}</div>
         @else
             {{ $slot }}
