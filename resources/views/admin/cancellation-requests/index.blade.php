@@ -54,14 +54,18 @@
                             @elseif($case->status === \App\Enums\CancellationRequestStatus::RefundPending && auth()->user()->cannot('record-refunds'))
                                 <div class="designer-notice">Refund due: {{ $case->formattedRefundAmount() }}. An administrator will record it.</div>
                             @elseif($case->status === \App\Enums\CancellationRequestStatus::RefundPending)
-                                <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="space-y-3 rounded-2xl border border-asonex-gold/40 bg-asonex-gold/10 p-4">
+                                <div class="mb-3 space-y-3 rounded-2xl border border-asonex-gold/40 bg-asonex-gold/10 p-4">
+                                    <p class="text-sm font-bold text-asonex-charcoal dark:text-white">Refund due: {{ $case->formattedRefundAmount() }}</p>
+                                    @include('admin.partials.send-refund', ['case' => $case, 'action' => route('admin.cancellation-requests.refund', $case)])
+                                </div>
+                                <details class="rounded-2xl border border-asonex-gold/20 p-4"><summary class="cursor-pointer text-sm font-semibold">Already refunded another way?</summary>
+                                <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="mt-3 space-y-3">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="action" value="mark_refunded">
-                                    <p class="text-sm font-bold text-asonex-charcoal dark:text-white">Refund due: {{ $case->formattedRefundAmount() }}</p>
                                     <input name="refund_reference" required maxlength="120" class="designer-input" placeholder="Paystack or bank refund reference">
                                     <textarea name="resolution_note" rows="2" maxlength="2000" class="designer-input" placeholder="Refund note (optional)"></textarea>
-                                    <button class="designer-button w-full">Mark refund completed</button>
-                                </form>
+                                    <button class="designer-button-outline w-full">Mark refund completed</button>
+                                </form></details>
                             @else
                                 <div class="designer-notice">This case is closed. No further action is required.</div>
                             @endif

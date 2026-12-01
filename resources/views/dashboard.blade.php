@@ -67,9 +67,11 @@
                     ...($user->can('manage-users') ? [['Users', 'Find, suspend and reactivate accounts.', 'users', route('admin.users.index')]] : []),
                     ['Orders', 'Look up any order to help a customer or designer.', 'clipboard-document-list', route('admin.orders.index')],
                     ...($user->can('view-payments') ? [['Payments', 'Check collections, failures and repeated payments.', 'credit-card', route('admin.payments.index')]] : []),
+                    ...($user->can('manage-payouts') ? [['Payouts', 'Check bank details and approve designer payments.', 'banknotes', route('admin.payouts.index')]] : []),
                     ['Products', 'Take down listings that break the rules.', 'shopping-bag', route('admin.products.index')],
                     ['Designer reviews', 'Approve, reject or request changes to applications.', 'clipboard-document-check', route('admin.designer-applications.index')],
                     ['Product categories', 'Control how products are organised and browsed.', 'squares-2x2', route('admin.categories.index')],
+                    ['Disputes', 'Decide reported problems and follow refunds.', 'scale', route('issues.index')],
                     ['Cancellations & refunds', 'Decide cancellation requests and record refunds.', 'receipt-refund', route('admin.cancellation-requests.index')],
                     ...($user->can('view-audit-log') ? [['Audit log', 'See who did what, and when.', 'document-magnifying-glass', route('admin.audit-log.index')]] : []),
                 ] as [$label, $description, $icon, $url])

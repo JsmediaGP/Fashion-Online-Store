@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\DesignerProfileStatus;
 use App\Enums\ProductStatus;
 use App\Models\Product;
 use Illuminate\Contracts\View\View;
@@ -18,8 +17,7 @@ class ProductController extends Controller
 
         abort_unless(
             $product->status === ProductStatus::Published
-            && $product->designerProfile->status === DesignerProfileStatus::Active
-            && $product->designerProfile->is_published,
+            && $product->designerProfile->canTakeOrders(),
             404,
         );
 

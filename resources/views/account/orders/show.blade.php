@@ -102,6 +102,24 @@
                             @endif
                         </div>
                     @endif
+                    @if ($designerOrder->status === \App\Enums\OrderStatus::Delivered && ($designerOrder->issues->isNotEmpty() || $designerOrder->report_window_ends_at))
+                        <div class="flex flex-col gap-4 border-t border-asonex-gold/20 bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="font-semibold">Is something wrong?</h3>
+                                <p class="mt-1 text-sm leading-6 text-black/55">
+                                    @if ($designerOrder->canReportIssue())
+                                        You can report a problem until {{ $designerOrder->report_window_ends_at->format('D, j M, g:i A') }}.
+                                    @elseif ($designerOrder->issues->contains(fn ($issue) => $issue->status->isOpen()))
+                                        You have an open case for this order.
+                                    @else
+                                        The time to report a problem has ended.
+                                    @endif
+                                </p>
+                                @foreach ($designerOrder->issues as $issue)<a href="{{ route('issues.show', $issue) }}" class="mt-1 block text-sm font-bold text-asonex-emerald">{{ $issue->reference }} · {{ $issue->status->label() }}</a>@endforeach
+                            </div>
+                            @if ($designerOrder->canReportIssue())<a href="{{ route('account.issues.create', $designerOrder->reference) }}" class="designer-button-outline shrink-0">Report a problem</a>@endif
+                        </div>
+                    @endif
                     @if ($designerOrder->status === \App\Enums\OrderStatus::Delivered)
                         <div class="border-t border-asonex-gold/20 bg-asonex-ivory px-5 py-5">
                             @if ($designerOrder->review)
@@ -215,7 +233,7 @@
                 <div class="border-b border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800">Payment confirmed</div>
             @endif
             <div class="border-b border-asonex-gold/20 px-5 py-4"><h2 class="designer-section-title !text-lg">Order summary</h2></div>
-            <div class="space-y-4 px-5 py-5 text-sm"><div class="flex justify-between gap-3"><span class="text-black/50">Items subtotal</span><span class="font-semibold">₦{{ number_format($order->subtotal_minor / 100, 2) }}</span></div><div class="flex justify-between gap-3"><span class="text-black/50">Delivery</span><span class="text-right font-semibold">{{ $order->status === \App\Enums\OrderStatus::AwaitingDeliveryQuote ? 'Pending quote' : '₦'.number_format($order->delivery_fee_minor / 100, 2) }}</span></div><div class="flex justify-between gap-3 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total</span><span class="text-lg font-bold">{{ $order->formattedTotal() }}</span></div></div>
+            <div class="space-y-4 px-5 py-5 text-sm"><div class="flex justify-between gap-3"><span class="text-black/50">Items subtotal</span><span class="font-semibold">₦{{ number_format($order->subtotal_minor / 100, 2) }}</span></div><div class="flex justify-between gap-3"><span class="text-black/50">Delivery</span><span class="text-right font-semibold">{{ $order->status === \App\Enums\OrderStatus::AwaitingDeliveryQuote ? 'Pending quote' : '₦'.number_format($order->delivery_fee_minor / 100, 2) }}</span></div>@if ($order->platform_fee_minor > 0)<div class="flex justify-between gap-3"><span class="text-black/50">Platform fee</span><span class="font-semibold">₦{{ number_format($order->platform_fee_minor / 100, 2) }}</span></div>@endif<div class="flex justify-between gap-3 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total</span><span class="text-lg font-bold">{{ $order->formattedTotal() }}</span></div></div>
             <div class="border-t border-asonex-gold/20 px-5 py-5 text-sm"><h3 class="font-semibold">Contact</h3><p class="mt-2 text-black/55">{{ $order->contact_name }}<br>{{ $order->contact_phone }}<br>{{ $order->contact_email }}</p>@if ($order->address_line_one)<h3 class="mt-5 font-semibold">Delivery address</h3><p class="mt-2 text-black/55">{{ $order->address_line_one }}@if($order->address_line_two), {{ $order->address_line_two }}@endif<br>{{ $order->city }}, {{ $order->state }}</p>@endif</div>
         </aside>
     </div>

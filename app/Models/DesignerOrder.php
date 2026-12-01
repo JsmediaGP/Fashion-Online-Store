@@ -5,6 +5,11 @@ namespace App\Models;
 use App\Enums\CancellationRequestStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PayoutKind;
+use App\Enums\PayoutStatus;
+use App\Enums\TransferStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\DesignerOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +26,13 @@ use Illuminate\Support\Carbon;
  * @property string $reference
  * @property string $designer_brand_name
  * @property OrderStatus $status
+ * @property CarbonImmutable|null $report_window_ends_at
+ * @property PayoutStatus|null $payout_status
+ * @property int $payout_deduction_minor
+ * @property string|null $advance_note
+ * @property CarbonImmutable|null $settled_at
+ * @property int|null $settlement_minor
+ * @property int|null $final_payable_minor
  * @property FulfilmentMethod $fulfilment_method
  * @property int $subtotal_minor
  * @property int $delivery_fee_minor
@@ -41,7 +53,9 @@ use Illuminate\Support\Carbon;
     'status', 'fulfilment_method', 'subtotal_minor', 'delivery_fee_minor',
     'total_minor', 'pickup_address', 'tracking_reference', 'fulfilment_note',
     'cancellation_reason', 'confirmed_at', 'processing_at', 'shipped_at',
-    'ready_for_pickup_at', 'delivered_at', 'cancelled_at',
+    'ready_for_pickup_at', 'delivered_at', 'cancelled_at', 'report_window_ends_at',
+    'report_reminder_sent_at', 'payout_status', 'payout_eligible_at', 'payout_deduction_minor',
+    'advance_note', 'settled_at', 'settlement_minor', 'final_payable_minor',
 ])]
 class DesignerOrder extends Model
 {
@@ -59,6 +73,11 @@ class DesignerOrder extends Model
             'ready_for_pickup_at' => 'immutable_datetime',
             'delivered_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
+            'report_window_ends_at' => 'immutable_datetime',
+            'report_reminder_sent_at' => 'immutable_datetime',
+            'payout_status' => PayoutStatus::class,
+            'payout_eligible_at' => 'immutable_datetime',
+            'settled_at' => 'immutable_datetime',
         ];
     }
 
@@ -108,6 +127,77 @@ class DesignerOrder extends Model
     public function cancellationRequests(): HasMany
     {
         return $this->hasMany(OrderCancellationRequest::class);
+    }
+
+    /** @return HasMany<OrderIssue, $this> */
+    public function issues(): HasMany
+    {
+        return $this->hasMany(OrderIssue::class);
+    }
+
+    /** @return HasOne<OrderIssue, $this> */
+    public function alterationIssue(): HasOne
+    {
+        return $this->hasOne(OrderIssue::class, 'alteration_designer_order_id');
+    }
+
+    public function isCustomWork(): bool
+    {
+        return $this->customRequest()->exists() || $this->alterationIssue()->exists();
+    }
+
+    public function canReportIssue(): bool
+    {
+        return $this->status === OrderStatus::Delivered
+            && $this->report_window_ends_at?->isFuture()
+            && $this->order->payment_status === PaymentStatus::Paid
+            && ! $this->issues()->open()->exists();
+    }
+
+    /** @return HasMany<DesignerPayout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(DesignerPayout::class);
+    }
+
+    /**
+     * Get everything this order earns the designer. Negative means they owe more than they earned.
+     */
+    public function entitlementMinor(): int
+    {
+        return $this->total_minor - (int) $this->payout_deduction_minor;
+    }
+
+    public function payoutAmountMinor(): int
+    {
+        return max(0, $this->entitlementMinor());
+    }
+
+    public function sentMinor(): int
+    {
+        return (int) $this->payouts->where('status', TransferStatus::Paid)->sum('amount_minor');
+    }
+
+    public function beingSentMinor(): int
+    {
+        return (int) $this->payouts->whereIn('status', [TransferStatus::PendingApproval, TransferStatus::Processing])->sum('amount_minor');
+    }
+
+    /**
+     * Get the amount used to repay what the designer already owed.
+     */
+    public function recoveredMinor(): int
+    {
+        return $this->settled_at === null ? 0 : max(0, (int) $this->settlement_minor) - (int) $this->final_payable_minor;
+    }
+
+    public function remainingMinor(): int
+    {
+        $expected = $this->status === OrderStatus::Cancelled && $this->settled_at === null ? 0 : $this->payoutAmountMinor();
+
+        return $this->settled_at !== null && $this->status === OrderStatus::Cancelled
+            ? max(0, (int) $this->final_payable_minor - (int) $this->payouts->where('kind', PayoutKind::Final)->whereIn('status', [TransferStatus::Paid, TransferStatus::PendingApproval, TransferStatus::Processing])->sum('amount_minor'))
+            : max(0, $expected - $this->sentMinor() - $this->beingSentMinor() - $this->recoveredMinor());
     }
 
     public function hasPendingCancellation(): bool

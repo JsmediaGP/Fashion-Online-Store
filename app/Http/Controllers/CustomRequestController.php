@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\DesignerProfileStatus;
 use App\Enums\FabricSource;
 use App\Enums\NigeriaState;
 use App\Http\Requests\StoreCustomRequestRequest;
@@ -46,7 +45,7 @@ class CustomRequestController extends Controller
         if (! $redirector->usesMarketplace($user)) {
             return to_route('designer.studio');
         }
-        abort_unless($designerProfile->status === DesignerProfileStatus::Active && $designerProfile->is_published && $designerProfile->offers_custom_orders, 404);
+        abort_unless($designerProfile->canTakeOrders() && $designerProfile->offers_custom_orders, 404);
 
         return view('account.custom-requests.create', [
             'designer' => $designerProfile,

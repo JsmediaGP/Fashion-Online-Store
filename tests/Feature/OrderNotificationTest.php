@@ -46,7 +46,7 @@ class OrderNotificationTest extends TestCase
         $order = $this->placeOrder($variant, 2, FulfilmentMethod::Pickup);
 
         Notification::assertSentTo($order->user, OrderPlaced::class, fn (OrderPlaced $notification): bool => $notification->orderNumber === $order->order_number
-            && $notification->formattedTotal === '₦90,000.00'
+            && $notification->formattedTotal === '₦94,500.00'
             && ! $notification->awaitingDeliveryQuote);
         Notification::assertNothingSentTo($variant->product->designerProfile->user);
     }
@@ -192,7 +192,7 @@ class OrderNotificationTest extends TestCase
             'portfolio_url' => 'https://example.com/portfolio',
             'instagram_handle' => '@ayostitches',
         ]);
-        $profile = app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $profile = $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
         $profile->update([
             'is_published' => true,
             'published_at' => now(),

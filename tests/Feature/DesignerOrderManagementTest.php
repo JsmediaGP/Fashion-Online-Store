@@ -256,7 +256,7 @@ class DesignerOrderManagementTest extends TestCase
             'instagram_handle' => '@'.str($brandName)->slug(''),
         ]);
 
-        return app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        return $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
     }
 
     /** @return array{Order, DesignerOrder} */

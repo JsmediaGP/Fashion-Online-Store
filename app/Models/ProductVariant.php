@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\DesignerProfileStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -61,8 +60,7 @@ class ProductVariant extends Model
         return $this->is_active
             && $this->product->type === ProductType::ReadyToWear
             && $this->product->status === ProductStatus::Published
-            && $this->product->designerProfile->status === DesignerProfileStatus::Active
-            && $this->product->designerProfile->is_published;
+            && $this->product->designerProfile->canTakeOrders();
     }
 
     public function canAddToCart(): bool

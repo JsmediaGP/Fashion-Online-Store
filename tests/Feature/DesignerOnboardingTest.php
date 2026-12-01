@@ -87,7 +87,7 @@ class DesignerOnboardingTest extends TestCase
             'instagram_handle' => '@ayostitches',
         ]);
 
-        app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
 
         $this->actingAs($user->refresh())
             ->get(route('designer.studio'))

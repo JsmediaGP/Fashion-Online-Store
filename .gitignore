@@ -8,6 +8,7 @@
 /storage/pail
 /vendor
 .env 
+/docs/
 /branding/
 .env.backup
 .env.production

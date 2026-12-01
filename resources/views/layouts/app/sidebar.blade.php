@@ -60,12 +60,18 @@
                             <flux:sidebar.item icon="credit-card" :href="route('admin.payments.index')" :current="request()->routeIs('admin.payments.*')" wire:navigate>
                                 {{ __('Payments') }}
                             </flux:sidebar.item>
+                            <flux:sidebar.item icon="banknotes" :href="route('admin.payouts.index')" :current="request()->routeIs('admin.payouts.*')" wire:navigate>
+                                {{ __('Payouts') }}
+                            </flux:sidebar.item>
                         @endcan
                         <flux:sidebar.item icon="shopping-bag" :href="route('admin.products.index')" :current="request()->routeIs('admin.products.*')" wire:navigate>
                             {{ __('Products') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="squares-2x2" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.*')" wire:navigate>
                             {{ __('Product categories') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="scale" :href="route('issues.index')" :current="request()->routeIs('issues.*')">
+                            {{ __('Disputes') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="receipt-refund" :href="route('admin.cancellation-requests.index')" :current="request()->routeIs('admin.cancellation-requests.*')">
                             {{ __('Cancellations & refunds') }}
@@ -84,6 +90,12 @@
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('designer.orders.index')" :current="request()->routeIs('designer.orders.*')" wire:navigate>
                             {{ __('Orders') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="banknotes" :href="route('designer.earnings')" :current="request()->routeIs('designer.earnings', 'designer.payout-account')" wire:navigate>
+                            {{ __('Earnings') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="arrow-uturn-left" :href="route('issues.index')" :current="request()->routeIs('issues.*')">
+                            {{ __('Returns & problems') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="scissors" :href="route('designer.custom-requests.index')" :current="request()->routeIs('designer.custom-requests.*')">
                             {{ __('Custom requests') }}

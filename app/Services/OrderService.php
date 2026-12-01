@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
+    public function __construct(private PlatformFee $platformFee) {}
+
     /** @param array<string, mixed> $data */
     public function place(User $user, array $data): Order
     {
@@ -50,6 +52,7 @@ class OrderService
             );
 
             $subtotal = (int) $lines->sum(fn (array $line): int => $line['unit_price_minor'] * $line['item']->quantity);
+            $platformFee = $this->platformFee->calculate($subtotal);
             $order = Order::create([
                 'user_id' => $user->id,
                 'order_number' => $this->uniqueOrderNumber(),
@@ -58,7 +61,8 @@ class OrderService
                 'currency' => 'NGN',
                 'subtotal_minor' => $subtotal,
                 'delivery_fee_minor' => 0,
-                'total_minor' => $subtotal,
+                'platform_fee_minor' => $platformFee,
+                'total_minor' => $subtotal + $platformFee,
                 'contact_name' => $data['contact_name'],
                 'contact_email' => $data['contact_email'],
                 'contact_phone' => $data['contact_phone'],

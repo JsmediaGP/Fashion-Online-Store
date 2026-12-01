@@ -82,7 +82,8 @@
                     <div class="space-y-4 border-t border-asonex-gold/20 px-5 py-5 text-sm">
                         <div class="flex justify-between gap-4"><span class="text-black/55">Items subtotal</span><span class="font-semibold">₦{{ number_format($subtotalMinor / 100, 2) }}</span></div>
                         <div class="flex justify-between gap-4"><span class="text-black/55">Delivery</span><span class="text-right text-black/55">Designer quote required unless collecting</span></div>
-                        <div class="flex items-end justify-between gap-4 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Items total</span><span class="text-xl font-bold">₦{{ number_format($subtotalMinor / 100, 2) }}</span></div>
+                        <div class="flex justify-between gap-4"><span class="text-black/55">Platform fee</span><span class="font-semibold">₦{{ number_format($platformFeeMinor / 100, 2) }}</span></div>
+                        <div class="flex items-end justify-between gap-4 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total before delivery</span><span class="text-xl font-bold">₦{{ number_format(($subtotalMinor + $platformFeeMinor) / 100, 2) }}</span></div>
                         <button type="submit" class="w-full designer-button">Continue order</button>
                         <p class="text-center text-xs leading-5 text-black/55">Pickup orders can proceed to payment. For delivery, you will pay only after accepting the designer's route-specific quote.</p>
                     </div>

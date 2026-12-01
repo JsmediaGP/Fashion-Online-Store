@@ -19,6 +19,12 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
+        if (Auth::user()->designerProfile?->ledgerEntries()->exists()) {
+            $this->addError('password', __('Accounts with payment records cannot be deleted. Please contact Asonex.'));
+
+            return;
+        }
+
         tap(Auth::user(), $logout(...))->delete();
 
         $this->redirect('/', navigate: true);

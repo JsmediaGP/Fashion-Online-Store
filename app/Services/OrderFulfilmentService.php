@@ -23,7 +23,10 @@ use Throwable;
 
 class OrderFulfilmentService
 {
-    public function __construct(private DesignerOrderWorkflow $workflow) {}
+    public function __construct(
+        private DesignerOrderWorkflow $workflow,
+        private ReportWindowService $reportWindows,
+    ) {}
 
     /** @param array<string, mixed> $data */
     public function dispatch(DesignerOrder $designerOrder, array $data, UploadedFile $proof): OrderFulfilment
@@ -213,6 +216,7 @@ class OrderFulfilmentService
             'status' => OrderStatus::Delivered,
             'delivered_at' => now(),
         ]);
+        $this->reportWindows->start($designerOrder);
         $designerOrder->customRequest?->update(['status' => CustomRequestStatus::Completed]);
         $parentOrder = Order::query()->lockForUpdate()->findOrFail($designerOrder->order_id);
         $this->workflow->synchronizeParentStatus($parentOrder);

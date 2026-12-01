@@ -3,10 +3,14 @@
 namespace App\Models;
 
 use App\Enums\DesignerProfileStatus;
+use App\Enums\PayoutAccountStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Validation\ValidationException;
 
 /**
  * @property int $id
@@ -16,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $slug
  * @property array<int, string> $categories
  * @property bool $is_published
+ * @property-read DesignerPayoutAccount|null $payoutAccount
  */
 #[Fillable([
     'user_id', 'designer_application_id', 'status', 'brand_name', 'slug', 'bio',
@@ -91,5 +96,51 @@ class DesignerProfile extends Model
     public function customRequests(): HasMany
     {
         return $this->hasMany(CustomRequest::class);
+    }
+
+    /** @return HasOne<DesignerPayoutAccount, $this> */
+    public function payoutAccount(): HasOne
+    {
+        return $this->hasOne(DesignerPayoutAccount::class);
+    }
+
+    /**
+     * Designers must give usable bank details before they can sell or run orders.
+     */
+    public function hasPayoutDetails(): bool
+    {
+        return $this->payoutAccount !== null && $this->payoutAccount->status !== PayoutAccountStatus::Rejected;
+    }
+
+    public function canTakeOrders(): bool
+    {
+        return $this->status === DesignerProfileStatus::Active && $this->is_published && $this->hasPayoutDetails();
+    }
+
+    public function ensurePayoutDetails(string $errorKey): void
+    {
+        if (! $this->hasPayoutDetails()) {
+            throw ValidationException::withMessages([$errorKey => 'Add your bank details under Earnings before you continue.']);
+        }
+    }
+
+    /** @param Builder<DesignerProfile> $query */
+    public function scopeTakingOrders(Builder $query): void
+    {
+        $query->where('status', DesignerProfileStatus::Active)
+            ->where('is_published', true)
+            ->whereHas('payoutAccount', fn (Builder $query) => $query->whereNot('status', PayoutAccountStatus::Rejected));
+    }
+
+    /** @return HasMany<DesignerPayout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(DesignerPayout::class);
+    }
+
+    /** @return HasMany<DesignerLedgerEntry, $this> */
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(DesignerLedgerEntry::class);
     }
 }
