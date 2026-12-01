@@ -53,12 +53,12 @@ Route::get('shop', ShopController::class)->name('shop');
 Route::get('designers/{designerProfile:slug}', [DesignerStorefrontController::class, 'show'])->name('designers.show');
 Route::get('products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('payments/paystack/callback', PaystackCallbackController::class)
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:actions')
     ->name('payments.paystack.callback');
 Route::post('payments/paystack/webhook', PaystackWebhookController::class)
     ->name('payments.paystack.webhook');
 
-Route::middleware('guest')->group(function (): void {
+Route::middleware(['guest', 'throttle:actions'])->group(function (): void {
     Route::get('auth/google/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
     Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 });
@@ -68,7 +68,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
     Route::get('account/orders/{order}', [AccountOrderController::class, 'show'])->name('account.orders.show');
     Route::post('account/orders/{order}/designer-orders/{designerOrder}/cancellation-requests', CustomerOrderCancellationController::class)
-        ->middleware('throttle:5,1')
+        ->middleware('throttle:sensitive')
         ->name('account.orders.cancellation-requests.store');
     Route::resource('account/measurements', MeasurementProfileController::class)
         ->only(['index', 'store', 'update', 'destroy'])
@@ -76,12 +76,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->names('account.measurements');
     Route::get('account/custom-requests', [CustomRequestController::class, 'index'])->name('account.custom-requests.index');
     Route::get('account/custom-requests/create/{designerProfile:slug}', [CustomRequestController::class, 'create'])->name('account.custom-requests.create');
-    Route::post('account/custom-requests', [CustomRequestController::class, 'store'])->name('account.custom-requests.store');
+    Route::post('account/custom-requests', [CustomRequestController::class, 'store'])->middleware('throttle:sensitive')->name('account.custom-requests.store');
     Route::get('account/custom-requests/{customRequest}', [CustomRequestController::class, 'show'])->name('account.custom-requests.show');
-    Route::post('account/custom-requests/{customRequest}/quotes/{customQuote}/accept', [CustomerCustomQuoteController::class, 'accept'])->name('account.custom-requests.quotes.accept');
-    Route::post('account/custom-requests/{customRequest}/quotes/{customQuote}/decline', [CustomerCustomQuoteController::class, 'decline'])->name('account.custom-requests.quotes.decline');
-    Route::patch('account/custom-requests/{customRequest}/fittings/{fittingAppointment}', [CustomerFittingAppointmentController::class, 'update'])->name('account.custom-requests.fittings.update');
-    Route::post('custom-requests/{customRequest}/messages', CustomRequestMessageController::class)->name('custom-requests.messages.store');
+    Route::post('account/custom-requests/{customRequest}/quotes/{customQuote}/accept', [CustomerCustomQuoteController::class, 'accept'])->middleware('throttle:actions')->name('account.custom-requests.quotes.accept');
+    Route::post('account/custom-requests/{customRequest}/quotes/{customQuote}/decline', [CustomerCustomQuoteController::class, 'decline'])->middleware('throttle:actions')->name('account.custom-requests.quotes.decline');
+    Route::patch('account/custom-requests/{customRequest}/fittings/{fittingAppointment}', [CustomerFittingAppointmentController::class, 'update'])->middleware('throttle:actions')->name('account.custom-requests.fittings.update');
+    Route::post('custom-requests/{customRequest}/messages', CustomRequestMessageController::class)->middleware('throttle:actions')->name('custom-requests.messages.store');
     Route::get('custom-request-attachments/{attachment}', CustomRequestAttachmentController::class)->name('custom-request-attachments.show');
     Route::get('custom-production-updates/{productionUpdate}/image', CustomProductionImageController::class)->name('custom-production-updates.image');
     Route::get('issues', [OrderIssueController::class, 'index'])->name('issues.index');
@@ -89,12 +89,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('issue-attachments/{attachment}', OrderIssueAttachmentController::class)->name('issue-attachments.show');
     Route::get('account/deliveries/{designerOrder}/report', [OrderIssueController::class, 'create'])->name('account.issues.create');
     Route::post('account/deliveries/{designerOrder}/report', [OrderIssueController::class, 'store'])
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:sensitive')
         ->name('account.issues.store');
     Route::controller(OrderIssueActionController::class)
         ->prefix('issues/{issue}')
         ->name('issues.')
-        ->middleware('throttle:30,1')
+        ->middleware('throttle:actions')
         ->group(function (): void {
             Route::post('messages', 'message')->name('messages.store');
             Route::post('respond', 'respond')->name('respond');
@@ -116,28 +116,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::livewire('cart', 'pages::cart.index')->name('cart.index');
     Route::get('checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::post('checkout', [CheckoutController::class, 'store'])->middleware('throttle:sensitive')->name('checkout.store');
     Route::post('account/orders/{order}/payment', PaymentInitiationController::class)
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:sensitive')
         ->name('account.orders.payment.store');
     Route::post('account/orders/{order}/payment/verify', OrderPaymentVerificationController::class)
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:sensitive')
         ->name('account.orders.payment.verify');
     Route::post('account/orders/{order}/delivery-quotes/{deliveryQuote}/accept', CustomerDeliveryQuoteController::class)
-        ->middleware('throttle:20,1')
+        ->middleware('throttle:actions')
         ->name('account.orders.delivery-quotes.accept');
     Route::post('account/orders/{order}/designer-orders/{designerOrder}/confirm-delivery', CustomerDeliveryConfirmationController::class)
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:sensitive')
         ->name('account.orders.delivery-confirmation.store');
     Route::post('account/orders/{order}/designer-orders/{designerOrder}/review', DesignerReviewController::class)
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:sensitive')
         ->name('account.orders.reviews.store');
     Route::post('account/orders/{order}/items/{item}/review', ProductReviewController::class)
-        ->middleware('throttle:10,1')
+        ->middleware('throttle:sensitive')
         ->whereNumber('item')
         ->name('account.orders.product-reviews.store');
     Route::get('fulfilments/{fulfilment}/proof', FulfilmentProofController::class)
-        ->middleware('throttle:30,1')
+        ->whereNumber('fulfilment')
+        ->middleware('throttle:actions')
         ->name('fulfilments.proof');
     Route::livewire('designer/application', 'pages::designer.apply')->name('designer.application');
     Route::get('designer/studio', DesignerStudioController::class)
@@ -159,10 +160,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('designer/earnings', DesignerEarningsController::class)->name('designer.earnings');
         Route::get('designer/payout-account', [DesignerPayoutAccountController::class, 'edit'])->name('designer.payout-account');
         Route::put('designer/payout-account', [DesignerPayoutAccountController::class, 'update'])
-            ->middleware('throttle:5,1')
+            ->middleware('throttle:sensitive')
             ->name('designer.payout-account.update');
     });
-    Route::get('payout-accounts/{account}/document', PayoutAccountDocumentController::class)->name('payout-accounts.document');
+    Route::get('payout-accounts/{account}/document', PayoutAccountDocumentController::class)->middleware('throttle:actions')->name('payout-accounts.document');
     Route::get('designer/orders', [DesignerOrderController::class, 'index'])
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.index');
@@ -170,16 +171,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.show');
     Route::patch('designer/orders/{designerOrder}/status', DesignerOrderStatusController::class)
-        ->middleware(EnsureUserIsDesigner::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.orders.status.update');
     Route::post('designer/orders/{designerOrder}/dispatch', DesignerOrderDispatchController::class)
-        ->middleware([EnsureUserIsDesigner::class, 'throttle:10,1'])
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:sensitive'])
         ->name('designer.orders.dispatch.store');
     Route::post('designer/orders/{designerOrder}/confirm-delivery', DesignerDeliveryConfirmationController::class)
-        ->middleware([EnsureUserIsDesigner::class, 'throttle:5,1'])
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:sensitive'])
         ->name('designer.orders.delivery-confirmation.store');
     Route::patch('designer/orders/{designerOrder}/delivery-quote', DesignerDeliveryQuoteController::class)
-        ->middleware(EnsureUserIsDesigner::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.orders.delivery-quote.update');
     Route::get('designer/custom-requests', [DesignerCustomRequestController::class, 'index'])
         ->middleware(EnsureUserIsDesigner::class)
@@ -188,16 +189,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.custom-requests.show');
     Route::patch('designer/custom-requests/{customRequest}', [DesignerCustomRequestController::class, 'update'])
-        ->middleware(EnsureUserIsDesigner::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.custom-requests.update');
     Route::post('designer/custom-requests/{customRequest}/quotes', DesignerCustomQuoteController::class)
-        ->middleware(EnsureUserIsDesigner::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.custom-requests.quotes.store');
     Route::post('designer/custom-requests/{customRequest}/production-updates', DesignerProductionUpdateController::class)
-        ->middleware(EnsureUserIsDesigner::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.custom-requests.production-updates.store');
     Route::post('designer/custom-requests/{customRequest}/fittings', DesignerFittingAppointmentController::class)
-        ->middleware(EnsureUserIsDesigner::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.custom-requests.fittings.store');
 
     Route::middleware(EnsureUserCanReviewDesignerApplications::class)
@@ -230,12 +231,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('categories.index');
             Route::get('cancellation-requests', [AdminOrderCancellationController::class, 'index'])
                 ->name('cancellation-requests.index');
-            Route::middleware(['can:record-refunds', 'throttle:20,1'])->group(function (): void {
+            Route::middleware(['can:record-refunds', 'throttle:actions'])->group(function (): void {
                 Route::post('cancellation-requests/{cancellationRequest}/refund', [AdminRefundController::class, 'cancellation'])->name('cancellation-requests.refund');
                 Route::post('issues/{issue}/refund', [AdminRefundController::class, 'issue'])->name('issues.refund');
                 Route::post('refunds/{refund}/check', [AdminRefundController::class, 'check'])->name('refunds.check');
             });
             Route::patch('cancellation-requests/{cancellationRequest}', [AdminOrderCancellationController::class, 'update'])
+                ->middleware('throttle:actions')
                 ->name('cancellation-requests.update');
         });
 });

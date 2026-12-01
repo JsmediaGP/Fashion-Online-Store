@@ -10,7 +10,7 @@
             Continue with Google
         </a>
 
-        <div class="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8a817a]">
+        <div class="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-600">
             <span class="h-px flex-1 bg-[#ded9d2]"></span>
             Or use email
             <span class="h-px flex-1 bg-[#ded9d2]"></span>
@@ -44,7 +44,7 @@
                 />
 
                 @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm !text-[#0B3D2E] end-0" :href="route('password.request')" wire:navigate>
+                    <flux:link class="absolute -top-2.5 !inline-flex min-h-10 items-center text-sm !text-[#0B3D2E] end-0" :href="route('password.request')" wire:navigate>
                         {{ __('Forgot your password?') }}
                     </flux:link>
                 @endif

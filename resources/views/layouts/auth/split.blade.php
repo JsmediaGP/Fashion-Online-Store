@@ -14,7 +14,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-asonex-ivory text-asonex-charcoal antialiased">
+    <body class="asonex-light min-h-screen bg-asonex-ivory text-asonex-charcoal antialiased">
         <div class="grid min-h-dvh lg:grid-cols-[1.05fr_0.95fr]">
             <aside class="relative hidden overflow-hidden bg-asonex-charcoal lg:block">
                 <img src="{{ asset('images/editorial/designers-studio.jpg') }}" alt="Nigerian fashion editorial" class="absolute inset-0 h-full w-full object-cover object-top {{ $usesEditorialPalette ? 'opacity-65 grayscale-[15%]' : 'opacity-80' }}" />

@@ -66,6 +66,15 @@ class DesignerApplicationWorkflowTest extends TestCase
         $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $otherCustomer));
     }
 
+    public function test_an_applicant_can_reopen_a_returned_application_without_optional_links(): void
+    {
+        $applicant = User::factory()->create();
+        $application = app(SubmitDesignerApplication::class)->handle($applicant, [...$this->validApplicationData(), 'portfolio_url' => null, 'instagram_handle' => null]);
+        app(ReviewDesignerApplication::class)->requestRevision($application, User::factory()->administrator()->create(), 'Please add a portfolio link.');
+
+        $this->actingAs($applicant)->get(route('designer.application'))->assertOk()->assertSee('Please add a portfolio link.');
+    }
+
     public function test_revision_requests_require_an_explanation(): void
     {
         $customer = User::factory()->create();

@@ -91,8 +91,8 @@
                                     </div>
                                 </template>
                                 <div class="mt-3 flex gap-5">
-                                    <button type="button" x-show="rows < 10" @click="rows++" class="text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold">+ Add item</button>
-                                    <button type="button" x-show="rows > 1" @click="rows--" class="text-sm font-bold text-zinc-500 dark:text-zinc-400 hover:text-red-700">Remove last item</button>
+                                    <button type="button" x-show="rows < 10" @click="rows++" class="inline-flex min-h-11 items-center text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold">+ Add item</button>
+                                    <button type="button" x-show="rows > 1" @click="rows--" class="inline-flex min-h-11 items-center text-sm font-bold text-zinc-500 dark:text-zinc-400 hover:text-red-700">Remove last item</button>
                                 </div>
                             </fieldset>
                             <div class="grid gap-4 sm:grid-cols-3">
@@ -122,7 +122,7 @@
                                 <label class="designer-label">Progress photo<input type="file" name="image" accept="image/*" class="designer-input mt-2"></label>
                             </div>
                             <label class="designer-label">Update<textarea name="message" rows="3" class="designer-input mt-2" placeholder="Tell the customer what has been completed" required>{{ old('message') }}</textarea></label>
-                            <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"><input type="checkbox" name="customer_action_required" value="1" class="size-4 accent-asonex-emerald" @checked(old('customer_action_required'))> Customer action required</label>
+                            <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"><input type="checkbox" name="customer_action_required" value="1" class="size-5 shrink-0 accent-asonex-emerald" @checked(old('customer_action_required'))> Customer action required</label>
                             <button class="designer-button">Share progress</button>
                         </form>
                     </section>

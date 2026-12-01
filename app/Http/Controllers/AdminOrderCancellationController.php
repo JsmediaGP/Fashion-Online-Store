@@ -15,7 +15,7 @@ class AdminOrderCancellationController extends Controller
 {
     public function index(Request $request): View
     {
-        $selectedStatus = CancellationRequestStatus::tryFrom($request->string('status')->toString());
+        $selectedStatus = CancellationRequestStatus::tryFrom($this->textQuery($request, 'status'));
         $cancellationRequests = OrderCancellationRequest::query()
             ->with(['order.user', 'designerOrder.designerProfile', 'requestedBy', 'refunds'])
             ->when($selectedStatus, fn ($query) => $query->where('status', $selectedStatus))

@@ -29,7 +29,7 @@
             </section>
         @endif
 
-        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
             <div class="space-y-6">
                 <section class="overflow-hidden designer-panel">
                     <div class="designer-panel-header">
@@ -61,7 +61,7 @@
                         <div class="mt-4 space-y-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
                             <p class="font-semibold text-asonex-charcoal dark:text-white">{{ $designerOrder->order->contact_name }}</p>
                             <p>{{ $designerOrder->order->contact_phone }}</p>
-                            <p>{{ $designerOrder->order->contact_email }}</p>
+                            <p class="break-all">{{ $designerOrder->order->contact_email }}</p>
                         </div>
                         @if ($designerOrder->order->customer_note)
                             <div class="mt-5 border-t border-asonex-gold/15 pt-4">
@@ -84,7 +84,7 @@
                 </section>
             </div>
 
-            <aside class="space-y-6 lg:sticky lg:top-8">
+            <aside class="space-y-6 xl:sticky xl:top-8">
                 <section class="designer-panel p-6">
                     <h2 class="designer-section-title">Fulfilment action</h2>
 
@@ -106,7 +106,7 @@
                                 @error('provider_name')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                             </div>
                             <div>
-                                <label for="service_name" class="designer-label">Service description <span class="font-normal text-zinc-400">(optional)</span></label>
+                                <label for="service_name" class="designer-label">Service description <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label>
                                 <input id="service_name" name="service_name" value="{{ old('service_name', $designerOrder->deliveryQuote?->service_name) }}" class="mt-2 designer-input" placeholder="Doorstep, terminal pickup or local rider" />
                             </div>
                             @if ($designerOrder->fulfilment_method === \App\Enums\FulfilmentMethod::TerminalDelivery)
@@ -124,7 +124,7 @@
                                 <div><label for="estimated_max_days" class="designer-label">Maximum days</label><input id="estimated_max_days" name="estimated_max_days" type="number" min="0" max="90" value="{{ old('estimated_max_days', $designerOrder->deliveryQuote?->estimated_max_days) }}" required class="mt-2 designer-input" /></div>
                             </div>
                             <div><label for="expires_at" class="designer-label">Quote valid until</label><input id="expires_at" name="expires_at" type="date" value="{{ old('expires_at', $designerOrder->deliveryQuote?->expires_at?->format('Y-m-d') ?? now()->addDays(3)->format('Y-m-d')) }}" required class="mt-2 designer-input" />@error('expires_at')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
-                            <div><label for="designer_note" class="designer-label">Customer note <span class="font-normal text-zinc-400">(optional)</span></label><textarea id="designer_note" name="designer_note" rows="3" class="mt-2 designer-input">{{ old('designer_note', $designerOrder->deliveryQuote?->designer_note) }}</textarea></div>
+                            <div><label for="designer_note" class="designer-label">Customer note <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label><textarea id="designer_note" name="designer_note" rows="3" class="mt-2 designer-input">{{ old('designer_note', $designerOrder->deliveryQuote?->designer_note) }}</textarea></div>
                             <button type="submit" class="designer-button w-full">Send delivery quote</button>
                         </form>
                     @elseif ($designerOrder->status === \App\Enums\OrderStatus::AwaitingPayment)
@@ -136,11 +136,11 @@
                         @error('dispatch')<p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{{ $message }}</p>@enderror
                         <form method="POST" action="{{ route('designer.orders.dispatch.store', $designerOrder->reference) }}" enctype="multipart/form-data" class="mt-5 space-y-4">@csrf
                             <div><label for="dispatch_provider" class="designer-label">Rider, park or logistics provider</label><input id="dispatch_provider" name="provider_name" value="{{ old('provider_name', $designerOrder->deliveryQuote?->provider_name) }}" required class="mt-2 designer-input" />@error('provider_name')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
-                            <div><label for="dispatch_service" class="designer-label">Service description <span class="font-normal text-zinc-400">(optional)</span></label><input id="dispatch_service" name="service_name" value="{{ old('service_name', $designerOrder->deliveryQuote?->service_name) }}" class="mt-2 designer-input" /></div>
+                            <div><label for="dispatch_service" class="designer-label">Service description <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label><input id="dispatch_service" name="service_name" value="{{ old('service_name', $designerOrder->deliveryQuote?->service_name) }}" class="mt-2 designer-input" /></div>
                             <div class="grid gap-4 sm:grid-cols-2"><div><label for="dispatch_tracking" class="designer-label">Tracking reference</label><input id="dispatch_tracking" name="tracking_reference" value="{{ old('tracking_reference') }}" class="mt-2 designer-input" />@error('tracking_reference')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div><div><label for="dispatch_waybill" class="designer-label">Waybill number</label><input id="dispatch_waybill" name="waybill_number" value="{{ old('waybill_number') }}" class="mt-2 designer-input" /></div></div>
                             <div><label for="expected_delivery_at" class="designer-label">Expected delivery date</label><input id="expected_delivery_at" name="expected_delivery_at" type="date" min="{{ now()->toDateString() }}" value="{{ old('expected_delivery_at') }}" required class="mt-2 designer-input" />@error('expected_delivery_at')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
                             <div><label for="dispatch_proof" class="designer-label">Dispatch or waybill proof</label><input id="dispatch_proof" name="dispatch_proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required class="mt-2 designer-input" /><p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">JPG, PNG, WebP or PDF. Maximum 5 MB. Stored privately.</p>@error('dispatch_proof')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div>
-                            <div><label for="dispatch_note" class="designer-label">Customer update <span class="font-normal text-zinc-400">(optional)</span></label><textarea id="dispatch_note" name="fulfilment_note" rows="3" class="mt-2 designer-input">{{ old('fulfilment_note') }}</textarea></div>
+                            <div><label for="dispatch_note" class="designer-label">Customer update <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label><textarea id="dispatch_note" name="fulfilment_note" rows="3" class="mt-2 designer-input">{{ old('fulfilment_note') }}</textarea></div>
                             <button type="submit" class="designer-button w-full">Record dispatch and notify customer</button>
                         </form>
                         <details class="mt-5 border-t border-asonex-gold/15 pt-5"><summary class="cursor-pointer text-sm font-semibold text-red-600 dark:text-red-400">Cancel this order</summary><form method="POST" action="{{ route('designer.orders.status.update', $designerOrder->reference) }}" class="mt-4 space-y-3">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><textarea name="cancellation_reason" rows="3" required class="designer-input" placeholder="Explain the cancellation to the customer."></textarea><p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">Cancelling a paid order creates a full-refund obligation for operations to complete.</p><button type="submit" class="designer-button-danger w-full">Cancel and request refund</button></form></details>
@@ -159,7 +159,7 @@
                         <div class="mt-5 designer-notice">
                             This order has reached its final status. No further action is required.
                         </div>
-                        @if ($designerOrder->review)<div class="mt-5 border-t border-asonex-gold/15 pt-5"><p class="text-xs font-bold uppercase tracking-[0.14em] text-asonex-wine dark:text-asonex-gold">Verified customer rating</p><p class="mt-2 text-xl text-amber-500">{{ str_repeat('★', $designerOrder->review->rating) }}<span class="text-zinc-200 dark:text-zinc-700">{{ str_repeat('★', 5 - $designerOrder->review->rating) }}</span></p>@if($designerOrder->review->comment)<p class="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $designerOrder->review->comment }}</p>@endif</div>@endif
+                        @if ($designerOrder->review)<div class="mt-5 border-t border-asonex-gold/15 pt-5"><p class="text-xs font-bold uppercase tracking-[0.14em] text-asonex-wine dark:text-asonex-gold">Verified customer rating</p><p class="mt-2 text-xl text-amber-700">{{ str_repeat('★', $designerOrder->review->rating) }}<span class="text-zinc-200 dark:text-zinc-700">{{ str_repeat('★', 5 - $designerOrder->review->rating) }}</span></p>@if($designerOrder->review->comment)<p class="mt-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $designerOrder->review->comment }}</p>@endif</div>@endif
                     @else
                         @error('status')<p class="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-200">{{ $message }}</p>@enderror
 
@@ -172,7 +172,7 @@
 
                                     @if ($nextStatus === \App\Enums\OrderStatus::Shipped)
                                         <div>
-                                            <label for="tracking_reference" class="designer-label">Tracking reference <span class="font-normal text-zinc-400">(optional)</span></label>
+                                            <label for="tracking_reference" class="designer-label">Tracking reference <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label>
                                             <input id="tracking_reference" name="tracking_reference" value="{{ old('tracking_reference') }}" class="mt-2 designer-input" />
                                             @error('tracking_reference')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                                         </div>
@@ -180,7 +180,7 @@
 
                                     @if (in_array($nextStatus, [\App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::ReadyForPickup], true))
                                         <div>
-                                            <label for="fulfilment_note" class="designer-label">Customer update <span class="font-normal text-zinc-400">(optional)</span></label>
+                                            <label for="fulfilment_note" class="designer-label">Customer update <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label>
                                             <textarea id="fulfilment_note" name="fulfilment_note" rows="3" class="mt-2 designer-input">{{ old('fulfilment_note') }}</textarea>
                                             @error('fulfilment_note')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                                         </div>
@@ -189,7 +189,7 @@
                                     @if ($nextStatus === \App\Enums\OrderStatus::Processing && $designerOrder->customRequest)
                                         @php($advance = app(\App\Services\DesignerFinanceService::class)->advanceFor($designerOrder))
                                         <p class="designer-notice">{{ $advance['amount'] > 0 ? 'Starting work requests an upfront payment of ₦'.number_format($advance['amount'] / 100, 2).' ('.$advance['percent'].'%).' : 'No upfront payment: '.$advance['reason'] }}</p>
-                                        <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="measurements_confirmed" value="1" required class="mt-0.5 size-4 accent-asonex-emerald"> I have checked the measurements and they are enough to start.</label>
+                                        <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="measurements_confirmed" value="1" required class="size-5 shrink-0 accent-asonex-emerald"> I have checked the measurements and they are enough to start.</label>
                                         @error('measurements_confirmed')<p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
                                     @endif
 

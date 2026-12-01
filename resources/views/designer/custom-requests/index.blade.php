@@ -55,13 +55,13 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('designer.custom-requests.index') }}" class="grid gap-3 border-b border-asonex-gold/15 bg-asonex-ivory/50 p-4 dark:bg-zinc-950/30 sm:p-6 lg:grid-cols-[minmax(15rem,1fr)_13rem_12rem_auto] lg:items-end">
+            <form method="GET" action="{{ route('designer.custom-requests.index') }}" class="grid gap-3 border-b border-asonex-gold/15 bg-asonex-ivory/50 p-4 dark:bg-zinc-950/30 sm:p-6 xl:grid-cols-[minmax(15rem,1fr)_13rem_12rem_auto] lg:items-end">
                 <input type="hidden" name="queue" value="{{ $activeQueue }}">
 
                 <label class="block">
                     <span class="mb-2 block text-xs font-extrabold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Find a request</span>
                     <span class="relative block">
-                        <svg class="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+                        <svg class="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-zinc-500 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
                         <input name="q" value="{{ $filters['q'] }}" maxlength="80" placeholder="Reference, outfit or customer" class="designer-input h-12 !pl-11">
                     </span>
                 </label>
@@ -69,25 +69,23 @@
                 <label class="block">
                     <span class="mb-2 block text-xs font-extrabold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Fulfilment</span>
                     <span class="relative block">
-                        <select name="fulfilment" class="designer-input h-12 appearance-none !py-0 !pr-10">
+                        <select name="fulfilment" class="designer-input h-12 !py-0">
                             <option value="">All methods</option>
                             @foreach($fulfilmentMethods as $method)
                                 <option value="{{ $method->value }}" @selected($filters['fulfilment'] === $method->value)>{{ $method->label() }}</option>
                             @endforeach
                         </select>
-                        <svg class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
                     </span>
                 </label>
 
                 <label class="block">
                     <span class="mb-2 block text-xs font-extrabold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Sort by</span>
                     <span class="relative block">
-                        <select name="sort" class="designer-input h-12 appearance-none !py-0 !pr-10">
+                        <select name="sort" class="designer-input h-12 !py-0">
                             <option value="newest" @selected($filters['sort'] === 'newest')>Newest first</option>
                             <option value="oldest" @selected($filters['sort'] === 'oldest')>Oldest first</option>
                             <option value="needed_soon" @selected($filters['sort'] === 'needed_soon')>Needed soonest</option>
                         </select>
-                        <svg class="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-zinc-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
                     </span>
                 </label>
 
@@ -105,7 +103,7 @@
                     <p class="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{{ number_format($customRequests->total()) }} {{ str('request')->plural($customRequests->total()) }} found</p>
                 </div>
                 @if($customRequests->total() > 0)
-                    <p class="text-xs font-semibold text-zinc-400">Showing {{ $customRequests->firstItem() }}–{{ $customRequests->lastItem() }}</p>
+                    <p class="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Showing {{ $customRequests->firstItem() }}–{{ $customRequests->lastItem() }}</p>
                 @endif
             </div>
 
@@ -136,37 +134,37 @@
                     @endphp
 
                     <article class="group p-4 transition hover:bg-asonex-ivory/60 dark:hover:bg-white/5 sm:p-6">
-                        <div class="grid gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(9rem,.65fr)_minmax(10rem,.75fr)_auto] lg:items-center">
+                        <div class="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(9rem,.65fr)_minmax(10rem,.75fr)_auto] lg:items-center">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-extrabold ring-1 ring-inset {{ $badgeClasses }}">{{ $customRequest->status->label() }}</span>
-                                    <span class="text-xs font-bold tracking-wide text-zinc-400">{{ $customRequest->reference }}</span>
+                                    <span class="text-xs font-bold tracking-wide text-zinc-500 dark:text-zinc-400">{{ $customRequest->reference }}</span>
                                     @if($customRequest->unread_messages_count > 0)
-                                        <span class="rounded-full bg-asonex-wine px-2 py-0.5 text-[10px] font-extrabold text-white">{{ $customRequest->unread_messages_count }} new</span>
+                                        <span class="rounded-full bg-asonex-wine px-2 py-0.5 text-[0.7rem] font-extrabold text-white">{{ $customRequest->unread_messages_count }} new</span>
                                     @endif
                                 </div>
-                                <a href="{{ route('designer.custom-requests.show', $customRequest) }}" class="mt-3 block truncate font-display text-xl font-semibold text-asonex-charcoal transition group-hover:text-asonex-emerald dark:text-white">{{ $customRequest->outfit_type }}</a>
+                                <a href="{{ route('designer.custom-requests.show', $customRequest) }}" class="mt-3 block break-words font-display text-xl font-semibold text-asonex-charcoal transition group-hover:text-asonex-emerald dark:text-white">{{ $customRequest->outfit_type }}</a>
                                 <div class="mt-2 flex min-w-0 items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
                                     <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-asonex-ivory text-xs font-extrabold text-asonex-emerald">{{ str($customRequest->user->name)->substr(0, 1)->upper() }}</span>
-                                    <span class="truncate font-semibold text-zinc-700 dark:text-zinc-300">{{ $customRequest->user->name }}</span>
+                                    <span class="break-words font-semibold text-zinc-700 dark:text-zinc-300">{{ $customRequest->user->name }}</span>
                                     @if($customRequest->occasion)
-                                        <span aria-hidden="true" class="text-zinc-300">•</span>
-                                        <span class="truncate">{{ $customRequest->occasion }}</span>
+                                        <span aria-hidden="true" class="text-zinc-500 dark:text-zinc-400" aria-hidden="true">•</span>
+                                        <span class="break-words">{{ $customRequest->occasion }}</span>
                                     @endif
                                 </div>
                             </div>
 
                             <div>
-                                <p class="text-[11px] font-extrabold uppercase tracking-wide text-zinc-400">Budget</p>
+                                <p class="text-[11px] font-extrabold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Budget</p>
                                 <p class="mt-1.5 font-bold text-zinc-900 dark:text-white">{{ $customRequest->formattedBudget() ?? 'Open budget' }}</p>
                                 <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ $customRequest->quantity }} {{ str('piece')->plural($customRequest->quantity) }}</p>
                             </div>
 
                             <div>
-                                <p class="text-[11px] font-extrabold uppercase tracking-wide text-zinc-400">Needed & fulfilment</p>
+                                <p class="text-[11px] font-extrabold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Needed & fulfilment</p>
                                 <p @class(['mt-1.5 text-sm font-bold', 'text-red-600' => $isOverdue, 'text-zinc-900 dark:text-white' => ! $isOverdue])>
                                     {{ $customRequest->desired_date?->format('d M Y') ?? 'Flexible date' }}
-                                    @if($isOverdue)<span class="ml-1 text-[10px] uppercase">Overdue</span>@endif
+                                    @if($isOverdue)<span class="ml-1 text-[0.7rem] uppercase">Overdue</span>@endif
                                 </p>
                                 <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ $customRequest->fulfilment_method->label() }}</p>
                             </div>

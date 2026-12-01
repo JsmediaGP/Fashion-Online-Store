@@ -26,7 +26,7 @@
         @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">{{ session('status') }}</div>@endif
         @if ($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ $errors->first() }}</div>@endif
 
-        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
             <div class="min-w-0 space-y-6">
                 @php($hasAction = ($isCustomer && in_array($status, [IssueStatus::AwaitingReturn, IssueStatus::AwaitingFeeAcceptance, IssueStatus::AlterationReturned], true)) || ($isDesigner && in_array($status, [IssueStatus::AwaitingDesigner, IssueStatus::ReturnInTransit, IssueStatus::InAlteration], true)) || ($isStaff && in_array($status, [IssueStatus::UnderReview, IssueStatus::RefundPending], true)))
                 @if ($hasAction)
@@ -70,7 +70,7 @@
                             <form method="POST" action="{{ route('issues.receive', $issue) }}" class="mt-4 space-y-4">
                                 @csrf
                                 <input type="hidden" name="decision" value="accept">
-                                @if ($issue->remedy === IssueRemedy::Refund && $issue->designerOrder->items->whereNotNull('product_variant_id')->isNotEmpty())<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="restock" value="1" class="size-4 accent-asonex-emerald"> It can be sold again, so return it to stock</label>@endif
+                                @if ($issue->remedy === IssueRemedy::Refund && $issue->designerOrder->items->whereNotNull('product_variant_id')->isNotEmpty())<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="restock" value="1" class="size-5 shrink-0 accent-asonex-emerald"> It can be sold again, so return it to stock</label>@endif
                                 <button class="designer-button">Yes, received in the expected condition</button>
                             </form>
                             <details class="mt-5 border-t border-asonex-gold/15 pt-4">
@@ -119,7 +119,7 @@
                                     <select name="responsible_party" class="designer-input mt-2">@foreach (IssueParty::cases() as $party)<option value="{{ $party->value }}" @selected($issue->responsible_party === $party)>{{ $party->label() }}</option>@endforeach</select>
                                 </label>
                                 <label class="designer-label" x-show="outcome === 'refund'">Refund amount (₦)<input type="number" name="refund_amount" min="0.01" step="0.01" max="{{ $issue->designerOrder->total_minor / 100 }}" value="{{ old('refund_amount', number_format(($issue->refund_amount_minor ?? $issue->designerOrder->total_minor) / 100, 2, '.', '')) }}" class="designer-input mt-2"></label>
-                                <label class="flex items-center gap-2 text-sm sm:mt-8" x-show="outcome === 'refund'"><input type="checkbox" name="requires_return" value="1" class="size-4 accent-asonex-emerald"> The customer must return the item first</label>
+                                <label class="flex items-center gap-2 text-sm sm:mt-8" x-show="outcome === 'refund'"><input type="checkbox" name="requires_return" value="1" class="size-5 shrink-0 accent-asonex-emerald"> The customer must return the item first</label>
                                 <label class="designer-label" x-show="outcome === 'paid_alteration'">Alteration price (₦)<input type="number" name="alteration_fee" min="100" step="0.01" x-bind:disabled="outcome !== 'paid_alteration'" class="designer-input mt-2"></label>
                                 <label class="designer-label sm:col-span-2">Reason for the decision<textarea name="note" rows="3" minlength="10" maxlength="2000" required class="designer-input mt-2">{{ old('note') }}</textarea><span class="mt-1 block text-xs font-normal text-zinc-500 dark:text-zinc-400">The customer and designer will both see this.</span></label>
                                 <button class="designer-button w-fit">Record decision</button>
@@ -168,7 +168,7 @@
                         <form method="POST" action="{{ route('issues.messages.store', $issue) }}" class="mt-5 space-y-3">
                             @csrf
                             <textarea name="body" rows="3" maxlength="2000" required aria-label="Message" class="designer-input" placeholder="Write a message"></textarea>
-                            @if ($isStaff)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="internal" value="1" class="size-4 accent-asonex-emerald" @checked(! $status->isOpen())> Internal note, hidden from the customer and designer</label>@endif
+                            @if ($isStaff)<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="internal" value="1" class="size-5 shrink-0 accent-asonex-emerald" @checked(! $status->isOpen())> Internal note, hidden from the customer and designer</label>@endif
                             <button class="designer-button">Send</button>
                         </form>
                     @endif

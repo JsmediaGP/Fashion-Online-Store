@@ -64,15 +64,16 @@ class ShopController extends Controller
     /** @return array{q: string, category: string, type: string, size: string, color: string, min_price: ?int, max_price: ?int, in_stock: bool, sort: string} */
     private function filters(Request $request): array
     {
-        $type = (string) $request->query('type', '');
-        $sort = (string) $request->query('sort', 'newest');
+        $text = fn (string $key): string => $this->textQuery($request, $key);
+        $type = $text('type');
+        $sort = $text('sort');
 
         return [
-            'q' => Str::limit(trim((string) $request->query('q', '')), 100, ''),
-            'category' => Str::limit(trim((string) $request->query('category', '')), 100, ''),
+            'q' => Str::limit($text('q'), 100, ''),
+            'category' => Str::limit($text('category'), 100, ''),
             'type' => in_array($type, array_column(ProductType::cases(), 'value'), true) ? $type : '',
-            'size' => Str::limit(trim((string) $request->query('size', '')), 30, ''),
-            'color' => Str::limit(trim((string) $request->query('color', '')), 60, ''),
+            'size' => Str::limit($text('size'), 30, ''),
+            'color' => Str::limit($text('color'), 60, ''),
             'min_price' => $this->positiveInteger($request->query('min_price')),
             'max_price' => $this->positiveInteger($request->query('max_price')),
             'in_stock' => $request->boolean('in_stock'),
@@ -99,6 +100,6 @@ class ShopController extends Controller
 
     private function positiveInteger(mixed $value): ?int
     {
-        return is_numeric($value) && (int) $value >= 0 ? (int) $value : null;
+        return is_numeric($value) && $value >= 0 ? (int) min($value, 1_000_000_000) : null;
     }
 }

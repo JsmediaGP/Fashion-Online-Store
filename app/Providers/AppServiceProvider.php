@@ -16,9 +16,12 @@ use App\Payments\PaystackTransferGateway;
 use App\Payments\SimulatedRefundGateway;
 use App\Payments\SimulatedTransferGateway;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
@@ -53,11 +56,25 @@ class AppServiceProvider extends ServiceProvider
             Gate::define($ability, fn (User $user): bool => $user->role === UserRole::Administrator);
         }
 
+        $this->configureRateLimiting();
+
         Livewire::addPersistentMiddleware([
             EnsureAccountIsActive::class,
             EnsureUserCanReviewDesignerApplications::class,
             EnsureUserIsDesigner::class,
         ]);
+    }
+
+    /**
+     * Count each kind of action separately, so being busy in one place never blocks another.
+     */
+    private function configureRateLimiting(): void
+    {
+        foreach (['sensitive' => 10, 'actions' => 30] as $name => $attempts) {
+            RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinute($attempts)->by(
+                ($request->user()?->getAuthIdentifier() ?? $request->ip()).'|'.$request->route()?->getName(),
+            ));
+        }
     }
 
     /**

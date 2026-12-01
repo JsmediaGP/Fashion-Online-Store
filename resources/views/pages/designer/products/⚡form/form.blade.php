@@ -6,7 +6,7 @@
     </header>
 
     <form
-        class="grid gap-8 lg:grid-cols-[1fr_20rem]"
+        class="grid gap-8 xl:grid-cols-[1fr_20rem]"
         x-data="{ uploadingImages: false, imageUploadFailed: false }"
         x-on:livewire-upload-start="uploadingImages = true; imageUploadFailed = false"
         x-on:livewire-upload-finish="uploadingImages = false"
@@ -43,7 +43,7 @@
                             <h2 class="designer-section-title">Sizes, colours and stock</h2>
                             <p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Each size-and-colour combination is a separate sellable item with its own inventory.</p>
                         </div>
-                        <flux:button wire:click="addVariant" type="button" variant="filled" size="sm">Add variant</flux:button>
+                        <flux:button wire:click="addVariant" type="button" variant="filled">Add variant</flux:button>
                     </div>
 
                     <div class="mt-7 space-y-4">
@@ -54,7 +54,7 @@
                                         <span class="flex size-8 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $index + 1 }}</span>
                                         <p class="font-semibold text-zinc-900 dark:text-white">{{ filled($variant['size']) || filled($variant['color_name']) ? trim(($variant['size'] ?: 'Size').' · '.($variant['color_name'] ?: 'Colour')) : 'New variant' }}</p>
                                     </div>
-                                    <button wire:click="removeVariant({{ $index }})" type="button" class="text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-800">Remove</button>
+                                    <button wire:click="removeVariant({{ $index }})" type="button" class="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-red-700 hover:text-red-800 dark:text-red-400">Remove</button>
                                 </div>
 
                                 <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -65,7 +65,7 @@
                                     <div>
                                         <label for="variant-colour-{{ $index }}" class="block text-sm font-semibold text-zinc-800 dark:text-zinc-200">Colour swatch</label>
                                         <div class="mt-2 flex h-10 items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3 dark:border-zinc-700 dark:bg-zinc-800">
-                                            <input id="variant-colour-{{ $index }}" wire:model="form.variants.{{ $index }}.color_hex" type="color" class="size-7 cursor-pointer rounded border-0 bg-transparent p-0" />
+                                            <input id="variant-colour-{{ $index }}" wire:model="form.variants.{{ $index }}.color_hex" type="color" class="size-10 cursor-pointer rounded border-0 bg-transparent p-0" />
                                             <span class="text-sm text-zinc-500 dark:text-zinc-400">{{ $variant['color_hex'] ?: 'No colour' }}</span>
                                         </div>
                                         @error("form.variants.$index.color_hex") <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
@@ -100,7 +100,7 @@
                             <div class="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-100">
                                 <img src="{{ asset('storage/'.$image->path) }}" alt="{{ $image->alt_text }}" class="size-full object-cover" />
                                 @if ($image->is_primary)<span class="absolute left-2 top-2 rounded-full bg-black/70 px-2 py-1 text-xs font-semibold text-white">Cover</span>@endif
-                                <button wire:click="removeImage({{ $image->id }})" wire:confirm="Remove this product image?" type="button" class="absolute bottom-2 right-2 rounded-lg bg-white px-2 py-1 text-xs font-semibold text-red-700 shadow">Remove</button>
+                                <button wire:click="removeImage({{ $image->id }})" wire:confirm="Remove this product image?" type="button" class="absolute bottom-2 right-2 min-h-10 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 shadow">Remove</button>
                             </div>
                         @endforeach
                     </div>
@@ -117,7 +117,7 @@
                                 <div wire:key="pending-image-{{ $index }}" class="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-zinc-100">
                                     <img src="{{ $pendingImage->temporaryUrl() }}" alt="New product image preview" class="size-full object-cover" />
                                     <span class="absolute left-2 top-2 rounded-full bg-emerald-700 px-2 py-1 text-xs font-semibold text-white">New</span>
-                                    <button wire:click="removePendingImage({{ $index }})" type="button" class="absolute bottom-2 right-2 rounded-lg bg-white px-2 py-1 text-xs font-semibold text-red-700 shadow">Remove</button>
+                                    <button wire:click="removePendingImage({{ $index }})" type="button" class="absolute bottom-2 right-2 min-h-10 rounded-lg bg-white px-3 text-xs font-semibold text-red-700 shadow">Remove</button>
                                 </div>
                             @endforeach
                         </div>
@@ -136,7 +136,7 @@
             </section>
         </div>
 
-        <aside class="h-fit designer-panel p-6 lg:sticky lg:top-8">
+        <aside class="h-fit designer-panel p-6 xl:sticky xl:top-8">
             <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Publishing</p>
             <h2 class="mt-3 designer-section-title">Publish your product</h2>
             <p class="mt-2 text-sm leading-6 text-zinc-500 dark:text-zinc-400">Save a private draft at any time. Publish when the details, pricing and at least one image are ready.</p>

@@ -105,7 +105,7 @@ new #[Title('Designer applications')] class extends Component {
     <section class="designer-panel overflow-hidden">
         <div class="border-b border-asonex-gold/15 p-5 sm:p-6">
             <div class="max-w-md">
-                <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search brand, applicant or location" clearable />
+                <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search brand, applicant or location" aria-label="Search applications" clearable />
             </div>
         </div>
 
@@ -132,7 +132,7 @@ new #[Title('Designer applications')] class extends Component {
                     <a href="{{ route('admin.designer-applications.show', $application) }}" class="grid gap-4 p-5 transition hover:bg-asonex-ivory/60 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6 dark:hover:bg-white/5" wire:navigate>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-3">
-                                <h2 class="truncate text-lg font-semibold text-asonex-charcoal dark:text-white">{{ $application->brand_name }}</h2>
+                                <h2 class="break-words text-lg font-semibold text-asonex-charcoal dark:text-white">{{ $application->brand_name }}</h2>
                                 <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $badge }}">{{ $application->status->label() }}</span>
                             </div>
                             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $application->user->name }} · {{ $application->user->email }}</p>

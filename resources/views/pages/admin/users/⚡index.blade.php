@@ -140,7 +140,7 @@ new #[Title('Users')] class extends Component {
                                 @if ($user->status !== AccountStatus::Active)<span class="rounded-full px-2.5 py-1 text-xs font-bold bg-red-100 text-red-800">{{ $user->status->label() }}</span>@endif
                                 @unless ($user->email_verified_at)<span class="rounded-full px-2.5 py-1 text-xs font-bold bg-amber-100 text-amber-900">Email not verified</span>@endunless
                             </div>
-                            <p class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }}@if ($user->phone) · {{ $user->phone }}@endif</p>
+                            <p class="mt-1 break-words text-sm text-zinc-500 dark:text-zinc-400">{{ $user->email }}@if ($user->phone) · {{ $user->phone }}@endif</p>
                             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">@if ($user->designerProfile){{ $user->designerProfile->brand_name }} · @endif{{ $user->orders_count }} {{ str('order')->plural($user->orders_count) }} · Joined {{ $user->created_at->format('d M Y') }}</p>
                             @if ($user->suspension_reason)<p class="mt-2 text-sm text-red-700 dark:text-red-300">Reason: {{ $user->suspension_reason }}</p>@endif
                         </div>
@@ -158,7 +158,7 @@ new #[Title('Users')] class extends Component {
         @endif
     </section>
 
-    <flux:modal name="suspend-user" class="w-[calc(100%-2rem)] max-w-lg">
+    <flux:modal name="suspend-user" class="!min-w-0 w-[calc(100%-2rem)] max-w-lg">
         <form wire:submit="suspend" class="space-y-5">
             <div>
                 <h2 class="designer-section-title">Suspend {{ $suspendingUser?->name }}</h2>

@@ -45,7 +45,7 @@
             @else
                 <h2 class="mt-5 font-display text-3xl font-semibold text-zinc-950 dark:text-white">No {{ strtolower($this->filters[$status]) }} found</h2>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-500 dark:text-zinc-400">Products with this status will appear here.</p>
-                <button type="button" wire:click="$set('status', 'all')" class="mt-7 text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white">View all products</button>
+                <button type="button" wire:click="$set('status', 'all')" class="mt-5 inline-flex min-h-11 items-center text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white">View all products</button>
             @endif
         </section>
     @else
@@ -64,7 +64,7 @@
                         @if ($product->primaryImage)
                             <img src="{{ asset('storage/'.$product->primaryImage->path) }}" alt="{{ $product->primaryImage->alt_text ?: $product->name }}" class="size-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                         @else
-                            <div class="flex size-full items-center justify-center text-sm text-zinc-400">No product image</div>
+                            <div class="flex size-full items-center justify-center text-sm text-zinc-500 dark:text-zinc-400">No product image</div>
                         @endif
                         <span class="absolute left-3 top-3 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm {{ $badge }}">{{ $product->status->label() }}</span>
                         @if ($product->status->canBeEdited())
@@ -74,23 +74,23 @@
                     <div class="p-5">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-[0.12em] text-asonex-wine dark:text-asonex-gold">{{ $product->category->name }}</p>
-                            <h2 class="mt-1.5 truncate font-display text-xl font-semibold text-asonex-charcoal dark:text-white">{{ $product->name }}</h2>
+                            <h2 class="mt-1.5 break-words font-display text-xl font-semibold text-asonex-charcoal dark:text-white">{{ $product->name }}</h2>
                         </div>
                         @if ($product->takedown_reason)<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">Taken down: {{ $product->takedown_reason }}</p>@endif
                         <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                             @if ((int) $product->reviews_count > 0)
-                                <span class="font-semibold text-asonex-gold">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
-                                <span class="text-zinc-400">({{ number_format((int) $product->reviews_count) }})</span>
+                                <span class="font-semibold text-amber-700 dark:text-asonex-gold">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
+                                <span class="text-zinc-500 dark:text-zinc-400">({{ number_format((int) $product->reviews_count) }})</span>
                             @else
                                 <span class="text-zinc-500 dark:text-zinc-400">☆ 0 ratings</span>
                             @endif
-                            <span class="text-zinc-300">·</span>
+                            <span aria-hidden="true" class="text-zinc-500 dark:text-zinc-400">·</span>
                             <span class="text-zinc-500 dark:text-zinc-400">{{ number_format((int) ($product->sold_count ?? 0)) }} sold</span>
                         </div>
                         <div class="mt-5 flex items-end justify-between gap-4 border-t border-asonex-gold/15 pt-4">
                             <div><span class="text-lg font-bold text-asonex-charcoal dark:text-white">{{ $product->formattedPriceRange() }}</span>@if ($product->type === \App\Enums\ProductType::ReadyToWear)<span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{{ $product->totalStock() }} units · {{ $product->variants->count() }} variants</span>@endif</div>
                         @if ($product->status->canBeEdited())
-                            <a href="{{ route('designer.products.edit', $product) }}" class="shrink-0 text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>{{ $product->status === \App\Enums\ProductStatus::Draft ? 'Continue draft' : 'Edit' }}</a>
+                            <a href="{{ route('designer.products.edit', $product) }}" class="inline-flex min-h-11 shrink-0 items-center text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>{{ $product->status === \App\Enums\ProductStatus::Draft ? 'Continue draft' : 'Edit' }}</a>
                         @endif
                         </div>
                     </div>
