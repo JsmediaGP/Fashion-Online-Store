@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Models\DesignerApplication;
 use App\Models\Order;
 use App\Models\OrderCancellationRequest;
+use App\Models\ProductVariant;
 use App\Models\User;
 use App\Notifications\OrderPaymentReminder;
 use App\Notifications\UnpaidOrderCancelled;
@@ -27,6 +28,7 @@ class WorkflowTestSeederTest extends TestCase
         Storage::fake('public');
         Storage::fake('local');
         $this->seed([MarketplaceDemoSeeder::class, WorkflowTestSeeder::class]);
+        $this->assertSame(0, ProductVariant::query()->where('stock_quantity', '<', 0)->count());
         $shopper = User::query()->where('email', 'orders@fashionhub.test')->firstOrFail();
         Notification::fake();
 

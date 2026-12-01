@@ -29,7 +29,7 @@
                 <h1 class="designer-page-title">Notifications</h1>
                 <p class="designer-page-copy">Order, delivery and account updates in one place.</p>
             </header>
-            <div class="designer-panel overflow-hidden p-2">@include('partials.account-navigation')</div>
+            @if ($usesMarketplace)<div class="designer-panel overflow-hidden p-2">@include('partials.account-navigation')</div>@endif
         @endif
 
         <section class="designer-panel overflow-hidden">
@@ -64,13 +64,13 @@
                             @csrf
                             <button type="submit" class="group block w-full px-5 py-5 text-left transition hover:bg-asonex-ivory/60 dark:hover:bg-white/5 sm:px-6 {{ $notification->read_at ? '' : 'bg-asonex-ivory/45 dark:bg-asonex-gold/5' }}">
                                 <span class="flex items-start gap-4">
-                                    <span class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl {{ $notification->read_at ? 'bg-zinc-100 text-zinc-400 dark:bg-white/10' : 'bg-asonex-emerald text-asonex-gold' }}">
+                                    <span class="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl {{ $notification->read_at ? 'bg-zinc-100 text-zinc-500 dark:bg-white/10' : 'bg-asonex-emerald text-asonex-gold' }}">
                                         <flux:icon.bell class="size-5" />
                                     </span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                                             <span class="font-bold text-asonex-charcoal transition group-hover:text-asonex-emerald dark:text-white">{{ $notification->data['title'] ?? 'Order update' }}</span>
-                                            <time class="shrink-0 text-xs font-semibold text-zinc-400">{{ $notification->created_at->diffForHumans() }}</time>
+                                            <time class="shrink-0 text-xs font-semibold text-zinc-500 dark:text-zinc-400">{{ $notification->created_at->diffForHumans() }}</time>
                                         </span>
                                         <span class="mt-1.5 block text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $notification->data['message'] ?? '' }}</span>
                                         @if (! $notification->read_at)

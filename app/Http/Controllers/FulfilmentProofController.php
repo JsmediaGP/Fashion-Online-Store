@@ -21,7 +21,7 @@ class FulfilmentProofController extends Controller
         $canAccess = match ($user->role) {
             UserRole::Customer => $record->designerOrder->order->user_id === $user->id,
             UserRole::Designer => $record->designerOrder->designerProfile?->user_id === $user->id,
-            default => false,
+            UserRole::Staff, UserRole::Administrator => true,
         };
 
         abort_unless($canAccess && filled($record->proof_path), 404);

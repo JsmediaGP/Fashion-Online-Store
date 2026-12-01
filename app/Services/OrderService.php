@@ -34,7 +34,7 @@ class OrderService
                 throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);
             }
 
-            $cartItems = CartItem::query()->whereBelongsTo($cart)->orderBy('id')->lockForUpdate()->get();
+            $cartItems = CartItem::query()->whereBelongsTo($cart)->orderBy('product_variant_id')->lockForUpdate()->get();
 
             if ($cartItems->isEmpty()) {
                 throw ValidationException::withMessages(['cart' => 'Your cart is empty.']);

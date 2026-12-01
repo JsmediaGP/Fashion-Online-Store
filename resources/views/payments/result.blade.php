@@ -5,7 +5,7 @@
                 @if ($successful)<flux:icon.check class="size-7" />@else<flux:icon.clock class="size-7" />@endif
             </span>
             <h1 class="designer-section-title mt-5">{{ $successful ? 'Payment confirmed' : 'Payment not completed' }}</h1>
-            <p class="mt-3 text-base leading-7 text-black/55">{{ $message }}</p>
+            <p class="mt-3 text-base leading-7 text-black/60">{{ $message }}</p>
             <div class="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <a href="{{ route('login') }}" class="designer-button">Sign in to view order</a>
                 <a href="{{ route('home') }}" class="designer-button-outline">Continue shopping</a>

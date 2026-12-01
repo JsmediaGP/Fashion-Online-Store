@@ -1,4 +1,4 @@
-<nav class="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="My account">
+<nav class="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="My account" x-data x-init="const active = $el.querySelector('.designer-filter-pill-active'); if (active) $el.scrollLeft = active.offsetLeft - $el.offsetLeft - 16">
     <a href="{{ route('account.overview') }}" class="designer-filter-pill {{ request()->routeIs('account.overview') ? 'designer-filter-pill-active' : '' }}">{{ __('Overview') }}</a>
     <a href="{{ route('account.orders.index') }}" class="designer-filter-pill {{ request()->routeIs('account.orders.*') ? 'designer-filter-pill-active' : '' }}">{{ __('Orders') }}</a>
     <a href="{{ route('account.custom-requests.index') }}" class="designer-filter-pill {{ request()->routeIs('account.custom-requests.*') ? 'designer-filter-pill-active' : '' }}">{{ __('Custom requests') }}</a>

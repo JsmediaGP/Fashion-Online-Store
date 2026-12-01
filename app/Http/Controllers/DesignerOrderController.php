@@ -14,7 +14,7 @@ class DesignerOrderController extends Controller
     public function index(Request $request): View
     {
         $profile = $this->profileFor($request);
-        $selectedStatus = OrderStatus::tryFrom($request->string('status')->toString());
+        $selectedStatus = OrderStatus::tryFrom($this->textQuery($request, 'status'));
         $orders = $profile->orders()
             ->with([
                 'order:id,order_number,payment_status,contact_name,placed_at',

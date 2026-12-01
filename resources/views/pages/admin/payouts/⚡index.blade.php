@@ -154,7 +154,7 @@ new #[Title('Payouts')] class extends Component {
     @if (config('marketplace.transfer_driver') !== 'paystack')<div class="designer-notice">Transfers are simulated. Approving a payout updates the records but moves no real money.</div>@endif
     @if ($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ $errors->first() }}</div>@endif
 
-    <div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div class="grid gap-4 min-[480px]:grid-cols-2 2xl:grid-cols-4">
         @foreach ([['Waiting for approval', 'pending'], ['Being sent', 'processing'], ['Paid to designers', 'paid'], ['Platform fees collected', 'fees']] as [$label, $key])
             <div class="designer-stat-card"><p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">{{ $label }}</p><p class="mt-1 font-display text-xl font-semibold text-asonex-charcoal sm:text-2xl dark:text-white">₦{{ number_format($totals[$key] / 100, 2) }}</p></div>
         @endforeach
@@ -165,9 +165,9 @@ new #[Title('Payouts')] class extends Component {
             <div class="designer-panel-header"><h2 class="designer-section-title">Payout details to check</h2></div>
             <div class="divide-y divide-asonex-gold/15">
                 @foreach ($accounts as $account)
-                    <div wire:key="account-{{ $account->id }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                        <div class="min-w-0 text-sm"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $account->designerProfile->brand_name }} · {{ $account->designerProfile->user?->name }}</h3><p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $account->bank_name }} · {{ $account->account_number }} · {{ $account->account_name }}</p><p class="mt-1 font-semibold {{ $account->isVerified() ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300' }}">{{ $account->isVerified() ? 'Bank details verified automatically. Check the ID.' : 'The bank name needs your check.' }}</p><a href="{{ route('payout-accounts.document', $account) }}" class="mt-2 inline-flex items-center gap-1.5 font-bold text-asonex-emerald dark:text-asonex-gold"><flux:icon.arrow-down-tray class="size-4" /> {{ $account->identity_document->label() }}</a></div>
-                        <div class="flex shrink-0 gap-2"><button type="button" wire:click="confirmRejection('account', {{ $account->id }})" class="designer-button-danger">Needs changes</button>@if ($account->isVerified())<button type="button" wire:click="confirmIdentity({{ $account->id }})" wire:confirm="Have you checked that the document matches {{ $account->account_name }}?" wire:loading.attr="disabled" class="designer-button">Confirm ID</button>@else<button type="button" wire:click="verifyAccount({{ $account->id }})" wire:confirm="Have you checked that the name matches the identity document?" wire:loading.attr="disabled" class="designer-button">Verify</button>@endif</div>
+                    <div wire:key="account-{{ $account->id }}" class="flex flex-col gap-4 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
+                        <div class="min-w-0 text-sm"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $account->designerProfile->brand_name }} · {{ $account->designerProfile->user?->name }}</h3><p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $account->bank_name }} · {{ $account->account_number }} · {{ $account->account_name }}</p><p class="mt-1 font-semibold {{ $account->isVerified() ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300' }}">{{ $account->isVerified() ? 'Bank details verified automatically. Check the ID.' : 'The bank name needs your check.' }}</p><a href="{{ route('payout-accounts.document', $account) }}" class="inline-flex min-h-11 items-center gap-1.5 font-bold text-asonex-emerald dark:text-asonex-gold"><flux:icon.arrow-down-tray class="size-4" /> {{ $account->identity_document->label() }}</a></div>
+                        <div class="flex shrink-0 flex-wrap gap-2"><button type="button" wire:click="confirmRejection('account', {{ $account->id }})" class="designer-button-danger">Needs changes</button>@if ($account->isVerified())<button type="button" wire:click="confirmIdentity({{ $account->id }})" wire:confirm="Have you checked that the document matches {{ $account->account_name }}?" wire:loading.attr="disabled" class="designer-button">Confirm ID</button>@else<button type="button" wire:click="verifyAccount({{ $account->id }})" wire:confirm="Have you checked that the name matches the identity document?" wire:loading.attr="disabled" class="designer-button">Verify</button>@endif</div>
                     </div>
                 @endforeach
             </div>
@@ -178,7 +178,7 @@ new #[Title('Payouts')] class extends Component {
         <div class="designer-panel-header"><h2 class="designer-section-title">Payouts</h2><flux:select wire:model.live="status" aria-label="Filter payouts" class="sm:!w-56"><flux:select.option value="">All payouts</flux:select.option>@foreach (TransferStatus::cases() as $option)<flux:select.option value="{{ $option->value }}">{{ $option->label() }}</flux:select.option>@endforeach</flux:select></div>
         <div class="divide-y divide-asonex-gold/15">
             @forelse ($payouts as $payout)
-                <div wire:key="payout-{{ $payout->id }}" class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                <div wire:key="payout-{{ $payout->id }}" class="flex flex-col gap-4 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
                     <div class="min-w-0 text-sm">
                         <div class="flex flex-wrap items-center gap-2"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $payout->designerProfile->brand_name }}</h3><span @class(['rounded-full px-2.5 py-1 text-xs font-bold', 'bg-emerald-100 text-emerald-800' => $payout->status === TransferStatus::Paid, 'bg-red-100 text-red-800' => in_array($payout->status, [TransferStatus::Failed, TransferStatus::Rejected, TransferStatus::Reversed], true), 'bg-amber-100 text-amber-900' => in_array($payout->status, [TransferStatus::PendingApproval, TransferStatus::Processing], true)])>{{ $payout->status->label() }}</span></div>
                         <p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $payout->kind->label() }} payment · {{ $payout->designerOrder->reference }}</p>
@@ -206,7 +206,7 @@ new #[Title('Payouts')] class extends Component {
             <div class="designer-panel-header"><h2 class="designer-section-title">Designer balances</h2></div>
             <div class="divide-y divide-asonex-gold/15">
                 @foreach ($balances as $profile)
-                    <div wire:key="balance-{{ $profile->id }}" class="grid gap-3 px-5 py-4 text-sm sm:grid-cols-[1fr_10rem_10rem_auto] sm:items-center sm:px-6">
+                    <div wire:key="balance-{{ $profile->id }}" class="grid gap-3 px-5 py-4 text-sm md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center md:gap-6 sm:px-6">
                         <p class="font-semibold text-asonex-charcoal dark:text-white">{{ $profile->brand_name }}</p>
                         <p class="sm:text-right"><span class="text-zinc-500 dark:text-zinc-400">Paid</span> <strong>₦{{ number_format((int) $profile->paid_minor / 100, 2) }}</strong></p>
                         <p class="sm:text-right"><span class="text-zinc-500 dark:text-zinc-400">{{ $profile->balance_minor < 0 ? 'Owes' : 'Unpaid' }}</span> <strong @class(['text-red-700 dark:text-red-300' => $profile->balance_minor < 0])>₦{{ number_format(abs((int) $profile->balance_minor) / 100, 2) }}</strong></p>
@@ -217,7 +217,7 @@ new #[Title('Payouts')] class extends Component {
         </section>
     @endif
 
-    <flux:modal name="reject-payout" class="w-[calc(100%-2rem)] max-w-lg">
+    <flux:modal name="reject-payout" class="!min-w-0 w-[calc(100%-2rem)] max-w-lg">
         <form wire:submit="reject" class="space-y-5">
             <div><h2 class="designer-section-title">{{ $rejecting === 'account' ? 'Ask for changes' : 'Do not pay' }}</h2><p class="mt-2 text-sm text-zinc-600 dark:text-zinc-300">The designer will see this reason.</p></div>
             <flux:textarea wire:model="reason" label="Reason" rows="4" maxlength="1000" required />

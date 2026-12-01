@@ -126,7 +126,7 @@ new #[Title('Products')] class extends Component {
         @endif
     </section>
 
-    <flux:modal name="take-down-product" class="w-[calc(100%-2rem)] max-w-lg">
+    <flux:modal name="take-down-product" class="!min-w-0 w-[calc(100%-2rem)] max-w-lg">
         <form wire:submit="takeDown" class="space-y-5">
             <div><h2 class="designer-section-title">Take down product</h2><p class="mt-2 text-sm leading-6 text-zinc-600 dark:text-zinc-300">Shoppers will no longer see or buy it. The designer is told the reason and cannot publish it again until it is returned.</p></div>
             <flux:textarea wire:model="reason" label="Reason" rows="4" maxlength="1000" required />

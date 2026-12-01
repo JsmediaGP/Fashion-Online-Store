@@ -45,7 +45,7 @@ new #[Title('Order details')] class extends Component {
         </div>
     </header>
 
-    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
+    <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div class="space-y-6">
             @foreach ($order->designerOrders as $designerOrder)
                 <section wire:key="designer-order-{{ $designerOrder->id }}" class="designer-panel overflow-hidden">
