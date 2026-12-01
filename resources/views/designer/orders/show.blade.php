@@ -186,6 +186,13 @@
                                         </div>
                                     @endif
 
+                                    @if ($nextStatus === \App\Enums\OrderStatus::Processing && $designerOrder->customRequest)
+                                        @php($advance = app(\App\Services\DesignerFinanceService::class)->advanceFor($designerOrder))
+                                        <p class="designer-notice">{{ $advance['amount'] > 0 ? 'Starting work requests an upfront payment of ₦'.number_format($advance['amount'] / 100, 2).' ('.$advance['percent'].'%).' : 'No upfront payment: '.$advance['reason'] }}</p>
+                                        <label class="flex items-start gap-2 text-sm"><input type="checkbox" name="measurements_confirmed" value="1" required class="mt-0.5 size-4 accent-asonex-emerald"> I have checked the measurements and they are enough to start.</label>
+                                        @error('measurements_confirmed')<p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
+                                    @endif
+
                                     <button type="submit" class="designer-button w-full">
                                         {{ match ($nextStatus) {
                                             \App\Enums\OrderStatus::Processing => 'Start processing',
@@ -216,6 +223,24 @@
                         @endif
                     @endif
                 </section>
+
+                @if ($designerOrder->order->payment_status !== \App\Enums\PaymentStatus::Pending && $designerOrder->order->payment_status !== \App\Enums\PaymentStatus::Failed)
+                    <section class="designer-panel p-6">
+                        <h2 class="designer-section-title !text-xl">Your money</h2>
+                        <dl class="mt-4 space-y-3 text-sm">
+                            <div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Order value</dt><dd class="font-semibold">{{ $designerOrder->formattedTotal() }}</dd></div>
+                            @if ($designerOrder->payout_deduction_minor > 0)<div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Refunds and returns</dt><dd class="font-semibold text-red-700 dark:text-red-300">−₦{{ number_format($designerOrder->payout_deduction_minor / 100, 2) }}</dd></div>@endif
+                            <div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Sent to you</dt><dd class="font-semibold">₦{{ number_format($designerOrder->sentMinor() / 100, 2) }}</dd></div>
+                            @if ($designerOrder->beingSentMinor() > 0)<div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Being processed</dt><dd class="font-semibold">₦{{ number_format($designerOrder->beingSentMinor() / 100, 2) }}</dd></div>@endif
+                            @if ($designerOrder->recoveredMinor() > 0)<div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Used to repay a balance</dt><dd class="font-semibold">₦{{ number_format($designerOrder->recoveredMinor() / 100, 2) }}</dd></div>@endif
+                            <div class="flex justify-between gap-3 border-t border-asonex-gold/15 pt-3"><dt class="font-semibold">Remaining</dt><dd class="font-bold">₦{{ number_format($designerOrder->remainingMinor() / 100, 2) }}</dd></div>
+                        </dl>
+                        @if ($designerOrder->payout_status)<p class="mt-4 text-sm text-zinc-500 dark:text-zinc-400">{{ $designerOrder->payout_status->label() }}@if ($designerOrder->payout_status === \App\Enums\PayoutStatus::Holding && $designerOrder->report_window_ends_at) ({{ $designerOrder->report_window_ends_at->format('D, j M, g:i A') }})@endif</p>@endif
+                        @if ($designerOrder->advance_note)<p class="designer-notice mt-4">No upfront payment: {{ $designerOrder->advance_note }}</p>@endif
+                        @foreach ($designerOrder->issues as $issue)<a href="{{ route('issues.show', $issue) }}" class="mt-3 block text-sm font-bold text-asonex-emerald dark:text-asonex-gold">{{ $issue->reference }} · {{ $issue->status->label() }}</a>@endforeach
+                        <a href="{{ route('designer.earnings') }}" class="designer-button-outline mt-5 w-full">View earnings</a>
+                    </section>
+                @endif
 
                 <section class="rounded-[1.5rem] bg-asonex-charcoal p-6 text-white">
                     <p class="designer-eyebrow">Order progress</p>

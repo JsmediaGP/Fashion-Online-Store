@@ -43,7 +43,7 @@ class DesignerApplicationWorkflowTest extends TestCase
         $administrator = User::factory()->administrator()->create();
         $application = app(SubmitDesignerApplication::class)->handle($customer, $this->validApplicationData());
 
-        $profile = app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $profile = $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
 
         $this->assertInstanceOf(DesignerProfile::class, $profile);
         $this->assertSame(DesignerApplicationStatus::Approved, $application->refresh()->status);
@@ -63,7 +63,7 @@ class DesignerApplicationWorkflowTest extends TestCase
 
         $this->expectException(HttpException::class);
 
-        app(ReviewDesignerApplication::class)->approve($application, $otherCustomer);
+        $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $otherCustomer));
     }
 
     public function test_revision_requests_require_an_explanation(): void

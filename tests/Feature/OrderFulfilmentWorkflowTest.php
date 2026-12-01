@@ -181,7 +181,7 @@ class OrderFulfilmentWorkflowTest extends TestCase
             'instagram_handle' => '@designer',
         ]);
 
-        return app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        return $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
     }
 
     /** @return array<string, mixed> */

@@ -94,7 +94,7 @@ class DesignerBusinessProfileTest extends TestCase
             'instagram_handle' => '@ayostitches',
         ]);
 
-        $profile = app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $profile = $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
 
         return [$designer, $profile];
     }

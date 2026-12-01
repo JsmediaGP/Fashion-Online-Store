@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\CustomQuoteStatus;
 use App\Enums\CustomRequestStatus;
-use App\Enums\DesignerProfileStatus;
 use App\Enums\FulfilmentMethod;
 use App\Models\CustomRequest;
 use App\Models\DesignerProfile;
@@ -26,7 +25,7 @@ class CustomRequestService
      */
     public function create(User $user, DesignerProfile $designer, ?MeasurementProfile $profile, array $data, array $images): CustomRequest
     {
-        if ($designer->status !== DesignerProfileStatus::Active || ! $designer->is_published || ! $designer->offers_custom_orders) {
+        if (! $designer->canTakeOrders() || ! $designer->offers_custom_orders) {
             throw ValidationException::withMessages(['designer_profile_id' => 'This designer is not accepting custom requests.']);
         }
 

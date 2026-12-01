@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\CancellationRequestStatus;
+use App\Enums\IssueRemedy;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentTransactionStatus;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -22,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string $currency
  * @property int $subtotal_minor
  * @property int $delivery_fee_minor
+ * @property int $platform_fee_minor
  * @property int $total_minor
  * @property string $contact_name
  * @property string $contact_email
@@ -37,7 +42,7 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'user_id', 'order_number', 'status', 'payment_status', 'currency',
-    'subtotal_minor', 'delivery_fee_minor', 'total_minor', 'contact_name',
+    'subtotal_minor', 'delivery_fee_minor', 'platform_fee_minor', 'total_minor', 'contact_name',
     'contact_email', 'contact_phone', 'address_line_one', 'address_line_two',
     'city', 'state', 'delivery_instructions', 'customer_note', 'placed_at',
     'payment_reminder_sent_at',
@@ -85,6 +90,26 @@ class Order extends Model
     public function latestPayment(): HasOne
     {
         return $this->hasOne(PaymentTransaction::class)->latestOfMany();
+    }
+
+    /** @return HasMany<OrderIssue, $this> */
+    public function issues(): HasMany
+    {
+        return $this->hasMany(OrderIssue::class);
+    }
+
+    /**
+     * Mark the payment as refunded once everything collected has been returned.
+     */
+    public function refreshRefundStatus(): void
+    {
+        $refunded = (int) $this->cancellationRequests()->where('status', CancellationRequestStatus::Refunded)->sum(DB::raw('coalesce(refund_amount_minor, 0) + platform_fee_refund_minor'))
+            + (int) $this->issues()->whereNotNull('refunded_at')->where('remedy', IssueRemedy::Refund)->sum(DB::raw('coalesce(refund_amount_minor, 0) + platform_fee_refund_minor'));
+        $collected = (int) $this->paymentTransactions()->where('status', PaymentTransactionStatus::Successful)->sum('amount_minor');
+
+        if ($refunded >= max($collected, $this->total_minor)) {
+            $this->update(['payment_status' => PaymentStatus::Refunded]);
+        }
     }
 
     public function formattedTotal(): string

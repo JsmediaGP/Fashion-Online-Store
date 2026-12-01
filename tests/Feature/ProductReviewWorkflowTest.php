@@ -136,6 +136,6 @@ class ProductReviewWorkflowTest extends TestCase
             'instagram_handle' => '@ayostitches',
         ]);
 
-        return app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        return $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
     }
 }

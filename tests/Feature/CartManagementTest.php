@@ -209,7 +209,7 @@ class CartManagementTest extends TestCase
             'portfolio_url' => 'https://example.com/portfolio',
             'instagram_handle' => '@ayostitches',
         ]);
-        $profile = app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $profile = $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
         $profile->update(['is_published' => true, 'published_at' => now()]);
         $category = Category::create(['name' => 'Womenswear', 'slug' => 'womenswear', 'is_active' => true]);
         $product = Product::create([

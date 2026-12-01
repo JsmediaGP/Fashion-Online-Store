@@ -207,7 +207,7 @@ class CustomOrderCommunicationTest extends TestCase
             'portfolio_url' => 'https://example.com/portfolio',
             'instagram_handle' => '@kemicommunication',
         ]);
-        $profile = app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $profile = $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
         $profile->update([
             'is_published' => true,
             'published_at' => now(),

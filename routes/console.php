@@ -15,3 +15,7 @@ Schedule::command('custom-orders:send-reminders')
 Schedule::command('orders:cancel-unpaid')
     ->hourly()
     ->withoutOverlapping(30);
+
+Schedule::command('orders:process-issues')
+    ->hourly()
+    ->withoutOverlapping(30);

@@ -14,6 +14,11 @@ use Illuminate\Validation\ValidationException;
 
 class DesignerOrderWorkflow
 {
+    public function __construct(
+        private PlatformFee $platformFee,
+        private DesignerFinanceService $finance,
+    ) {}
+
     /**
      * @param  array{tracking_reference?: string|null, fulfilment_note?: string|null, cancellation_reason?: string|null}  $data
      */
@@ -30,6 +35,10 @@ class DesignerOrderWorkflow
             }
 
             $this->ensureNoPendingCancellation($lockedOrder);
+
+            if ($nextStatus === OrderStatus::Processing) {
+                $lockedOrder->designerProfile?->ensurePayoutDetails('status');
+            }
 
             if (! in_array($nextStatus, $this->availableTransitions($lockedOrder), true)) {
                 throw ValidationException::withMessages([
@@ -62,6 +71,10 @@ class DesignerOrderWorkflow
             $lockedOrder->update($attributes);
             if ($nextStatus === OrderStatus::Processing) {
                 $lockedOrder->customRequest?->update(['status' => CustomRequestStatus::InProduction]);
+
+                if ($lockedOrder->customRequest !== null) {
+                    $this->finance->startWork($lockedOrder);
+                }
             }
             if ($nextStatus === OrderStatus::ReadyForPickup) {
                 $lockedOrder->customRequest?->update(['status' => CustomRequestStatus::Ready]);
@@ -153,10 +166,14 @@ class DesignerOrderWorkflow
             return;
         }
 
+        $subtotal = (int) $activeOrders->sum('subtotal_minor');
+        $platformFee = $order->platform_fee_minor > 0 ? $this->platformFee->calculate($subtotal) : 0;
+
         $order->update([
-            'subtotal_minor' => (int) $activeOrders->sum('subtotal_minor'),
+            'subtotal_minor' => $subtotal,
             'delivery_fee_minor' => (int) $activeOrders->sum('delivery_fee_minor'),
-            'total_minor' => (int) $activeOrders->sum('total_minor'),
+            'platform_fee_minor' => $platformFee,
+            'total_minor' => (int) $activeOrders->sum('total_minor') + $platformFee,
         ]);
     }
 

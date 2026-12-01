@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\DesignerProfileStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
 use App\Models\Category;
@@ -95,9 +94,7 @@ class ShopController extends Controller
     {
         return $query
             ->where('status', ProductStatus::Published)
-            ->whereHas('designerProfile', fn (Builder $query) => $query
-                ->where('status', DesignerProfileStatus::Active)
-                ->where('is_published', true));
+            ->whereHas('designerProfile', fn (Builder $query) => $query->takingOrders());
     }
 
     private function positiveInteger(mixed $value): ?int

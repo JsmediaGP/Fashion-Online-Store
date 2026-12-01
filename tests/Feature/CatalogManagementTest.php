@@ -288,6 +288,6 @@ class CatalogManagementTest extends TestCase
             'instagram_handle' => '@studio'.$designer->id,
         ]);
 
-        return [$designer, app(ReviewDesignerApplication::class)->approve($application, $administrator)];
+        return [$designer, $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator))];
     }
 }

@@ -21,6 +21,8 @@ use Illuminate\Validation\ValidationException;
 
 class CustomQuoteService
 {
+    public function __construct(private PlatformFee $platformFee) {}
+
     /** @param array<string, mixed> $data */
     public function send(CustomRequest $customRequest, DesignerProfile $designer, array $data): CustomQuote
     {
@@ -29,6 +31,7 @@ class CustomQuoteService
             if ($lockedRequest->designer_profile_id !== $designer->id) {
                 abort(404);
             }
+            $designer->ensurePayoutDetails('quote');
             if (! $lockedRequest->status->isBeforeAgreement()) {
                 throw ValidationException::withMessages(['quote' => 'This request can no longer be quoted.']);
             }
@@ -81,6 +84,7 @@ class CustomQuoteService
             $designer = DesignerProfile::query()->findOrFail($lockedRequest->designer_profile_id);
             $needsDeliveryQuote = $lockedRequest->fulfilment_method->requiresQuote();
             $orderStatus = $needsDeliveryQuote ? OrderStatus::AwaitingDeliveryQuote : OrderStatus::AwaitingPayment;
+            $platformFee = $this->platformFee->calculate($lockedQuote->subtotal_minor);
             $order = Order::create([
                 'user_id' => $customer->id,
                 'order_number' => $this->orderNumber(),
@@ -89,7 +93,8 @@ class CustomQuoteService
                 'currency' => 'NGN',
                 'subtotal_minor' => $lockedQuote->subtotal_minor,
                 'delivery_fee_minor' => 0,
-                'total_minor' => $lockedQuote->subtotal_minor,
+                'platform_fee_minor' => $platformFee,
+                'total_minor' => $lockedQuote->subtotal_minor + $platformFee,
                 'contact_name' => $lockedRequest->contact_name,
                 'contact_email' => $lockedRequest->contact_email,
                 'contact_phone' => $lockedRequest->contact_phone,

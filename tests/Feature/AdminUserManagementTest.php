@@ -124,7 +124,7 @@ class AdminUserManagementTest extends TestCase
             'brand_name' => 'Ayo Stitches', 'business_phone' => '+2348012345678', 'city' => 'Ikeja', 'state' => 'Lagos',
             'years_experience' => 5, 'categories' => ['Custom orders'], 'bio' => 'A Nigerian fashion studio creating contemporary occasion pieces.',
         ]);
-        $profile = app(ReviewDesignerApplication::class)->approve($application, $administrator);
+        $profile = $this->withPayoutDetails(app(ReviewDesignerApplication::class)->approve($application, $administrator));
         $profile->update(['is_published' => true, 'published_at' => now(), 'offers_custom_orders' => true, 'logo_path' => 'designer-profiles/demo/logo.jpg']);
 
         return $profile->refresh();

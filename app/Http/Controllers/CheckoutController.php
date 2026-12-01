@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\AuthenticationRedirector;
 use App\Services\CartService;
 use App\Services\OrderService;
+use App\Services\PlatformFee;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class CheckoutController extends Controller
         Request $request,
         AuthenticationRedirector $redirector,
         CartService $cart,
+        PlatformFee $platformFee,
     ): View|RedirectResponse {
         /** @var User $user */
         $user = $request->user();
@@ -34,11 +36,14 @@ class CheckoutController extends Controller
             return to_route('cart.index')->with('status', 'Add something to your cart before checking out.');
         }
 
+        $subtotalMinor = $items->sum(fn (CartItem $item): int => $item->subtotalMinor());
+
         return view('checkout.index', [
             'user' => $user,
             'items' => $items,
             'designerGroups' => $items->groupBy(fn (CartItem $item): int => $item->variant->product->designer_profile_id),
-            'subtotalMinor' => $items->sum(fn (CartItem $item): int => $item->subtotalMinor()),
+            'subtotalMinor' => $subtotalMinor,
+            'platformFeeMinor' => $platformFee->calculate($subtotalMinor),
             'states' => NigeriaState::cases(),
         ]);
     }

@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\AdminOrderCancellationController;
+use App\Http\Controllers\AdminRefundController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CustomerCustomQuoteController;
@@ -20,18 +21,24 @@ use App\Http\Controllers\DesignerCustomQuoteController;
 use App\Http\Controllers\DesignerCustomRequestController;
 use App\Http\Controllers\DesignerDeliveryConfirmationController;
 use App\Http\Controllers\DesignerDeliveryQuoteController;
+use App\Http\Controllers\DesignerEarningsController;
 use App\Http\Controllers\DesignerFittingAppointmentController;
 use App\Http\Controllers\DesignerOrderController;
 use App\Http\Controllers\DesignerOrderDispatchController;
 use App\Http\Controllers\DesignerOrderStatusController;
+use App\Http\Controllers\DesignerPayoutAccountController;
 use App\Http\Controllers\DesignerProductionUpdateController;
 use App\Http\Controllers\DesignerReviewController;
 use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
 use App\Http\Controllers\FulfilmentProofController;
 use App\Http\Controllers\MeasurementProfileController;
+use App\Http\Controllers\OrderIssueActionController;
+use App\Http\Controllers\OrderIssueAttachmentController;
+use App\Http\Controllers\OrderIssueController;
 use App\Http\Controllers\OrderPaymentVerificationController;
 use App\Http\Controllers\PaymentInitiationController;
+use App\Http\Controllers\PayoutAccountDocumentController;
 use App\Http\Controllers\PaystackCallbackController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\ProductController;
@@ -77,6 +84,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('custom-requests/{customRequest}/messages', CustomRequestMessageController::class)->name('custom-requests.messages.store');
     Route::get('custom-request-attachments/{attachment}', CustomRequestAttachmentController::class)->name('custom-request-attachments.show');
     Route::get('custom-production-updates/{productionUpdate}/image', CustomProductionImageController::class)->name('custom-production-updates.image');
+    Route::get('issues', [OrderIssueController::class, 'index'])->name('issues.index');
+    Route::get('issues/{issue}', [OrderIssueController::class, 'show'])->name('issues.show');
+    Route::get('issue-attachments/{attachment}', OrderIssueAttachmentController::class)->name('issue-attachments.show');
+    Route::get('account/deliveries/{designerOrder}/report', [OrderIssueController::class, 'create'])->name('account.issues.create');
+    Route::post('account/deliveries/{designerOrder}/report', [OrderIssueController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('account.issues.store');
+    Route::controller(OrderIssueActionController::class)
+        ->prefix('issues/{issue}')
+        ->name('issues.')
+        ->middleware('throttle:30,1')
+        ->group(function (): void {
+            Route::post('messages', 'message')->name('messages.store');
+            Route::post('respond', 'respond')->name('respond');
+            Route::post('accept-fee', 'acceptFee')->name('accept-fee');
+            Route::post('return', 'sendReturn')->name('return');
+            Route::post('receive', 'receiveReturn')->name('receive');
+            Route::post('altered', 'sendAltered')->name('altered');
+            Route::post('confirm-alteration', 'confirmAlteration')->name('confirm-alteration');
+            Route::post('withdraw', 'withdraw')->name('withdraw');
+            Route::post('decide', 'decide')->name('decide');
+            Route::post('refund', 'recordRefund')->name('refund');
+        });
     Route::get('account/notifications', [AccountNotificationController::class, 'index'])
         ->name('account.notifications.index');
     Route::post('account/notifications/read', [AccountNotificationController::class, 'markAllRead'])
@@ -125,6 +155,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('designer/products/{product}/edit', 'pages::designer.products.form')
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.products.edit');
+    Route::middleware(EnsureUserIsDesigner::class)->group(function (): void {
+        Route::get('designer/earnings', DesignerEarningsController::class)->name('designer.earnings');
+        Route::get('designer/payout-account', [DesignerPayoutAccountController::class, 'edit'])->name('designer.payout-account');
+        Route::put('designer/payout-account', [DesignerPayoutAccountController::class, 'update'])
+            ->middleware('throttle:5,1')
+            ->name('designer.payout-account.update');
+    });
+    Route::get('payout-accounts/{account}/document', PayoutAccountDocumentController::class)->name('payout-accounts.document');
     Route::get('designer/orders', [DesignerOrderController::class, 'index'])
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.index');
@@ -180,6 +218,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::livewire('payments', 'pages::admin.payments.index')
                 ->middleware('can:view-payments')
                 ->name('payments.index');
+            Route::livewire('payouts', 'pages::admin.payouts.index')
+                ->middleware('can:manage-payouts')
+                ->name('payouts.index');
             Route::livewire('products', 'pages::admin.products.index')
                 ->name('products.index');
             Route::livewire('audit-log', 'pages::admin.audit-log.index')
@@ -189,6 +230,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('categories.index');
             Route::get('cancellation-requests', [AdminOrderCancellationController::class, 'index'])
                 ->name('cancellation-requests.index');
+            Route::middleware(['can:record-refunds', 'throttle:20,1'])->group(function (): void {
+                Route::post('cancellation-requests/{cancellationRequest}/refund', [AdminRefundController::class, 'cancellation'])->name('cancellation-requests.refund');
+                Route::post('issues/{issue}/refund', [AdminRefundController::class, 'issue'])->name('issues.refund');
+                Route::post('refunds/{refund}/check', [AdminRefundController::class, 'check'])->name('refunds.check');
+            });
             Route::patch('cancellation-requests/{cancellationRequest}', [AdminOrderCancellationController::class, 'update'])
                 ->name('cancellation-requests.update');
         });

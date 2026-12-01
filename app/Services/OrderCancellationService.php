@@ -9,6 +9,7 @@ use App\Enums\CustomRequestStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
+use App\Enums\RefundStatus;
 use App\Enums\UserRole;
 use App\Models\DesignerOrder;
 use App\Models\Order;
@@ -29,6 +30,8 @@ class OrderCancellationService
     public function __construct(
         public DesignerOrderWorkflow $orderWorkflow,
         private AuditLogger $audit,
+        private PlatformFee $platformFee,
+        private DesignerFinanceService $finance,
     ) {}
 
     public function requestByCustomer(DesignerOrder $designerOrder, User $customer, string $reason): OrderCancellationRequest
@@ -100,10 +103,12 @@ class OrderCancellationService
             $this->ensureNoOpenRequest($lockedDesignerOrder);
             $record = $this->createRequest($lockedDesignerOrder, $designer, CancellationRequester::Designer, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, $reason, $lockedDesignerOrder->total_minor);
             $record->update([
+                'platform_fee_refund_minor' => $this->platformFee->shareFor($lockedDesignerOrder),
                 'reviewed_by_user_id' => $designer->id,
                 'reviewed_at' => now(),
             ]);
             $this->cancelDesignerOrder($lockedDesignerOrder, $reason);
+            $this->settleCancelled($lockedDesignerOrder, $lockedDesignerOrder->total_minor);
 
             return $record->refresh();
         });
@@ -128,6 +133,10 @@ class OrderCancellationService
                     throw ValidationException::withMessages(['action' => 'Only an approved refund can be marked as refunded.']);
                 }
 
+                if ($record->refunds()->where('status', RefundStatus::Processing)->exists()) {
+                    throw ValidationException::withMessages(['action' => 'A refund for this case is already being processed.']);
+                }
+
                 $record->update([
                     'status' => CancellationRequestStatus::Refunded,
                     'refund_reference' => $data['refund_reference'] ?? null,
@@ -135,15 +144,7 @@ class OrderCancellationService
                     'resolved_by_user_id' => $administrator->id,
                     'resolved_at' => now(),
                 ]);
-                $refundedTotal = (int) $order->cancellationRequests()
-                    ->where('status', CancellationRequestStatus::Refunded)
-                    ->sum('refund_amount_minor');
-                $collectedTotal = (int) $order->paymentTransactions()
-                    ->where('status', PaymentTransactionStatus::Successful)
-                    ->sum('amount_minor');
-                if ($refundedTotal >= max($collectedTotal, $order->total_minor)) {
-                    $order->update(['payment_status' => PaymentStatus::Refunded]);
-                }
+                $order->refreshRefundStatus();
                 $this->audit->record($administrator, 'cancellation.refunded', $record, ['designer_order' => $designerOrder->reference, 'refund_amount_minor' => $record->refund_amount_minor, 'refund_reference' => $record->refund_reference]);
 
                 return $record->refresh();
@@ -187,6 +188,7 @@ class OrderCancellationService
             $attributes = [
                 'status' => $status,
                 'refund_amount_minor' => $refundAmount,
+                'platform_fee_refund_minor' => $record->eligibility === CancellationEligibility::FullRefund ? $this->platformFee->shareFor($designerOrder) : 0,
                 'resolution_note' => $this->nullableTrim($data['resolution_note'] ?? null),
                 'reviewed_by_user_id' => $administrator->id,
                 'reviewed_at' => now(),
@@ -197,6 +199,7 @@ class OrderCancellationService
             }
             $record->update($attributes);
             $this->cancelDesignerOrder($designerOrder, $record->reason);
+            $this->settleCancelled($designerOrder, $refundAmount);
             $this->audit->record($administrator, 'cancellation.approved', $record, ['designer_order' => $designerOrder->reference, 'refund_amount_minor' => $refundAmount, 'note' => $record->resolution_note]);
 
             return $record->refresh();
@@ -264,9 +267,10 @@ class OrderCancellationService
     public function openRefundsForCancelledItems(Order $order, PaymentTransaction $payment): array
     {
         $designerOrders = $order->designerOrders()->get();
-        $surplus = $payment->amount_minor - (int) $designerOrders
-            ->reject(fn (DesignerOrder $designerOrder): bool => $designerOrder->status === OrderStatus::Cancelled)
-            ->sum('total_minor');
+        $activeOrders = $designerOrders->reject(fn (DesignerOrder $designerOrder): bool => $designerOrder->status === OrderStatus::Cancelled);
+        $surplus = $payment->amount_minor
+            - (int) $activeOrders->sum('total_minor')
+            - ($activeOrders->isEmpty() ? 0 : $order->platform_fee_minor);
         $cases = [];
 
         foreach ($designerOrders->where('status', OrderStatus::Cancelled) as $designerOrder) {
@@ -278,6 +282,10 @@ class OrderCancellationService
 
             $cases[] = $this->createRequest($designerOrder, null, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.', $refundAmount);
             $surplus -= $refundAmount;
+        }
+
+        if ($cases !== [] && $surplus > 0) {
+            $cases[array_key_last($cases)]->update(['platform_fee_refund_minor' => $surplus]);
         }
 
         return $cases;
@@ -342,6 +350,18 @@ class OrderCancellationService
             $order->paymentTransactions()
                 ->whereIn('status', [PaymentTransactionStatus::Pending, PaymentTransactionStatus::Initialized])
                 ->update(['status' => PaymentTransactionStatus::Abandoned]);
+        }
+    }
+
+    /**
+     * Close a paid order in the designer's account, keeping only what was not refunded.
+     */
+    private function settleCancelled(DesignerOrder $designerOrder, int $refundAmount): void
+    {
+        $order = Order::query()->findOrFail($designerOrder->order_id);
+
+        if ($order->payment_status === PaymentStatus::Paid && $designerOrder->designer_profile_id !== null) {
+            $this->finance->settle($designerOrder, $designerOrder->total_minor - $refundAmount);
         }
     }
 

@@ -6,23 +6,34 @@ use App\Enums\AccountStatus;
 use App\Enums\CancellationEligibility;
 use App\Enums\CancellationRequester;
 use App\Enums\CancellationRequestStatus;
+use App\Enums\CustomRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
 use App\Enums\DesignerApplicationStatus;
+use App\Enums\DesignerProfileStatus;
+use App\Enums\FabricSource;
 use App\Enums\FulfilmentMethod;
+use App\Enums\IssueParty;
+use App\Enums\IssueReason;
+use App\Enums\IssueRemedy;
+use App\Enums\IssueStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
 use App\Enums\UserRole;
+use App\Models\CustomRequest;
 use App\Models\DesignerApplication;
 use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
+use App\Models\OrderIssue;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
 use App\Notifications\DeliveryPricingNeeded;
 use App\Notifications\DesignerOrderPaid;
 use App\Notifications\OrderPlaced;
 use App\Notifications\PaymentConfirmed;
+use App\Services\PlatformFee;
+use App\Services\ReportWindowService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -46,6 +57,8 @@ class WorkflowTestSeeder extends Seeder
             $this->applications($password);
             $this->orders($shopper);
             $this->notifications($shopper);
+            $this->issues($shopper);
+            $this->payouts($shopper);
         });
     }
 
@@ -132,6 +145,116 @@ class WorkflowTestSeeder extends Seeder
         $this->cancellation($latePayment, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.');
     }
 
+    private function payouts(User $shopper): void
+    {
+        $designers = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->get();
+        $first = $designers->firstOrFail();
+        $this->designerWithoutBankDetails($shopper->password);
+
+        $order = $this->paid($this->order($shopper, 'TEST-CUSTOM-START', OrderStatus::Confirmed, CarbonImmutable::now()->subHours(2), [[$first, FulfilmentMethod::Pickup]]));
+        $designerOrder = $order->designerOrders()->firstOrFail();
+
+        CustomRequest::query()->create([
+            'user_id' => $shopper->id,
+            'designer_profile_id' => $first->id,
+            'designer_order_id' => $designerOrder->id,
+            'reference' => 'TEST-CUSTOM-REQUEST',
+            'status' => CustomRequestStatus::Confirmed,
+            'outfit_type' => 'Embroidered kaftan',
+            'description' => 'A fitted kaftan with gold neckline embroidery for a naming ceremony.',
+            'desired_date' => now()->addWeeks(4),
+            'fabric_source' => FabricSource::Designer,
+            'quantity' => 1,
+            'fulfilment_method' => FulfilmentMethod::Pickup,
+            'contact_name' => $shopper->name,
+            'contact_email' => $shopper->email,
+            'contact_phone' => (string) $shopper->phone,
+            'measurement_snapshot' => ['unit' => 'inches', 'measurements' => ['chest' => 38, 'waist' => 32, 'sleeve' => 24]],
+            'submitted_at' => now()->subDays(3),
+        ]);
+    }
+
+    private function designerWithoutBankDetails(string $password): void
+    {
+        $designer = $this->user('Bola Adeniyi', 'nobank@fashionhub.test', $password, ['role' => UserRole::Designer]);
+
+        $application = DesignerApplication::query()->create([
+            'user_id' => $designer->id,
+            'status' => DesignerApplicationStatus::Approved,
+            'brand_name' => 'Bola Adeniyi Studio',
+            'slug' => 'bola-adeniyi-studio',
+            'business_phone' => (string) $designer->phone,
+            'city' => 'Abeokuta',
+            'state' => 'Ogun',
+            'years_experience' => 3,
+            'categories' => ['Dresses'],
+            'bio' => 'A new designer who has not added bank details yet.',
+            'submitted_at' => now()->subDays(2),
+            'reviewed_at' => now()->subDay(),
+        ]);
+
+        DesignerProfile::query()->create([
+            'user_id' => $designer->id,
+            'designer_application_id' => $application->id,
+            'status' => DesignerProfileStatus::Active,
+            'brand_name' => 'Bola Adeniyi Studio',
+            'slug' => 'bola-adeniyi-studio',
+            'bio' => 'A new designer who has not added bank details yet.',
+            'city' => 'Abeokuta',
+            'state' => 'Ogun',
+            'categories' => ['Dresses'],
+            'business_email' => $designer->email,
+            'business_phone' => (string) $designer->phone,
+            'approved_at' => now(),
+        ]);
+    }
+
+    private function issues(User $shopper): void
+    {
+        $designer = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->firstOrFail();
+
+        $this->delivered($shopper, $designer, 'TEST-REPORT');
+        $this->issue($this->delivered($shopper, $designer, 'TEST-RESPOND'), IssueStatus::AwaitingDesigner);
+        $this->issue($this->delivered($shopper, $designer, 'TEST-RETURN'), IssueStatus::AwaitingReturn);
+        $this->issue($this->delivered($shopper, $designer, 'TEST-DISPUTE'), IssueStatus::UnderReview, 'The item was checked and photographed before dispatch.');
+        $this->issue($this->delivered($shopper, $designer, 'TEST-REFUND-DUE'), IssueStatus::RefundPending);
+        $this->delivered($shopper, $designer, 'TEST-PAYOUT-READY', CarbonImmutable::now()->subDays(3));
+    }
+
+    private function delivered(User $shopper, DesignerProfile $designer, string $number, ?CarbonImmutable $deliveredAt = null): DesignerOrder
+    {
+        $deliveredAt ??= CarbonImmutable::now()->subHours(3);
+        $order = $this->paid($this->order($shopper, $number, OrderStatus::Delivered, $deliveredAt->subDays(4), [[$designer, FulfilmentMethod::Pickup]]));
+        $designerOrder = $order->designerOrders()->firstOrFail();
+        $designerOrder->update(['delivered_at' => $deliveredAt]);
+        app(ReportWindowService::class)->start($designerOrder);
+
+        return $designerOrder;
+    }
+
+    private function issue(DesignerOrder $designerOrder, IssueStatus $status, ?string $response = null): void
+    {
+        OrderIssue::query()->create([
+            'reference' => 'ASX-CASE-'.$designerOrder->order->order_number,
+            'order_id' => $designerOrder->order_id,
+            'designer_order_id' => $designerOrder->id,
+            'opened_by_user_id' => $designerOrder->order->user_id,
+            'reason' => IssueReason::Faulty,
+            'remedy' => IssueRemedy::Refund,
+            'responsible_party' => IssueParty::Designer,
+            'status' => $status,
+            'description' => 'The side seam opened the first time I tried it on.',
+            'designer_response' => $response,
+            'refund_amount_minor' => $designerOrder->total_minor,
+            'due_at' => match ($status) {
+                IssueStatus::AwaitingDesigner => now()->addDays(2),
+                IssueStatus::AwaitingReturn => now()->addDays(5),
+                default => null,
+            },
+        ]);
+        app(ReportWindowService::class)->refreshPayout($designerOrder);
+    }
+
     private function notifications(User $shopper): void
     {
         $designer = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->firstOrFail()->user;
@@ -173,7 +296,8 @@ class WorkflowTestSeeder extends Seeder
         }
 
         $subtotal = (int) $order->designerOrders()->sum('subtotal_minor');
-        $order->update(['subtotal_minor' => $subtotal, 'total_minor' => $subtotal]);
+        $platformFee = app(PlatformFee::class)->calculate($subtotal);
+        $order->update(['subtotal_minor' => $subtotal, 'platform_fee_minor' => $platformFee, 'total_minor' => $subtotal + $platformFee]);
 
         return $order;
     }
