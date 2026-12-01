@@ -14,7 +14,7 @@
         </div>
 
         <header class="sticky top-0 z-40 border-b border-asonex-gold/20 bg-white/95 shadow-sm backdrop-blur">
-            <div class="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:gap-6 lg:px-8">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:flex-nowrap sm:px-6 lg:gap-6 lg:px-8">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5" aria-label="Asonex home">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-asonex-emerald text-asonex-gold shadow-sm"><x-app-logo-icon class="size-6" /></span>
                     <span class="hidden sm:block">

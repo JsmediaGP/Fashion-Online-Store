@@ -67,6 +67,9 @@
                         <flux:sidebar.item icon="squares-2x2" :href="route('admin.categories.index')" :current="request()->routeIs('admin.categories.*')" wire:navigate>
                             {{ __('Product categories') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="scale" :href="route('issues.index')" :current="request()->routeIs('issues.*')">
+                            {{ __('Disputes') }}
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="receipt-refund" :href="route('admin.cancellation-requests.index')" :current="request()->routeIs('admin.cancellation-requests.*')">
                             {{ __('Cancellations & refunds') }}
                         </flux:sidebar.item>
@@ -84,6 +87,9 @@
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('designer.orders.index')" :current="request()->routeIs('designer.orders.*')" wire:navigate>
                             {{ __('Orders') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="arrow-uturn-left" :href="route('issues.index')" :current="request()->routeIs('issues.*')">
+                            {{ __('Returns & problems') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="scissors" :href="route('designer.custom-requests.index')" :current="request()->routeIs('designer.custom-requests.*')">
                             {{ __('Custom requests') }}

@@ -102,6 +102,24 @@
                             @endif
                         </div>
                     @endif
+                    @if ($designerOrder->status === \App\Enums\OrderStatus::Delivered && ($designerOrder->issues->isNotEmpty() || $designerOrder->report_window_ends_at))
+                        <div class="flex flex-col gap-4 border-t border-asonex-gold/20 bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <h3 class="font-semibold">Is something wrong?</h3>
+                                <p class="mt-1 text-sm leading-6 text-black/55">
+                                    @if ($designerOrder->canReportIssue())
+                                        You can report a problem until {{ $designerOrder->report_window_ends_at->format('D, j M, g:i A') }}.
+                                    @elseif ($designerOrder->issues->contains(fn ($issue) => $issue->status->isOpen()))
+                                        You have an open case for this order.
+                                    @else
+                                        The time to report a problem has ended.
+                                    @endif
+                                </p>
+                                @foreach ($designerOrder->issues as $issue)<a href="{{ route('issues.show', $issue) }}" class="mt-1 block text-sm font-bold text-asonex-emerald">{{ $issue->reference }} · {{ $issue->status->label() }}</a>@endforeach
+                            </div>
+                            @if ($designerOrder->canReportIssue())<a href="{{ route('account.issues.create', $designerOrder->reference) }}" class="designer-button-outline shrink-0">Report a problem</a>@endif
+                        </div>
+                    @endif
                     @if ($designerOrder->status === \App\Enums\OrderStatus::Delivered)
                         <div class="border-t border-asonex-gold/20 bg-asonex-ivory px-5 py-5">
                             @if ($designerOrder->review)

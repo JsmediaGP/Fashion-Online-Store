@@ -9,6 +9,10 @@ use App\Enums\CancellationRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
 use App\Enums\DesignerApplicationStatus;
 use App\Enums\FulfilmentMethod;
+use App\Enums\IssueParty;
+use App\Enums\IssueReason;
+use App\Enums\IssueRemedy;
+use App\Enums\IssueStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
@@ -17,12 +21,14 @@ use App\Models\DesignerApplication;
 use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
+use App\Models\OrderIssue;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
 use App\Notifications\DeliveryPricingNeeded;
 use App\Notifications\DesignerOrderPaid;
 use App\Notifications\OrderPlaced;
 use App\Notifications\PaymentConfirmed;
+use App\Services\ReportWindowService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -46,6 +52,7 @@ class WorkflowTestSeeder extends Seeder
             $this->applications($password);
             $this->orders($shopper);
             $this->notifications($shopper);
+            $this->issues($shopper);
         });
     }
 
@@ -130,6 +137,52 @@ class WorkflowTestSeeder extends Seeder
 
         $latePayment = $this->paid($this->order($shopper, 'TEST-LATE-PAYMENT', OrderStatus::Cancelled, $now->subDays(2), [[$second, FulfilmentMethod::Pickup]]));
         $this->cancellation($latePayment, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.');
+    }
+
+    private function issues(User $shopper): void
+    {
+        $designer = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->firstOrFail();
+
+        $this->delivered($shopper, $designer, 'TEST-REPORT');
+        $this->issue($this->delivered($shopper, $designer, 'TEST-RESPOND'), IssueStatus::AwaitingDesigner);
+        $this->issue($this->delivered($shopper, $designer, 'TEST-RETURN'), IssueStatus::AwaitingReturn);
+        $this->issue($this->delivered($shopper, $designer, 'TEST-DISPUTE'), IssueStatus::UnderReview, 'The item was checked and photographed before dispatch.');
+        $this->issue($this->delivered($shopper, $designer, 'TEST-REFUND-DUE'), IssueStatus::RefundPending);
+        $this->delivered($shopper, $designer, 'TEST-PAYOUT-READY', CarbonImmutable::now()->subDays(3));
+    }
+
+    private function delivered(User $shopper, DesignerProfile $designer, string $number, ?CarbonImmutable $deliveredAt = null): DesignerOrder
+    {
+        $deliveredAt ??= CarbonImmutable::now()->subHours(3);
+        $order = $this->paid($this->order($shopper, $number, OrderStatus::Delivered, $deliveredAt->subDays(4), [[$designer, FulfilmentMethod::Pickup]]));
+        $designerOrder = $order->designerOrders()->firstOrFail();
+        $designerOrder->update(['delivered_at' => $deliveredAt]);
+        app(ReportWindowService::class)->start($designerOrder);
+
+        return $designerOrder;
+    }
+
+    private function issue(DesignerOrder $designerOrder, IssueStatus $status, ?string $response = null): void
+    {
+        OrderIssue::query()->create([
+            'reference' => 'ASX-CASE-'.$designerOrder->order->order_number,
+            'order_id' => $designerOrder->order_id,
+            'designer_order_id' => $designerOrder->id,
+            'opened_by_user_id' => $designerOrder->order->user_id,
+            'reason' => IssueReason::Faulty,
+            'remedy' => IssueRemedy::Refund,
+            'responsible_party' => IssueParty::Designer,
+            'status' => $status,
+            'description' => 'The side seam opened the first time I tried it on.',
+            'designer_response' => $response,
+            'refund_amount_minor' => $designerOrder->total_minor,
+            'due_at' => match ($status) {
+                IssueStatus::AwaitingDesigner => now()->addDays(2),
+                IssueStatus::AwaitingReturn => now()->addDays(5),
+                default => null,
+            },
+        ]);
+        app(ReportWindowService::class)->refreshPayout($designerOrder);
     }
 
     private function notifications(User $shopper): void

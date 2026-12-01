@@ -30,6 +30,9 @@ use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
 use App\Http\Controllers\FulfilmentProofController;
 use App\Http\Controllers\MeasurementProfileController;
+use App\Http\Controllers\OrderIssueActionController;
+use App\Http\Controllers\OrderIssueAttachmentController;
+use App\Http\Controllers\OrderIssueController;
 use App\Http\Controllers\OrderPaymentVerificationController;
 use App\Http\Controllers\PaymentInitiationController;
 use App\Http\Controllers\PaystackCallbackController;
@@ -77,6 +80,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('custom-requests/{customRequest}/messages', CustomRequestMessageController::class)->name('custom-requests.messages.store');
     Route::get('custom-request-attachments/{attachment}', CustomRequestAttachmentController::class)->name('custom-request-attachments.show');
     Route::get('custom-production-updates/{productionUpdate}/image', CustomProductionImageController::class)->name('custom-production-updates.image');
+    Route::get('issues', [OrderIssueController::class, 'index'])->name('issues.index');
+    Route::get('issues/{issue}', [OrderIssueController::class, 'show'])->name('issues.show');
+    Route::get('issue-attachments/{attachment}', OrderIssueAttachmentController::class)->name('issue-attachments.show');
+    Route::get('account/deliveries/{designerOrder}/report', [OrderIssueController::class, 'create'])->name('account.issues.create');
+    Route::post('account/deliveries/{designerOrder}/report', [OrderIssueController::class, 'store'])
+        ->middleware('throttle:10,1')
+        ->name('account.issues.store');
+    Route::controller(OrderIssueActionController::class)
+        ->prefix('issues/{issue}')
+        ->name('issues.')
+        ->middleware('throttle:30,1')
+        ->group(function (): void {
+            Route::post('messages', 'message')->name('messages.store');
+            Route::post('respond', 'respond')->name('respond');
+            Route::post('accept-fee', 'acceptFee')->name('accept-fee');
+            Route::post('return', 'sendReturn')->name('return');
+            Route::post('receive', 'receiveReturn')->name('receive');
+            Route::post('altered', 'sendAltered')->name('altered');
+            Route::post('confirm-alteration', 'confirmAlteration')->name('confirm-alteration');
+            Route::post('withdraw', 'withdraw')->name('withdraw');
+            Route::post('decide', 'decide')->name('decide');
+            Route::post('refund', 'recordRefund')->name('refund');
+        });
     Route::get('account/notifications', [AccountNotificationController::class, 'index'])
         ->name('account.notifications.index');
     Route::post('account/notifications/read', [AccountNotificationController::class, 'markAllRead'])

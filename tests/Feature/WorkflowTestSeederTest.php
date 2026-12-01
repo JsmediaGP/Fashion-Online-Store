@@ -43,6 +43,12 @@ class WorkflowTestSeederTest extends TestCase
             'TEST-PAID' => OrderStatus::Confirmed,
             'TEST-CANCEL-REVIEW' => OrderStatus::Processing,
             'TEST-LATE-PAYMENT' => OrderStatus::Cancelled,
+            'TEST-REPORT' => OrderStatus::Delivered,
+            'TEST-RESPOND' => OrderStatus::Delivered,
+            'TEST-RETURN' => OrderStatus::Delivered,
+            'TEST-DISPUTE' => OrderStatus::Delivered,
+            'TEST-REFUND-DUE' => OrderStatus::Delivered,
+            'TEST-PAYOUT-READY' => OrderStatus::Delivered,
         ], $statuses);
         Notification::assertSentToTimes($shopper, OrderPaymentReminder::class, 1);
         Notification::assertSentToTimes($shopper, UnpaidOrderCancelled::class, 2);
@@ -59,7 +65,7 @@ class WorkflowTestSeederTest extends TestCase
 
         $orderNumbers = $shopper->orders()->pluck('order_number');
 
-        $this->assertCount(9, $orderNumbers);
+        $this->assertCount(15, $orderNumbers);
         foreach ($orderNumbers as $orderNumber) {
             $this->actingAs($shopper)->get(route('account.orders.show', $orderNumber))->assertOk()->assertSee($orderNumber);
         }

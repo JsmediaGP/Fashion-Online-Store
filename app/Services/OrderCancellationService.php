@@ -135,15 +135,7 @@ class OrderCancellationService
                     'resolved_by_user_id' => $administrator->id,
                     'resolved_at' => now(),
                 ]);
-                $refundedTotal = (int) $order->cancellationRequests()
-                    ->where('status', CancellationRequestStatus::Refunded)
-                    ->sum('refund_amount_minor');
-                $collectedTotal = (int) $order->paymentTransactions()
-                    ->where('status', PaymentTransactionStatus::Successful)
-                    ->sum('amount_minor');
-                if ($refundedTotal >= max($collectedTotal, $order->total_minor)) {
-                    $order->update(['payment_status' => PaymentStatus::Refunded]);
-                }
+                $order->refreshRefundStatus();
                 $this->audit->record($administrator, 'cancellation.refunded', $record, ['designer_order' => $designerOrder->reference, 'refund_amount_minor' => $record->refund_amount_minor, 'refund_reference' => $record->refund_reference]);
 
                 return $record->refresh();

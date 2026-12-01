@@ -217,6 +217,17 @@
                     @endif
                 </section>
 
+                @if ($designerOrder->payout_status)
+                    <section class="designer-panel p-6">
+                        <h2 class="designer-section-title !text-xl">Payout</h2>
+                        <p class="mt-3 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">₦{{ number_format($designerOrder->payoutAmountMinor() / 100, 2) }}</p>
+                        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $designerOrder->payout_status->label() }}@if ($designerOrder->payout_status === \App\Enums\PayoutStatus::Holding && $designerOrder->report_window_ends_at) ({{ $designerOrder->report_window_ends_at->format('D, j M, g:i A') }})@endif</p>
+                        @if ($designerOrder->payout_deduction_minor > 0)<p class="mt-2 text-sm text-red-700 dark:text-red-300">₦{{ number_format($designerOrder->payout_deduction_minor / 100, 2) }} deducted for refunds and returns.</p>@endif
+                        @foreach ($designerOrder->issues as $issue)<a href="{{ route('issues.show', $issue) }}" class="mt-3 block text-sm font-bold text-asonex-emerald dark:text-asonex-gold">{{ $issue->reference }} · {{ $issue->status->label() }}</a>@endforeach
+                        <p class="mt-4 text-xs leading-5 text-zinc-500 dark:text-zinc-400">Before marketplace commission, which is not set yet.</p>
+                    </section>
+                @endif
+
                 <section class="rounded-[1.5rem] bg-asonex-charcoal p-6 text-white">
                     <p class="designer-eyebrow">Order progress</p>
                     <div class="mt-5 space-y-4 text-sm">

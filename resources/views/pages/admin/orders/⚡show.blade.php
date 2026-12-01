@@ -21,6 +21,7 @@ new #[Title('Order details')] class extends Component {
             'designerOrders.deliveryQuote',
             'designerOrders.fulfilment',
             'designerOrders.customRequest:id,designer_order_id,reference,status',
+            'issues' => fn ($query) => $query->latest('id'),
             'cancellationRequests' => fn ($query) => $query->with('designerOrder:id,reference')->latest(),
             ...(auth()->user()->can('view-payments') ? ['paymentTransactions' => fn ($query) => $query->latest()] : []),
         ]);
@@ -67,6 +68,7 @@ new #[Title('Order details')] class extends Component {
                         <div><dt class="text-zinc-500 dark:text-zinc-400">Total</dt><dd class="mt-1 font-bold text-asonex-charcoal dark:text-white">{{ $designerOrder->formattedTotal() }}</dd></div>
                         @if ($designerOrder->deliveryQuote)<div><dt class="text-zinc-500 dark:text-zinc-400">Delivery quote</dt><dd class="mt-1 font-bold text-asonex-charcoal dark:text-white">{{ $designerOrder->deliveryQuote->status->label() }}</dd></div>@endif
                         @if ($designerOrder->tracking_reference)<div><dt class="text-zinc-500 dark:text-zinc-400">Tracking</dt><dd class="mt-1 font-bold text-asonex-charcoal dark:text-white">{{ $designerOrder->tracking_reference }}</dd></div>@endif
+                        @if ($designerOrder->payout_status)<div><dt class="text-zinc-500 dark:text-zinc-400">Payout</dt><dd class="mt-1 font-bold text-asonex-charcoal dark:text-white">{{ $designerOrder->payout_status->label() }}</dd></div>@endif
                         @if ($designerOrder->customRequest)<div><dt class="text-zinc-500 dark:text-zinc-400">Custom request</dt><dd class="mt-1 font-bold text-asonex-charcoal dark:text-white">{{ $designerOrder->customRequest->reference }}</dd></div>@endif
                         @foreach (['Confirmed' => $designerOrder->confirmed_at, 'Processing' => $designerOrder->processing_at, 'Dispatched' => $designerOrder->shipped_at, 'Ready for pickup' => $designerOrder->ready_for_pickup_at, 'Delivered' => $designerOrder->delivered_at, 'Cancelled' => $designerOrder->cancelled_at] as $label => $date)
                             @if ($date)<div><dt class="text-zinc-500 dark:text-zinc-400">{{ $label }}</dt><dd class="mt-1 font-bold text-asonex-charcoal dark:text-white">{{ $date->format('d M, g:i A') }}</dd></div>@endif
@@ -109,6 +111,12 @@ new #[Title('Order details')] class extends Component {
                     <div class="flex justify-between gap-3 border-t border-asonex-gold/15 pt-3"><dt class="font-semibold">Total</dt><dd class="font-bold">{{ $order->formattedTotal() }}</dd></div>
                 </dl>
             </section>
+            @if ($order->issues->isNotEmpty())
+                <section class="designer-panel p-5 text-sm sm:p-6">
+                    <h2 class="designer-section-title !text-xl">Problem reports</h2>
+                    @foreach ($order->issues as $issue)<a wire:key="issue-{{ $issue->id }}" href="{{ route('issues.show', $issue) }}" class="mt-3 block font-bold text-asonex-emerald dark:text-asonex-gold">{{ $issue->reference }} · {{ $issue->status->label() }}</a>@endforeach
+                </section>
+            @endif
             @if ($order->cancellationRequests->isNotEmpty())
                 <section class="designer-panel p-5 text-sm sm:p-6">
                     <h2 class="designer-section-title !text-xl">Cancellation cases</h2>

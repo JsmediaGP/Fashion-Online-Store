@@ -70,6 +70,7 @@
                     ['Products', 'Take down listings that break the rules.', 'shopping-bag', route('admin.products.index')],
                     ['Designer reviews', 'Approve, reject or request changes to applications.', 'clipboard-document-check', route('admin.designer-applications.index')],
                     ['Product categories', 'Control how products are organised and browsed.', 'squares-2x2', route('admin.categories.index')],
+                    ['Disputes', 'Decide reported problems and follow refunds.', 'scale', route('issues.index')],
                     ['Cancellations & refunds', 'Decide cancellation requests and record refunds.', 'receipt-refund', route('admin.cancellation-requests.index')],
                     ...($user->can('view-audit-log') ? [['Audit log', 'See who did what, and when.', 'document-magnifying-glass', route('admin.audit-log.index')]] : []),
                 ] as [$label, $description, $icon, $url])

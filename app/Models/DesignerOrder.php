@@ -5,6 +5,9 @@ namespace App\Models;
 use App\Enums\CancellationRequestStatus;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
+use App\Enums\PayoutStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\DesignerOrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,6 +24,9 @@ use Illuminate\Support\Carbon;
  * @property string $reference
  * @property string $designer_brand_name
  * @property OrderStatus $status
+ * @property CarbonImmutable|null $report_window_ends_at
+ * @property PayoutStatus|null $payout_status
+ * @property int $payout_deduction_minor
  * @property FulfilmentMethod $fulfilment_method
  * @property int $subtotal_minor
  * @property int $delivery_fee_minor
@@ -41,7 +47,8 @@ use Illuminate\Support\Carbon;
     'status', 'fulfilment_method', 'subtotal_minor', 'delivery_fee_minor',
     'total_minor', 'pickup_address', 'tracking_reference', 'fulfilment_note',
     'cancellation_reason', 'confirmed_at', 'processing_at', 'shipped_at',
-    'ready_for_pickup_at', 'delivered_at', 'cancelled_at',
+    'ready_for_pickup_at', 'delivered_at', 'cancelled_at', 'report_window_ends_at',
+    'report_reminder_sent_at', 'payout_status', 'payout_eligible_at', 'payout_deduction_minor',
 ])]
 class DesignerOrder extends Model
 {
@@ -59,6 +66,10 @@ class DesignerOrder extends Model
             'ready_for_pickup_at' => 'immutable_datetime',
             'delivered_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
+            'report_window_ends_at' => 'immutable_datetime',
+            'report_reminder_sent_at' => 'immutable_datetime',
+            'payout_status' => PayoutStatus::class,
+            'payout_eligible_at' => 'immutable_datetime',
         ];
     }
 
@@ -108,6 +119,36 @@ class DesignerOrder extends Model
     public function cancellationRequests(): HasMany
     {
         return $this->hasMany(OrderCancellationRequest::class);
+    }
+
+    /** @return HasMany<OrderIssue, $this> */
+    public function issues(): HasMany
+    {
+        return $this->hasMany(OrderIssue::class);
+    }
+
+    /** @return HasOne<OrderIssue, $this> */
+    public function alterationIssue(): HasOne
+    {
+        return $this->hasOne(OrderIssue::class, 'alteration_designer_order_id');
+    }
+
+    public function isCustomWork(): bool
+    {
+        return $this->customRequest()->exists() || $this->alterationIssue()->exists();
+    }
+
+    public function canReportIssue(): bool
+    {
+        return $this->status === OrderStatus::Delivered
+            && $this->report_window_ends_at?->isFuture()
+            && $this->order->payment_status === PaymentStatus::Paid
+            && ! $this->issues()->open()->exists();
+    }
+
+    public function payoutAmountMinor(): int
+    {
+        return max(0, $this->total_minor - (int) $this->payout_deduction_minor);
     }
 
     public function hasPendingCancellation(): bool

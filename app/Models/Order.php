@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\CancellationRequestStatus;
+use App\Enums\IssueRemedy;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\PaymentTransactionStatus;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -85,6 +88,26 @@ class Order extends Model
     public function latestPayment(): HasOne
     {
         return $this->hasOne(PaymentTransaction::class)->latestOfMany();
+    }
+
+    /** @return HasMany<OrderIssue, $this> */
+    public function issues(): HasMany
+    {
+        return $this->hasMany(OrderIssue::class);
+    }
+
+    /**
+     * Mark the payment as refunded once everything collected has been returned.
+     */
+    public function refreshRefundStatus(): void
+    {
+        $refunded = (int) $this->cancellationRequests()->where('status', CancellationRequestStatus::Refunded)->sum('refund_amount_minor')
+            + (int) $this->issues()->whereNotNull('refunded_at')->where('remedy', IssueRemedy::Refund)->sum('refund_amount_minor');
+        $collected = (int) $this->paymentTransactions()->where('status', PaymentTransactionStatus::Successful)->sum('amount_minor');
+
+        if ($refunded >= max($collected, $this->total_minor)) {
+            $this->update(['payment_status' => PaymentStatus::Refunded]);
+        }
     }
 
     public function formattedTotal(): string

@@ -20,4 +20,29 @@ return [
 
     'delivery_quote_hours' => (int) env('MARKETPLACE_DELIVERY_QUOTE_HOURS', 72),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Problem Reports
+    |--------------------------------------------------------------------------
+    |
+    | Customers may report a problem for this many days after delivery. Designer
+    | payout is held until the period ends. The case deadlines limit how long
+    | each party may take before the case moves on by itself.
+    |
+    */
+
+    'report_days' => [
+        'ready_to_wear' => (int) env('MARKETPLACE_REPORT_DAYS', 2),
+        'custom' => (int) env('MARKETPLACE_CUSTOM_REPORT_DAYS', 3),
+    ],
+
+    'issue_deadline_days' => [
+        'awaiting_designer' => 2,
+        'awaiting_return' => 5,
+        'return_in_transit' => 7,
+        'in_alteration' => 7,
+        'alteration_returned' => 3,
+        'awaiting_fee_acceptance' => 3,
+    ],
+
 ];
