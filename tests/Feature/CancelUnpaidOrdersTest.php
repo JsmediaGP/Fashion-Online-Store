@@ -85,7 +85,7 @@ class CancelUnpaidOrdersTest extends TestCase
         Notification::assertSentToTimes($order->user, OrderPaymentReminder::class, 1);
         Notification::assertSentTo($order->user, OrderPaymentReminder::class, fn (OrderPaymentReminder $reminder, array $channels): bool => $channels === ['database', 'mail']
             && $reminder->orderNumber === $order->order_number
-            && $reminder->formattedTotal === '₦90,000.00'
+            && $reminder->formattedTotal === '₦94,500.00'
             && $reminder->hoursRemaining === 6);
         $this->assertSame(OrderStatus::AwaitingPayment, $order->refresh()->status);
     }

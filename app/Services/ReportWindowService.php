@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 class ReportWindowService
 {
+    public function __construct(private DesignerFinanceService $finance) {}
+
     /**
      * Start the report period and hold the designer payout.
      */
@@ -29,6 +31,19 @@ class ReportWindowService
             ->where('status', OrderStatus::Delivered)
             ->whereNull('payout_status')
             ->chunkById(100, fn ($orders) => $orders->each(fn (DesignerOrder $designerOrder) => $this->start($designerOrder)));
+    }
+
+    /**
+     * Settle finished orders that have not been closed in the designer's account.
+     */
+    public function settleFinished(): void
+    {
+        DesignerOrder::query()
+            ->where('status', OrderStatus::Delivered)
+            ->whereIn('payout_status', [PayoutStatus::Eligible, PayoutStatus::NotPayable])
+            ->whereNull('settled_at')
+            ->where('report_window_ends_at', '<=', now())
+            ->chunkById(100, fn ($orders) => $orders->each(fn (DesignerOrder $designerOrder) => $this->refreshPayout($designerOrder)));
     }
 
     public function sendReminders(): int
@@ -86,5 +101,11 @@ class ReportWindowService
             'payout_status' => $status,
             'payout_eligible_at' => $status === PayoutStatus::Eligible ? ($designerOrder->payout_eligible_at ?? now()) : null,
         ]);
+
+        $isClosed = in_array($status, [PayoutStatus::Eligible, PayoutStatus::NotPayable], true);
+
+        if ($isClosed && ! $designerOrder->report_window_ends_at?->isFuture() && $designerOrder->designer_profile_id !== null) {
+            $this->finance->settle($designerOrder, $designerOrder->entitlementMinor());
+        }
     }
 }

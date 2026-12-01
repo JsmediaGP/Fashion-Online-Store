@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $designer_response
  * @property string|null $decision_note
  * @property int|null $refund_amount_minor
+ * @property int $platform_fee_refund_minor
  * @property int|null $alteration_fee_minor
  * @property int $return_cost_minor
  * @property string|null $return_provider
@@ -45,7 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'reference', 'order_id', 'designer_order_id', 'order_item_id', 'opened_by_user_id',
     'decided_by_user_id', 'refunded_by_user_id', 'alteration_designer_order_id', 'reason',
     'remedy', 'responsible_party', 'status', 'description', 'designer_response',
-    'decision_note', 'refund_amount_minor', 'alteration_fee_minor', 'return_cost_minor',
+    'decision_note', 'refund_amount_minor', 'platform_fee_refund_minor', 'alteration_fee_minor', 'return_cost_minor',
     'return_provider', 'return_tracking', 'refund_reference', 'due_at', 'decided_at',
     'refunded_at', 'resolved_at',
 ])]
@@ -132,12 +133,23 @@ class OrderIssue extends Model
      */
     public function reimbursementMinor(): int
     {
-        return $this->responsible_party === IssueParty::Designer ? $this->return_cost_minor : 0;
+        return $this->responsible_party === IssueParty::Designer ? (int) $this->return_cost_minor : 0;
     }
 
-    public function amountDueMinor(): int
+    /**
+     * Get the part of the refund that comes out of the designer's earnings.
+     */
+    public function designerCostMinor(): int
     {
         return ($this->remedy === IssueRemedy::Refund ? (int) $this->refund_amount_minor : 0) + $this->reimbursementMinor();
+    }
+
+    /**
+     * Get everything the customer is owed, including their platform fee.
+     */
+    public function amountDueMinor(): int
+    {
+        return $this->designerCostMinor() + ($this->remedy === IssueRemedy::Refund ? (int) $this->platform_fee_refund_minor : 0);
     }
 
     public static function formatMinor(?int $amount): string

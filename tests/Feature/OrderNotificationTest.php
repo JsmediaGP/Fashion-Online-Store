@@ -46,7 +46,7 @@ class OrderNotificationTest extends TestCase
         $order = $this->placeOrder($variant, 2, FulfilmentMethod::Pickup);
 
         Notification::assertSentTo($order->user, OrderPlaced::class, fn (OrderPlaced $notification): bool => $notification->orderNumber === $order->order_number
-            && $notification->formattedTotal === '₦90,000.00'
+            && $notification->formattedTotal === '₦94,500.00'
             && ! $notification->awaitingDeliveryQuote);
         Notification::assertNothingSentTo($variant->product->designerProfile->user);
     }

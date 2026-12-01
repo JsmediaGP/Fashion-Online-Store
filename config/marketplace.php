@@ -45,4 +45,49 @@ return [
         'awaiting_fee_acceptance' => 3,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Platform Fee and Designer Payouts
+    |--------------------------------------------------------------------------
+    |
+    | Customers pay the platform fee once per checkout. Designers receive part
+    | of a custom order upfront and the rest after the report period. Amounts
+    | are in kobo. Transfers are simulated unless the driver is "paystack".
+    |
+    */
+
+    'platform_fee' => [
+        'percent' => (float) env('MARKETPLACE_FEE_PERCENT', 5),
+        'minimum_minor' => (int) env('MARKETPLACE_FEE_MINIMUM', 50000),
+        'maximum_minor' => (int) env('MARKETPLACE_FEE_MAXIMUM', 500000),
+    ],
+
+    'advance' => [
+        'percent' => 40,
+        'reduced_percent' => 20,
+        'trusted_after_orders' => 3,
+        'maximum_minor' => 10000000,
+    ],
+
+    'transfer_driver' => env('MARKETPLACE_TRANSFER_DRIVER', 'simulated'),
+
+    'banks' => [
+        '044' => 'Access Bank',
+        '070' => 'Fidelity Bank',
+        '011' => 'First Bank of Nigeria',
+        '214' => 'First City Monument Bank',
+        '058' => 'Guaranty Trust Bank',
+        '50211' => 'Kuda Bank',
+        '50515' => 'Moniepoint MFB',
+        '999992' => 'OPay',
+        '999991' => 'PalmPay',
+        '076' => 'Polaris Bank',
+        '221' => 'Stanbic IBTC Bank',
+        '232' => 'Sterling Bank',
+        '032' => 'Union Bank of Nigeria',
+        '033' => 'United Bank For Africa',
+        '035' => 'Wema Bank',
+        '057' => 'Zenith Bank',
+    ],
+
 ];

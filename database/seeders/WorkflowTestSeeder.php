@@ -6,9 +6,12 @@ use App\Enums\AccountStatus;
 use App\Enums\CancellationEligibility;
 use App\Enums\CancellationRequester;
 use App\Enums\CancellationRequestStatus;
+use App\Enums\CustomRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
 use App\Enums\DesignerApplicationStatus;
+use App\Enums\FabricSource;
 use App\Enums\FulfilmentMethod;
+use App\Enums\IdentityDocument;
 use App\Enums\IssueParty;
 use App\Enums\IssueReason;
 use App\Enums\IssueRemedy;
@@ -16,7 +19,9 @@ use App\Enums\IssueStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
+use App\Enums\PayoutAccountStatus;
 use App\Enums\UserRole;
+use App\Models\CustomRequest;
 use App\Models\DesignerApplication;
 use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
@@ -28,6 +33,7 @@ use App\Notifications\DeliveryPricingNeeded;
 use App\Notifications\DesignerOrderPaid;
 use App\Notifications\OrderPlaced;
 use App\Notifications\PaymentConfirmed;
+use App\Services\PlatformFee;
 use App\Services\ReportWindowService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -35,6 +41,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Accounts and orders placed at the exact point where each workflow can be tested.
@@ -53,6 +60,7 @@ class WorkflowTestSeeder extends Seeder
             $this->orders($shopper);
             $this->notifications($shopper);
             $this->issues($shopper);
+            $this->payouts($shopper);
         });
     }
 
@@ -137,6 +145,57 @@ class WorkflowTestSeeder extends Seeder
 
         $latePayment = $this->paid($this->order($shopper, 'TEST-LATE-PAYMENT', OrderStatus::Cancelled, $now->subDays(2), [[$second, FulfilmentMethod::Pickup]]));
         $this->cancellation($latePayment, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.');
+    }
+
+    private function payouts(User $shopper): void
+    {
+        $designers = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->get();
+        [$first, $second] = [$designers->firstOrFail(), $designers->skip(1)->firstOrFail()];
+
+        $this->payoutAccount($first, '0123456789', PayoutAccountStatus::Verified);
+        $this->payoutAccount($second, '9876543210', PayoutAccountStatus::Pending);
+
+        $order = $this->paid($this->order($shopper, 'TEST-CUSTOM-START', OrderStatus::Confirmed, CarbonImmutable::now()->subHours(2), [[$first, FulfilmentMethod::Pickup]]));
+        $designerOrder = $order->designerOrders()->firstOrFail();
+
+        CustomRequest::query()->create([
+            'user_id' => $shopper->id,
+            'designer_profile_id' => $first->id,
+            'designer_order_id' => $designerOrder->id,
+            'reference' => 'TEST-CUSTOM-REQUEST',
+            'status' => CustomRequestStatus::Confirmed,
+            'outfit_type' => 'Embroidered kaftan',
+            'description' => 'A fitted kaftan with gold neckline embroidery for a naming ceremony.',
+            'desired_date' => now()->addWeeks(4),
+            'fabric_source' => FabricSource::Designer,
+            'quantity' => 1,
+            'fulfilment_method' => FulfilmentMethod::Pickup,
+            'contact_name' => $shopper->name,
+            'contact_email' => $shopper->email,
+            'contact_phone' => (string) $shopper->phone,
+            'measurement_snapshot' => ['unit' => 'inches', 'measurements' => ['chest' => 38, 'waist' => 32, 'sleeve' => 24]],
+            'submitted_at' => now()->subDays(3),
+        ]);
+    }
+
+    private function payoutAccount(DesignerProfile $designer, string $number, PayoutAccountStatus $status): void
+    {
+        $path = "payout-accounts/{$designer->id}/demo-id.txt";
+        Storage::disk('local')->put($path, 'Demo identity document. Not a real ID.');
+
+        $designer->payoutAccount()->create([
+            'bank_code' => '058',
+            'bank_name' => 'Guaranty Trust Bank',
+            'account_number' => $number,
+            'account_last_four' => substr($number, -4),
+            'account_name' => str((string) $designer->user?->name)->upper()->toString(),
+            'identity_document' => IdentityDocument::NationalId,
+            'document_path' => $path,
+            'document_original_name' => 'demo-id.txt',
+            'document_mime' => 'text/plain',
+            'status' => $status,
+            'recipient_code' => $status === PayoutAccountStatus::Verified ? 'SIM_RCP_DEMO' : null,
+        ]);
     }
 
     private function issues(User $shopper): void
@@ -226,7 +285,8 @@ class WorkflowTestSeeder extends Seeder
         }
 
         $subtotal = (int) $order->designerOrders()->sum('subtotal_minor');
-        $order->update(['subtotal_minor' => $subtotal, 'total_minor' => $subtotal]);
+        $platformFee = app(PlatformFee::class)->calculate($subtotal);
+        $order->update(['subtotal_minor' => $subtotal, 'platform_fee_minor' => $platformFee, 'total_minor' => $subtotal + $platformFee]);
 
         return $order;
     }

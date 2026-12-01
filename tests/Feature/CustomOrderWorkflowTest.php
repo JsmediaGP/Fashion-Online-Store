@@ -108,7 +108,8 @@ class CustomOrderWorkflowTest extends TestCase
         $order = Order::query()->sole();
         $response->assertRedirect(route('account.orders.show', $order->order_number));
         $this->assertSame(OrderStatus::AwaitingPayment, $order->status);
-        $this->assertSame(10000000, $order->total_minor);
+        $this->assertSame(500000, $order->platform_fee_minor);
+        $this->assertSame(10500000, $order->total_minor);
         $this->assertSame(CustomRequestStatus::AwaitingPayment, $customRequest->refresh()->status);
         $this->assertNotNull($customRequest->designer_order_id);
         $this->assertDatabaseHas('order_items', ['sku' => $customRequest->reference, 'line_total_minor' => 10000000]);

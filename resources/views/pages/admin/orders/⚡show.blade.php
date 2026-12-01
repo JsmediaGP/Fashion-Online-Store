@@ -108,6 +108,7 @@ new #[Title('Order details')] class extends Component {
                 <dl class="mt-4 space-y-3">
                     <div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Items</dt><dd class="font-semibold">₦{{ number_format($order->subtotal_minor / 100, 2) }}</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Delivery</dt><dd class="font-semibold">₦{{ number_format($order->delivery_fee_minor / 100, 2) }}</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-zinc-500 dark:text-zinc-400">Platform fee</dt><dd class="font-semibold">₦{{ number_format($order->platform_fee_minor / 100, 2) }}</dd></div>
                     <div class="flex justify-between gap-3 border-t border-asonex-gold/15 pt-3"><dt class="font-semibold">Total</dt><dd class="font-bold">{{ $order->formattedTotal() }}</dd></div>
                 </dl>
             </section>

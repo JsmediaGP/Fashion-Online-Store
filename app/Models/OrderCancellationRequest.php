@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string $reason
  * @property string|null $resolution_note
  * @property int|null $refund_amount_minor
+ * @property int $platform_fee_refund_minor
  * @property string|null $refund_reference
  * @property Carbon|null $reviewed_at
  * @property Carbon|null $resolved_at
@@ -31,6 +32,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'order_id', 'designer_order_id', 'requested_by_user_id', 'reviewed_by_user_id', 'resolved_by_user_id',
     'requester', 'status', 'eligibility', 'reason', 'resolution_note', 'refund_amount_minor',
+    'platform_fee_refund_minor',
     'refund_reference', 'reviewed_at', 'resolved_at',
 ])]
 class OrderCancellationRequest extends Model
@@ -83,6 +85,6 @@ class OrderCancellationRequest extends Model
     {
         return $this->refund_amount_minor === null
             ? null
-            : '₦'.number_format($this->refund_amount_minor / 100, 2);
+            : '₦'.number_format(($this->refund_amount_minor + (int) $this->platform_fee_refund_minor) / 100, 2);
     }
 }

@@ -20,6 +20,7 @@ class ProcessOrderIssues extends Command
         $reportWindows->startMissing();
         $reminded = $reportWindows->sendReminders();
         $closed = $reportWindows->closeExpired();
+        $reportWindows->settleFinished();
         $overdue = $issues->processOverdue();
 
         $this->components->info("Sent {$reminded} reminders, closed {$closed} report periods and updated {$overdue} overdue cases.");

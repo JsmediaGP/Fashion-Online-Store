@@ -34,6 +34,7 @@ class OrderIssueService
     public function __construct(
         private ReportWindowService $reportWindows,
         private AuditLogger $audit,
+        private PlatformFee $platformFee,
     ) {}
 
     /**
@@ -88,6 +89,7 @@ class OrderIssueService
                 'due_at' => $this->dueAt(IssueStatus::AwaitingDesigner),
             ]);
             $issue->update(['refund_amount_minor' => $remedy === IssueRemedy::Refund ? $this->defaultRefund($issue) : null]);
+            $issue->update(['platform_fee_refund_minor' => $this->feeRefund($issue)]);
 
             foreach ($photos as $photo) {
                 $store($issue, $photo, $customer, 'evidence');
@@ -311,18 +313,19 @@ class OrderIssueService
             $issue->save();
 
             $designerOrder = DesignerOrder::query()->findOrFail($issue->designer_order_id);
-            $designerOrder->update(['payout_deduction_minor' => (int) $designerOrder->payout_deduction_minor + $issue->amountDueMinor()]);
+            $designerOrder->update(['payout_deduction_minor' => (int) $designerOrder->payout_deduction_minor + $issue->designerCostMinor()]);
             $this->finish($issue, IssueStatus::Resolved);
             Order::query()->lockForUpdate()->findOrFail($issue->order_id)->refreshRefundStatus();
             $this->audit->record($administrator, 'order_issue.refunded', $issue, [
                 'refund_amount_minor' => $issue->remedy === IssueRemedy::Refund ? $issue->refund_amount_minor : 0,
+                'platform_fee_refund_minor' => $issue->platform_fee_refund_minor,
                 'return_cost_minor' => $issue->reimbursementMinor(),
                 'refund_reference' => $issue->refund_reference,
             ]);
         });
 
         $this->notifyCustomer($issue, 'Your refund has been sent', OrderIssue::formatMinor($issue->amountDueMinor())." was sent for case {$issue->reference}.");
-        $this->notifyDesigner($issue, 'A refund was completed', OrderIssue::formatMinor($issue->amountDueMinor()).' was deducted from this order\'s payout.');
+        $this->notifyDesigner($issue, 'A refund was completed', OrderIssue::formatMinor($issue->designerCostMinor()).' was deducted from this order\'s payout.');
 
         return $issue;
     }
@@ -419,6 +422,7 @@ class OrderIssueService
                 throw ValidationException::withMessages(['refund_amount' => 'The refund must be between ₦0.01 and '.OrderIssue::formatMinor($refundable).'.']);
             }
 
+            $issue->platform_fee_refund_minor = $this->feeRefund($issue);
             $alreadyReturned = $issue->return_tracking !== null;
             $this->moveTo($issue, $requiresReturn && ! $alreadyReturned ? IssueStatus::AwaitingReturn : IssueStatus::RefundPending);
 
@@ -534,6 +538,18 @@ class OrderIssueService
         }
 
         return min($amount, $this->refundableMinor($issue));
+    }
+
+    /**
+     * Return the customer's platform fee for the refunded items unless they changed their mind.
+     */
+    private function feeRefund(OrderIssue $issue): int
+    {
+        if ($issue->remedy !== IssueRemedy::Refund || $issue->responsible_party !== IssueParty::Designer) {
+            return 0;
+        }
+
+        return $this->platformFee->shareFor($issue->designerOrder, min((int) $issue->refund_amount_minor, $issue->designerOrder->subtotal_minor));
     }
 
     private function returnStock(OrderIssue $issue): void

@@ -30,6 +30,10 @@ class DesignerOrderStatusController extends Controller
         $nextStatus = OrderStatus::from($request->string('status')->toString());
         $data = $request->safe()->only(['tracking_reference', 'fulfilment_note', 'cancellation_reason']);
 
+        if ($nextStatus === OrderStatus::Processing && $order->customRequest !== null) {
+            $request->validate(['measurements_confirmed' => ['accepted']], ['measurements_confirmed.accepted' => 'Confirm the measurements before starting work.']);
+        }
+
         if ($nextStatus === OrderStatus::Cancelled) {
             $cancellations->cancelByDesigner($order, $user, (string) $data['cancellation_reason']);
         } elseif ($nextStatus === OrderStatus::ReadyForPickup) {

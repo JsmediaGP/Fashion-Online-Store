@@ -20,10 +20,12 @@ use App\Http\Controllers\DesignerCustomQuoteController;
 use App\Http\Controllers\DesignerCustomRequestController;
 use App\Http\Controllers\DesignerDeliveryConfirmationController;
 use App\Http\Controllers\DesignerDeliveryQuoteController;
+use App\Http\Controllers\DesignerEarningsController;
 use App\Http\Controllers\DesignerFittingAppointmentController;
 use App\Http\Controllers\DesignerOrderController;
 use App\Http\Controllers\DesignerOrderDispatchController;
 use App\Http\Controllers\DesignerOrderStatusController;
+use App\Http\Controllers\DesignerPayoutAccountController;
 use App\Http\Controllers\DesignerProductionUpdateController;
 use App\Http\Controllers\DesignerReviewController;
 use App\Http\Controllers\DesignerStorefrontController;
@@ -35,6 +37,7 @@ use App\Http\Controllers\OrderIssueAttachmentController;
 use App\Http\Controllers\OrderIssueController;
 use App\Http\Controllers\OrderPaymentVerificationController;
 use App\Http\Controllers\PaymentInitiationController;
+use App\Http\Controllers\PayoutAccountDocumentController;
 use App\Http\Controllers\PaystackCallbackController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\ProductController;
@@ -151,6 +154,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::livewire('designer/products/{product}/edit', 'pages::designer.products.form')
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.products.edit');
+    Route::middleware(EnsureUserIsDesigner::class)->group(function (): void {
+        Route::get('designer/earnings', DesignerEarningsController::class)->name('designer.earnings');
+        Route::get('designer/payout-account', [DesignerPayoutAccountController::class, 'edit'])->name('designer.payout-account');
+        Route::put('designer/payout-account', [DesignerPayoutAccountController::class, 'update'])
+            ->middleware('throttle:5,1')
+            ->name('designer.payout-account.update');
+    });
+    Route::get('payout-accounts/{account}/document', PayoutAccountDocumentController::class)->name('payout-accounts.document');
     Route::get('designer/orders', [DesignerOrderController::class, 'index'])
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.index');
@@ -206,6 +217,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::livewire('payments', 'pages::admin.payments.index')
                 ->middleware('can:view-payments')
                 ->name('payments.index');
+            Route::livewire('payouts', 'pages::admin.payouts.index')
+                ->middleware('can:manage-payouts')
+                ->name('payouts.index');
             Route::livewire('products', 'pages::admin.products.index')
                 ->name('products.index');
             Route::livewire('audit-log', 'pages::admin.audit-log.index')

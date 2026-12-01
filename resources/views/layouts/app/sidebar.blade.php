@@ -60,6 +60,9 @@
                             <flux:sidebar.item icon="credit-card" :href="route('admin.payments.index')" :current="request()->routeIs('admin.payments.*')" wire:navigate>
                                 {{ __('Payments') }}
                             </flux:sidebar.item>
+                            <flux:sidebar.item icon="banknotes" :href="route('admin.payouts.index')" :current="request()->routeIs('admin.payouts.*')" wire:navigate>
+                                {{ __('Payouts') }}
+                            </flux:sidebar.item>
                         @endcan
                         <flux:sidebar.item icon="shopping-bag" :href="route('admin.products.index')" :current="request()->routeIs('admin.products.*')" wire:navigate>
                             {{ __('Products') }}
@@ -87,6 +90,9 @@
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('designer.orders.index')" :current="request()->routeIs('designer.orders.*')" wire:navigate>
                             {{ __('Orders') }}
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="banknotes" :href="route('designer.earnings')" :current="request()->routeIs('designer.earnings', 'designer.payout-account')" wire:navigate>
+                            {{ __('Earnings') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="arrow-uturn-left" :href="route('issues.index')" :current="request()->routeIs('issues.*')">
                             {{ __('Returns & problems') }}

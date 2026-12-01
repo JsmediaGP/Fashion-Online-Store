@@ -3,12 +3,15 @@
 namespace App\Providers;
 
 use App\Contracts\PaymentGateway;
+use App\Contracts\TransferGateway;
 use App\Enums\UserRole;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
 use App\Http\Middleware\EnsureUserIsDesigner;
 use App\Models\User;
 use App\Payments\PaystackGateway;
+use App\Payments\PaystackTransferGateway;
+use App\Payments\SimulatedTransferGateway;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(PaymentGateway::class, PaystackGateway::class);
+        $this->app->bind(TransferGateway::class, fn () => config('marketplace.transfer_driver') === 'paystack'
+            ? new PaystackTransferGateway
+            : new SimulatedTransferGateway);
     }
 
     /**
@@ -37,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('review-designer-applications', fn (User $user): bool => $user->canReviewDesignerApplications());
         Gate::define('moderate-products', fn (User $user): bool => $user->canReviewDesignerApplications());
 
-        foreach (['manage-users', 'view-payments', 'record-refunds', 'view-audit-log'] as $ability) {
+        foreach (['manage-users', 'view-payments', 'record-refunds', 'view-audit-log', 'manage-payouts'] as $ability) {
             Gate::define($ability, fn (User $user): bool => $user->role === UserRole::Administrator);
         }
 

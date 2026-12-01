@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * @property int $id
@@ -91,5 +92,23 @@ class DesignerProfile extends Model
     public function customRequests(): HasMany
     {
         return $this->hasMany(CustomRequest::class);
+    }
+
+    /** @return HasOne<DesignerPayoutAccount, $this> */
+    public function payoutAccount(): HasOne
+    {
+        return $this->hasOne(DesignerPayoutAccount::class);
+    }
+
+    /** @return HasMany<DesignerPayout, $this> */
+    public function payouts(): HasMany
+    {
+        return $this->hasMany(DesignerPayout::class);
+    }
+
+    /** @return HasMany<DesignerLedgerEntry, $this> */
+    public function ledgerEntries(): HasMany
+    {
+        return $this->hasMany(DesignerLedgerEntry::class);
     }
 }
