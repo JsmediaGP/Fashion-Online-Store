@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * @property int $id
  * @property int|null $user_id
+ * @property string|null $policy_version
  * @property string $order_number
  * @property OrderStatus $status
  * @property PaymentStatus $payment_status
@@ -41,7 +42,7 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon|null $payment_reminder_sent_at
  */
 #[Fillable([
-    'user_id', 'order_number', 'status', 'payment_status', 'currency',
+    'user_id', 'policy_version', 'order_number', 'status', 'payment_status', 'currency',
     'subtotal_minor', 'delivery_fee_minor', 'platform_fee_minor', 'total_minor', 'contact_name',
     'contact_email', 'contact_phone', 'address_line_one', 'address_line_two',
     'city', 'state', 'delivery_instructions', 'customer_note', 'placed_at',

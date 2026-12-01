@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Http\Requests\PlaceOrderRequest;
 use App\Models\CartItem;
 use App\Models\User;
+use App\Services\AddressBook;
 use App\Services\AuthenticationRedirector;
 use App\Services\CartService;
 use App\Services\OrderService;
@@ -45,14 +46,19 @@ class CheckoutController extends Controller
             'subtotalMinor' => $subtotalMinor,
             'platformFeeMinor' => $platformFee->calculate($subtotalMinor),
             'states' => NigeriaState::cases(),
+            'addresses' => $user->deliveryAddresses()->ordered()->get(),
         ]);
     }
 
-    public function store(PlaceOrderRequest $request, OrderService $orders): RedirectResponse
+    public function store(PlaceOrderRequest $request, OrderService $orders, AddressBook $addresses): RedirectResponse
     {
         /** @var User $user */
         $user = $request->user();
         $order = $orders->place($user, $request->validated());
+
+        if ($request->boolean('save_address')) {
+            $addresses->remember($user, $request->validated());
+        }
 
         $message = $order->status === OrderStatus::AwaitingDeliveryQuote
             ? 'Your order was created. The designer will send the delivery quote before payment.'

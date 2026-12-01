@@ -44,6 +44,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property array{unit: string, measurements: array<string, float|int|string|null>, notes?: string|null} $measurement_snapshot
  * @property CarbonImmutable|null $submitted_at
  * @property CarbonImmutable|null $deadline_reminder_sent_at
+ * @property CarbonImmutable|null $status_changed_at
+ * @property CarbonImmutable|null $attention_reminder_sent_at
+ * @property CarbonImmutable $created_at
+ * @property-read CustomQuote|null $acceptedQuote
  * @property-read User $user
  * @property-read DesignerProfile $designerProfile
  * @property-read MeasurementProfile|null $measurementProfile
@@ -55,13 +59,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'fabric_details', 'quantity', 'budget_min_minor', 'budget_max_minor', 'fulfilment_method', 'contact_name',
     'contact_email', 'contact_phone', 'address_line_one', 'address_line_two', 'city', 'state',
     'delivery_instructions', 'customer_note', 'measurement_snapshot', 'submitted_at', 'quoted_at',
-    'accepted_at', 'declined_at', 'deadline_reminder_sent_at',
+    'accepted_at', 'declined_at', 'deadline_reminder_sent_at', 'status_changed_at', 'attention_reminder_sent_at',
 ])]
 #[Hidden(['measurement_snapshot'])]
 class CustomRequest extends Model
 {
     /** @use HasFactory<CustomRequestFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $customRequest): void {
+            if ($customRequest->isDirty('status') && ! $customRequest->isDirty('status_changed_at')) {
+                $customRequest->status_changed_at = CarbonImmutable::now();
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -76,6 +89,8 @@ class CustomRequest extends Model
             'accepted_at' => 'immutable_datetime',
             'declined_at' => 'immutable_datetime',
             'deadline_reminder_sent_at' => 'immutable_datetime',
+            'status_changed_at' => 'immutable_datetime',
+            'attention_reminder_sent_at' => 'immutable_datetime',
         ];
     }
 
@@ -137,6 +152,14 @@ class CustomRequest extends Model
     public function fittingAppointments(): HasMany
     {
         return $this->hasMany(FittingAppointment::class);
+    }
+
+    /**
+     * The promised completion date, or the date the customer asked for.
+     */
+    public function dueDate(): ?CarbonImmutable
+    {
+        return $this->acceptedQuote->expected_completion_date ?? $this->desired_date;
     }
 
     public function formattedBudget(): ?string

@@ -36,7 +36,7 @@ class ShopController extends Controller
             ->when($filters['color'] !== '', fn (Builder $query) => $query->whereHas('variants', fn (Builder $query) => $query->where('is_active', true)->where('color_name', $filters['color'])))
             ->when($filters['min_price'] !== null, fn (Builder $query) => $query->where('price_minor', '>=', $filters['min_price'] * 100))
             ->when($filters['max_price'] !== null, fn (Builder $query) => $query->where('price_minor', '<=', $filters['max_price'] * 100))
-            ->when($filters['in_stock'], fn (Builder $query) => $query->where(function (Builder $query): void {
+            ->when($filters['in_stock'], fn (Builder $query) => $query->whereHas('designerProfile', fn (Builder $query) => $query->where('is_accepting_orders', true))->where(function (Builder $query): void {
                 $query->where('type', ProductType::MadeToOrder)
                     ->orWhereHas('variants', fn (Builder $query) => $query->where('is_active', true)->where('stock_quantity', '>', 0));
             }));

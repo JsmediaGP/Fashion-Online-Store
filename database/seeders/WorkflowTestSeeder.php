@@ -20,6 +20,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
 use App\Enums\UserRole;
+use App\Models\CustomQuote;
 use App\Models\CustomRequest;
 use App\Models\DesignerApplication;
 use App\Models\DesignerOrder;
@@ -59,6 +60,9 @@ class WorkflowTestSeeder extends Seeder
             $this->notifications($shopper);
             $this->issues($shopper);
             $this->payouts($shopper);
+            $this->addresses($shopper);
+            $this->availability();
+            $this->customOrdersNeedingAttention();
         });
     }
 
@@ -70,6 +74,31 @@ class WorkflowTestSeeder extends Seeder
         $this->user('New Shopper', 'new@fashionhub.test', $password);
 
         return $this->user('Order Test Shopper', 'orders@fashionhub.test', $password);
+    }
+
+    private function addresses(User $shopper): void
+    {
+        $shopper->deliveryAddresses()->createMany([
+            ['label' => 'Home', 'contact_name' => $shopper->name, 'contact_phone' => '+2348070000001', 'address_line_one' => '24 Test Crescent', 'city' => 'Ile-Ife', 'state' => 'Osun', 'is_default' => true],
+            ['label' => 'Office', 'contact_name' => $shopper->name, 'contact_phone' => '+2348070000001', 'address_line_one' => '8 Marina Road', 'address_line_two' => 'Third floor', 'city' => 'Lagos Island', 'state' => 'Lagos', 'delivery_instructions' => 'Leave with reception.'],
+        ]);
+    }
+
+    private function availability(): void
+    {
+        DesignerProfile::query()->where('slug', 'demo-oma-textile-house')->update(['away_from' => today()->subDay(), 'away_until' => today()->addDays(6), 'availability_note' => 'Attending a fabric fair in Aba.']);
+        DesignerProfile::query()->where('slug', 'demo-kora-atelier')->update(['is_accepting_orders' => false, 'availability_note' => 'Finishing wedding season orders.']);
+        DesignerProfile::query()->where('slug', 'demo-ara-studio')->update(['custom_order_limit' => 1]);
+    }
+
+    private function customOrdersNeedingAttention(): void
+    {
+        CustomRequest::query()->whereNull('status_changed_at')->update(['status_changed_at' => now()]);
+
+        CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0001')->update(['status_changed_at' => now()->subDays(4)]);
+        CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0002')->update(['status_changed_at' => now()->subDays(6)]);
+        CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0014')->update(['desired_date' => today()->subDays(2), 'status_changed_at' => now()->subDays(9)]);
+        CustomQuote::query()->whereRelation('customRequest', 'reference', 'ASX-DEMO-CUS-0014')->update(['expected_completion_date' => today()->subDays(2)]);
     }
 
     /** @param array<string, mixed> $attributes */
