@@ -157,7 +157,7 @@ class PaymentService
                 'status' => $transactionStatus,
                 'provider_transaction_id' => $verification->providerTransactionId,
                 'gateway_response' => $verification->gatewayResponse,
-                'paid_at' => $transactionStatus === PaymentTransactionStatus::Successful ? ($verification->paidAt ?? now()) : null,
+                'paid_at' => $transactionStatus === PaymentTransactionStatus::Successful ? ($verification->paidAt?->setTimezone((string) config('app.timezone')) ?? now()) : null,
                 'verified_at' => now(),
                 'failure_message' => $transactionStatus === PaymentTransactionStatus::Failed ? ($verification->gatewayResponse ?? 'Payment failed.') : null,
             ]);

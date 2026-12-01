@@ -261,6 +261,7 @@ class PaymentWorkflowTest extends TestCase
         $this->assertSame(PaymentStatus::Paid, $order->refresh()->payment_status);
         $this->assertSame(OrderStatus::Confirmed, $order->status);
         $this->assertSame(PaymentTransactionStatus::Successful, $payment->refresh()->status);
+        $this->assertSame('2026-11-27 11:30:00', $payment->paid_at?->format('Y-m-d H:i:s'));
         $this->assertSame(OrderStatus::Confirmed, $designerOrder->refresh()->status);
         $this->assertSame('2026-11-27 11:00:00', $designerOrder->confirmed_at?->format('Y-m-d H:i:s'));
     }
