@@ -54,6 +54,7 @@
                 @php
                     $badge = match ($product->status) {
                         \App\Enums\ProductStatus::Published => 'bg-asonex-emerald text-white',
+                        \App\Enums\ProductStatus::TakenDown => 'bg-red-100 text-red-800',
                         \App\Enums\ProductStatus::Archived => 'bg-asonex-charcoal/80 text-white',
                         default => 'bg-asonex-ivory text-asonex-wine ring-1 ring-asonex-gold/25',
                     };
@@ -66,13 +67,16 @@
                             <div class="flex size-full items-center justify-center text-sm text-zinc-400">No product image</div>
                         @endif
                         <span class="absolute left-3 top-3 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm {{ $badge }}">{{ $product->status->label() }}</span>
+                        @if ($product->status->canBeEdited())
                         <a href="{{ route('designer.products.edit', $product) }}" class="absolute bottom-3 right-3 flex size-10 items-center justify-center rounded-full bg-white text-asonex-emerald shadow-lg transition hover:bg-asonex-gold hover:text-asonex-charcoal" aria-label="Edit {{ $product->name }}" wire:navigate><flux:icon.pencil-square class="size-4" /></a>
+                        @endif
                     </div>
                     <div class="p-5">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-[0.12em] text-asonex-wine dark:text-asonex-gold">{{ $product->category->name }}</p>
                             <h2 class="mt-1.5 truncate font-display text-xl font-semibold text-asonex-charcoal dark:text-white">{{ $product->name }}</h2>
                         </div>
+                        @if ($product->takedown_reason)<p class="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">Taken down: {{ $product->takedown_reason }}</p>@endif
                         <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                             @if ((int) $product->reviews_count > 0)
                                 <span class="font-semibold text-asonex-gold">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
@@ -85,7 +89,9 @@
                         </div>
                         <div class="mt-5 flex items-end justify-between gap-4 border-t border-asonex-gold/15 pt-4">
                             <div><span class="text-lg font-bold text-asonex-charcoal dark:text-white">{{ $product->formattedPriceRange() }}</span>@if ($product->type === \App\Enums\ProductType::ReadyToWear)<span class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">{{ $product->totalStock() }} units · {{ $product->variants->count() }} variants</span>@endif</div>
+                        @if ($product->status->canBeEdited())
                             <a href="{{ route('designer.products.edit', $product) }}" class="shrink-0 text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>{{ $product->status === \App\Enums\ProductStatus::Draft ? 'Continue draft' : 'Edit' }}</a>
+                        @endif
                         </div>
                     </div>
                 </article>

@@ -49,6 +49,7 @@ new #[Title('Products')] class extends Component
             'draft' => (int) ($counts[ProductStatus::Draft->value] ?? 0),
             'published' => (int) ($counts[ProductStatus::Published->value] ?? 0),
             'archived' => (int) ($counts[ProductStatus::Archived->value] ?? 0),
+            'taken_down' => (int) ($counts[ProductStatus::TakenDown->value] ?? 0),
         ];
     }
 
@@ -60,12 +61,13 @@ new #[Title('Products')] class extends Component
             'draft' => 'Drafts',
             'published' => 'Published',
             'archived' => 'Archived',
+            'taken_down' => 'Taken down',
         ];
     }
 
     private function normaliseStatus(): void
     {
-        if (! in_array($this->status, ['all', 'draft', 'published', 'archived'], true)) {
+        if (! in_array($this->status, ['all', 'draft', 'published', 'archived', 'taken_down'], true)) {
             $this->status = 'all';
         }
     }

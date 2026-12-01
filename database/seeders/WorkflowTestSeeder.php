@@ -18,11 +18,17 @@ use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\User;
+use App\Notifications\CustomRequestUpdated;
+use App\Notifications\DeliveryPricingNeeded;
+use App\Notifications\DesignerOrderPaid;
+use App\Notifications\OrderPlaced;
+use App\Notifications\PaymentConfirmed;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Accounts and orders placed at the exact point where each workflow can be tested.
@@ -39,6 +45,7 @@ class WorkflowTestSeeder extends Seeder
             $shopper = $this->accounts($password);
             $this->applications($password);
             $this->orders($shopper);
+            $this->notifications($shopper);
         });
     }
 
@@ -123,6 +130,21 @@ class WorkflowTestSeeder extends Seeder
 
         $latePayment = $this->paid($this->order($shopper, 'TEST-LATE-PAYMENT', OrderStatus::Cancelled, $now->subDays(2), [[$second, FulfilmentMethod::Pickup]]));
         $this->cancellation($latePayment, CancellationRequester::System, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, 'Payment was received after this order had been cancelled.');
+    }
+
+    private function notifications(User $shopper): void
+    {
+        $designer = DesignerProfile::query()->where('slug', 'like', 'demo-%')->orderBy('id')->firstOrFail()->user;
+        $administrator = User::query()->where('email', 'admin@fashionhub.test')->firstOrFail();
+
+        $paid = $shopper->orders()->where('order_number', 'TEST-PAID')->firstOrFail();
+        $unpaid = $shopper->orders()->where('order_number', 'TEST-TWO-DESIGNERS')->firstOrFail();
+
+        Notification::sendNow($shopper, new PaymentConfirmed($paid->order_number, $paid->formattedTotal()), ['database']);
+        Notification::sendNow($shopper, new OrderPlaced($unpaid->order_number, $unpaid->formattedTotal(), false), ['database']);
+        Notification::sendNow($designer, new DesignerOrderPaid('TEST-PAID-01', $paid->formattedTotal()), ['database']);
+        Notification::sendNow($designer, new DeliveryPricingNeeded('TEST-PRICE-DELIVERY-01'), ['database']);
+        Notification::sendNow($administrator, new CustomRequestUpdated('Designer application to review', 'Ngozi Couture submitted a designer application.', route('admin.designer-applications.index')), ['database']);
     }
 
     /** @param list<array{DesignerProfile, FulfilmentMethod}> $parts */

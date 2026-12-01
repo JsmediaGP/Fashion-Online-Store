@@ -9,6 +9,8 @@ use App\Enums\OrderStatus;
 use App\Models\DeliveryQuote;
 use App\Models\DesignerOrder;
 use App\Models\Order;
+use App\Notifications\CustomRequestUpdated;
+use App\Notifications\DeliveryQuoteReady;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +22,7 @@ class DeliveryQuoteService
     /** @param array<string, mixed> $data */
     public function submit(DeliveryQuote $quote, array $data): DeliveryQuote
     {
-        return DB::transaction(function () use ($quote, $data): DeliveryQuote {
+        $submittedQuote = DB::transaction(function () use ($quote, $data): DeliveryQuote {
             $lockedQuote = DeliveryQuote::query()->lockForUpdate()->findOrFail($quote->id);
 
             if ($lockedQuote->status === DeliveryQuoteStatus::Accepted) {
@@ -65,13 +67,19 @@ class DeliveryQuoteService
 
             return $lockedQuote->refresh();
         });
+
+        $designerOrder = $submittedQuote->designerOrder()->with('order.user')->firstOrFail();
+        $designerOrder->order->user?->notify(new DeliveryQuoteReady($designerOrder->order->order_number, $designerOrder->designer_brand_name, $submittedQuote->formattedTotal()));
+
+        return $submittedQuote;
     }
 
     public function accept(DeliveryQuote $quote): DeliveryQuote
     {
         $hasExpired = false;
+        $wasAccepted = false;
 
-        $acceptedQuote = DB::transaction(function () use ($quote, &$hasExpired): DeliveryQuote {
+        $acceptedQuote = DB::transaction(function () use ($quote, &$hasExpired, &$wasAccepted): DeliveryQuote {
             $lockedQuote = DeliveryQuote::query()->lockForUpdate()->findOrFail($quote->id);
             $designerOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($lockedQuote->designer_order_id);
             $order = Order::query()->lockForUpdate()->findOrFail($designerOrder->order_id);
@@ -113,6 +121,7 @@ class DeliveryQuoteService
                 'status' => $allReadyForPayment ? OrderStatus::AwaitingPayment : OrderStatus::AwaitingDeliveryQuote,
             ]);
             $this->workflow->synchronizeUnpaidTotals($order);
+            $wasAccepted = true;
 
             return $lockedQuote->refresh();
         });
@@ -121,6 +130,11 @@ class DeliveryQuoteService
             throw ValidationException::withMessages([
                 'delivery_quote' => 'This delivery quote has expired. Ask the designer for a new quote.',
             ]);
+        }
+
+        if ($wasAccepted) {
+            $designerOrder = $acceptedQuote->designerOrder()->with('designerProfile.user')->firstOrFail();
+            $designerOrder->designerProfile?->user?->notify(new CustomRequestUpdated('Delivery price accepted', "The customer accepted your delivery price for {$designerOrder->reference} and can now pay.", route('designer.orders.show', $designerOrder->reference)));
         }
 
         return $acceptedQuote;

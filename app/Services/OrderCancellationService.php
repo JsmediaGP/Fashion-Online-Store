@@ -20,12 +20,16 @@ use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
 use App\Notifications\UnpaidOrderCancelled;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class OrderCancellationService
 {
-    public function __construct(public DesignerOrderWorkflow $orderWorkflow) {}
+    public function __construct(
+        public DesignerOrderWorkflow $orderWorkflow,
+        private AuditLogger $audit,
+    ) {}
 
     public function requestByCustomer(DesignerOrder $designerOrder, User $customer, string $reason): OrderCancellationRequest
     {
@@ -118,6 +122,8 @@ class OrderCancellationService
             $order = Order::query()->lockForUpdate()->findOrFail($record->order_id);
 
             if ($action === 'mark_refunded') {
+                Gate::forUser($administrator)->authorize('record-refunds');
+
                 if ($record->status !== CancellationRequestStatus::RefundPending) {
                     throw ValidationException::withMessages(['action' => 'Only an approved refund can be marked as refunded.']);
                 }
@@ -138,6 +144,7 @@ class OrderCancellationService
                 if ($refundedTotal >= max($collectedTotal, $order->total_minor)) {
                     $order->update(['payment_status' => PaymentStatus::Refunded]);
                 }
+                $this->audit->record($administrator, 'cancellation.refunded', $record, ['designer_order' => $designerOrder->reference, 'refund_amount_minor' => $record->refund_amount_minor, 'refund_reference' => $record->refund_reference]);
 
                 return $record->refresh();
             }
@@ -155,6 +162,7 @@ class OrderCancellationService
                     'reviewed_at' => now(),
                     'resolved_at' => now(),
                 ]);
+                $this->audit->record($administrator, 'cancellation.rejected', $record, ['designer_order' => $designerOrder->reference, 'note' => $record->resolution_note]);
 
                 return $record->refresh();
             }
@@ -189,6 +197,7 @@ class OrderCancellationService
             }
             $record->update($attributes);
             $this->cancelDesignerOrder($designerOrder, $record->reason);
+            $this->audit->record($administrator, 'cancellation.approved', $record, ['designer_order' => $designerOrder->reference, 'refund_amount_minor' => $refundAmount, 'note' => $record->resolution_note]);
 
             return $record->refresh();
         });
@@ -297,7 +306,7 @@ class OrderCancellationService
 
     private function createRequest(DesignerOrder $designerOrder, ?User $requestedBy, CancellationRequester $requester, CancellationRequestStatus $status, CancellationEligibility $eligibility, string $reason, ?int $refundAmountMinor): OrderCancellationRequest
     {
-        return $designerOrder->cancellationRequests()->create([
+        $record = $designerOrder->cancellationRequests()->create([
             'order_id' => $designerOrder->order_id,
             'requested_by_user_id' => $requestedBy?->id,
             'requester' => $requester,
@@ -306,6 +315,14 @@ class OrderCancellationService
             'reason' => trim($reason),
             'refund_amount_minor' => $refundAmountMinor,
         ]);
+        $this->audit->record($requestedBy, 'cancellation.requested', $record, [
+            'designer_order' => $designerOrder->reference,
+            'requester' => $requester->value,
+            'status' => $status->value,
+            'refund_amount_minor' => $refundAmountMinor,
+        ]);
+
+        return $record;
     }
 
     private function cancelDesignerOrder(DesignerOrder $designerOrder, string $reason): void

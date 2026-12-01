@@ -34,9 +34,9 @@
                     @auth
                         @php($usesMarketplace = auth()->user()->role === \App\Enums\UserRole::Customer && auth()->user()->onboarding_path !== 'designer')
                         @php($workspaceUrl = auth()->user()->role === \App\Enums\UserRole::Designer ? route('designer.studio') : route('dashboard'))
-                        <a href="{{ route('account.notifications.index') }}" class="relative flex size-10 items-center justify-center rounded-xl transition hover:bg-black/5" aria-label="Notifications">
+                        <a href="{{ route('account.notifications.index') }}" x-data x-on:click.prevent="$flux.modal('notifications').show(); $dispatch('notifications-opened')" aria-haspopup="dialog" class="relative flex size-10 items-center justify-center rounded-xl transition hover:bg-black/5" aria-label="Notifications">
                             <flux:icon.bell class="size-5" />
-                            @if (auth()->user()->unreadNotifications()->exists())<span class="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-asonex-wine px-1 text-[0.6rem] font-bold leading-4 text-white">{{ auth()->user()->unreadNotifications()->count() }}</span>@endif
+                            <livewire:notifications.badge :floating="true" />
                         </a>
                         <a href="{{ $usesMarketplace ? route('account.overview') : $workspaceUrl }}" class="hidden rounded-xl px-3 py-2 text-sm font-semibold transition hover:bg-black/5 md:flex md:items-center md:gap-2">
                             <flux:icon.user-circle class="size-5" />
@@ -70,6 +70,10 @@
                 <div><p class="text-sm font-bold">Designers</p><div class="mt-3 space-y-2 text-sm text-white/60"><a class="block hover:text-white" href="{{ route('designer.application') }}">Sell on Asonex</a><a class="block hover:text-white" href="{{ route('register', ['type' => 'designer']) }}">Create a designer account</a></div></div>
             </div>
         </footer>
+
+        @auth
+            <livewire:notifications.modal />
+        @endauth
 
         @persist('toast')
             <flux:toast.group><flux:toast /></flux:toast.group>

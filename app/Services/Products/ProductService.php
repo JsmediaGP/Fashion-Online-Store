@@ -14,6 +14,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ProductService
 {
@@ -38,6 +39,10 @@ class ProductService
             ]);
 
             abort_unless($product->designer_profile_id === $designerProfile->id, 403);
+
+            if ($product->exists && ! Product::query()->lockForUpdate()->findOrFail($product->id)->status->canBeEdited()) {
+                throw ValidationException::withMessages(['form.name' => 'This product can no longer be edited.']);
+            }
 
             $product->fill([
                 'category_id' => $data['categoryId'],

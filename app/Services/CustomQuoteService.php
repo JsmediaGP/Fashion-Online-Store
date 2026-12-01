@@ -14,6 +14,7 @@ use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
+use App\Notifications\DeliveryPricingNeeded;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -62,7 +63,7 @@ class CustomQuoteService
 
     public function accept(CustomRequest $customRequest, CustomQuote $quote, User $customer): Order
     {
-        return DB::transaction(function () use ($customRequest, $quote, $customer): Order {
+        $order = DB::transaction(function () use ($customRequest, $quote, $customer): Order {
             $lockedRequest = CustomRequest::query()->lockForUpdate()->findOrFail($customRequest->id);
             $lockedQuote = CustomQuote::query()->lockForUpdate()->findOrFail($quote->id);
 
@@ -141,8 +142,15 @@ class CustomQuoteService
                 'accepted_at' => now(),
             ]);
 
-            return $order->load('designerOrders.deliveryQuote');
+            return $order->load(['designerOrders.deliveryQuote', 'designerOrders.designerProfile.user']);
         });
+
+        $designerOrder = $order->designerOrders->firstOrFail();
+        $designerOrder->designerProfile?->user?->notify($order->status === OrderStatus::AwaitingDeliveryQuote
+            ? new DeliveryPricingNeeded($designerOrder->reference)
+            : new CustomRequestUpdated('Your custom quote was accepted', "{$customer->name} accepted the quote for {$customRequest->reference}. Production can begin after payment.", route('designer.custom-requests.show', $customRequest)));
+
+        return $order;
     }
 
     private function orderNumber(): string

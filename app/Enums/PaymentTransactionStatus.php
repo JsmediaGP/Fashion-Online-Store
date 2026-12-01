@@ -9,4 +9,9 @@ enum PaymentTransactionStatus: string
     case Successful = 'successful';
     case Failed = 'failed';
     case Abandoned = 'abandoned';
+
+    public function label(): string
+    {
+        return ucfirst($this->value);
+    }
 }

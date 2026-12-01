@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Models\DesignerOrder;
 use App\Models\Order;
+use App\Notifications\CustomRequestUpdated;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -18,7 +19,7 @@ class DesignerOrderWorkflow
      */
     public function transition(DesignerOrder $designerOrder, OrderStatus $nextStatus, array $data): DesignerOrder
     {
-        return DB::transaction(function () use ($designerOrder, $nextStatus, $data): DesignerOrder {
+        $updatedOrder = DB::transaction(function () use ($designerOrder, $nextStatus, $data): DesignerOrder {
             $lockedOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($designerOrder->id);
             $parentOrder = Order::query()->lockForUpdate()->findOrFail($lockedOrder->order_id);
 
@@ -67,8 +68,14 @@ class DesignerOrderWorkflow
             }
             $this->synchronizeParentStatus($parentOrder);
 
-            return $lockedOrder->refresh()->load(['order', 'items']);
+            return $lockedOrder->refresh()->load(['order.user', 'items']);
         });
+
+        if ($nextStatus === OrderStatus::Processing) {
+            $updatedOrder->order->user?->notify(new CustomRequestUpdated('Your order is being prepared', "{$updatedOrder->designer_brand_name} has started work on {$updatedOrder->reference}.", route('account.orders.show', $updatedOrder->order->order_number)));
+        }
+
+        return $updatedOrder;
     }
 
     /** @return array<int, OrderStatus> */
