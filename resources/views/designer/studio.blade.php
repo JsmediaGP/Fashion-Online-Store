@@ -45,12 +45,12 @@
                         <flux:icon.arrow-up-right class="size-4 text-zinc-300 transition group-hover:text-asonex-gold" />
                     </div>
                     <p class="mt-5 text-sm font-semibold text-zinc-500 dark:text-zinc-400">{{ $label }}</p>
-                    <p class="mt-1 font-display text-3xl font-semibold tracking-tight text-asonex-charcoal dark:text-white">{{ $value }}</p>
+                    <p class="mt-1 font-display text-2xl font-semibold tracking-tight 2xl:text-3xl text-asonex-charcoal dark:text-white">{{ $value }}</p>
                 </a>
             @endforeach
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)]">
+        <div class="grid gap-6 xl:grid-cols-[minmax(0,1.25fr)_minmax(18rem,0.75fr)]">
             <section class="designer-panel overflow-hidden">
                 <div class="designer-panel-header">
                     <div>
@@ -73,9 +73,9 @@
                             <span class="flex size-8 shrink-0 items-center justify-center rounded-full {{ $complete ? 'bg-asonex-emerald text-white' : 'border border-asonex-gold/40 bg-asonex-ivory text-asonex-gold dark:bg-white/5' }}">
                                 @if ($complete)<flux:icon.check class="size-4" />@else<span class="size-2 rounded-full bg-current"></span>@endif
                             </span>
-                            <span class="min-w-0 flex-1 font-semibold {{ $complete ? 'text-zinc-500' : 'text-asonex-charcoal dark:text-white' }}">{{ $step }}</span>
+                            <span class="min-w-0 flex-1 font-semibold {{ $complete ? 'text-zinc-500 dark:text-zinc-400' : 'text-asonex-charcoal dark:text-white' }}">{{ $step }}</span>
                             @if (! $complete && $url)
-                                <a href="{{ $url }}" class="text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>Complete</a>
+                                <a href="{{ $url }}" class="inline-flex min-h-11 items-center text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>Complete</a>
                             @endif
                         </div>
                     @endforeach
@@ -105,7 +105,7 @@
                     <h2 class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">Recent orders</h2>
                     <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">The latest purchases assigned to your brand.</p>
                 </div>
-                <a href="{{ route('designer.orders.index') }}" class="inline-flex items-center gap-2 text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>View all orders <flux:icon.arrow-right class="size-4" /></a>
+                <a href="{{ route('designer.orders.index') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white" wire:navigate>View all orders <flux:icon.arrow-right class="size-4" /></a>
             </div>
 
             @if ($recentOrders->isEmpty())
@@ -124,7 +124,7 @@
                             <div class="text-sm text-zinc-500 dark:text-zinc-400">{{ $order->order->placed_at->format('d M Y, g:i A') }}</div>
                             <div class="sm:text-right">
                                 <p class="font-bold text-asonex-charcoal dark:text-white">{{ $order->formattedTotal() }}</p>
-                                <span class="mt-1 inline-flex rounded-full bg-asonex-ivory px-2.5 py-1 text-xs font-bold text-asonex-wine dark:bg-white/10">{{ $order->status->label() }}</span>
+                                <span class="mt-1 inline-flex rounded-full bg-asonex-ivory px-2.5 py-1 text-xs font-bold text-asonex-wine dark:text-asonex-gold dark:bg-white/10">{{ $order->status->label() }}</span>
                             </div>
                         </a>
                     @endforeach

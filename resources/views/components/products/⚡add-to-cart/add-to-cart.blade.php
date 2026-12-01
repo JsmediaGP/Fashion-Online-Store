@@ -2,14 +2,14 @@
     <div class="flex items-center justify-between gap-4">
         <div>
             <p class="font-semibold">Choose your option</p>
-            <p class="mt-1 text-sm text-black/50">Select the exact size and colour you want.</p>
+            <p class="mt-1 text-sm text-black/60">Select the exact size and colour you want.</p>
         </div>
         <span class="text-sm font-semibold {{ $this->variants->sum('stock_quantity') > 0 ? 'text-emerald-700' : 'text-red-600' }}">
             {{ $this->variants->sum('stock_quantity') > 0 ? $this->variants->sum('stock_quantity').' available' : 'Sold out' }}
         </span>
     </div>
 
-    <div class="mt-5 grid gap-3 sm:grid-cols-2">
+    <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         @foreach ($this->variants as $variant)
             <label wire:key="product-variant-{{ $variant->id }}" @class([
                 'relative flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition',
@@ -21,7 +21,7 @@
                 <span class="size-7 shrink-0 rounded-full border border-black/15" style="background-color: {{ $variant->color_hex ?: '#d4d4d4' }}"></span>
                 <span class="min-w-0 flex-1">
                     <span class="block font-semibold">{{ $variant->size }} · {{ $variant->color_name }}</span>
-                    <span class="mt-0.5 block text-xs text-black/50">
+                    <span class="mt-0.5 block text-xs text-black/60">
                         {{ $variant->stock_quantity > 0 ? $variant->stock_quantity.' in stock' : 'Sold out' }}
                         @if ($variant->price_minor) · ₦{{ number_format($variant->effectivePriceMinor() / 100, 2) }} @endif
                     </span>
@@ -32,7 +32,7 @@
     <flux:error name="form.variantId" class="mt-3" />
 
     @if ($this->variants->sum('stock_quantity') > 0)
-        <div class="mt-5 grid gap-4 sm:grid-cols-[10rem_1fr]">
+        <div class="mt-5 grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] lg:grid-cols-1 2xl:grid-cols-[10rem_minmax(0,1fr)]">
             <div>
                 <p class="text-sm font-semibold text-black/70">Quantity</p>
                 <div class="mt-2 inline-flex h-11 items-center rounded-xl border border-black/15 bg-white">

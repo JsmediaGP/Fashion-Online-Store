@@ -21,7 +21,7 @@
                 Sign up with Google
             </a>
 
-            <div class="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#8a817a]">
+            <div class="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-600">
                 <span class="h-px flex-1 bg-[#ded9d2]"></span>
                 Or use email
                 <span class="h-px flex-1 bg-[#ded9d2]"></span>

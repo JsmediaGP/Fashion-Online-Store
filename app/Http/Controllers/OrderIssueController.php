@@ -22,7 +22,7 @@ class OrderIssueController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
-        $selectedStatus = IssueStatus::tryFrom($request->string('status')->toString());
+        $selectedStatus = IssueStatus::tryFrom($this->textQuery($request, 'status'));
         $query = OrderIssue::query()->when(! $user->canReviewDesignerApplications(), fn ($query) => $user->role === UserRole::Designer
             ? $query->whereHas('designerOrder', fn ($query) => $query->where('designer_profile_id', $user->designerProfile?->id))
             : $query->whereHas('order', fn ($query) => $query->where('user_id', $user->id)));

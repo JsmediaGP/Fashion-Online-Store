@@ -89,7 +89,7 @@ new #[Title('Product categories')] class extends Component {
         <p class="designer-page-copy">Control how designers organise products and how customers browse.</p>
     </header>
 
-    <div class="grid gap-8 lg:grid-cols-[22rem_1fr]">
+    <div class="grid gap-8 xl:grid-cols-[22rem_1fr]">
         <form wire:submit="save" class="designer-panel h-fit p-6">
             <h2 class="designer-section-title">{{ $editingId ? 'Edit category' : 'New category' }}</h2>
             <div class="mt-6 space-y-5">

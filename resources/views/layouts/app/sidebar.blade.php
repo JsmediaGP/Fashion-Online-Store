@@ -74,7 +74,7 @@
                             {{ __('Disputes') }}
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="receipt-refund" :href="route('admin.cancellation-requests.index')" :current="request()->routeIs('admin.cancellation-requests.*')">
-                            {{ __('Cancellations & refunds') }}
+                            {{ __('Cancellations') }}
                         </flux:sidebar.item>
                         @can('view-audit-log')
                             <flux:sidebar.item icon="document-magnifying-glass" :href="route('admin.audit-log.index')" :current="request()->routeIs('admin.audit-log.*')" wire:navigate>
@@ -123,13 +123,13 @@
             @if ($isDesigner)
                 <div class="ml-2 min-w-0">
                     <p class="truncate text-sm font-bold text-asonex-emerald dark:text-white">{{ $designerProfile?->brand_name ?? 'Designer studio' }}</p>
-                    <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-asonex-gold">Asonex studio</p>
+                    <p class="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-asonex-wine dark:text-asonex-gold">Asonex studio</p>
                 </div>
             @endif
 
             <flux:spacer />
 
-            <a href="{{ route('account.notifications.index') }}" x-data x-on:click.prevent="$flux.modal('notifications').show(); $dispatch('notifications-opened')" aria-haspopup="dialog" class="relative flex size-10 items-center justify-center rounded-xl text-asonex-charcoal transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10" aria-label="Notifications">
+            <a href="{{ route('account.notifications.index') }}" x-data x-on:click.prevent="$flux.modal('notifications').show(); $dispatch('notifications-opened')" aria-haspopup="dialog" class="relative flex size-11 items-center justify-center rounded-xl text-asonex-charcoal transition hover:bg-black/5 dark:text-white dark:hover:bg-white/10" aria-label="Notifications">
                 <flux:icon.bell class="size-5" />
                 <livewire:notifications.badge :floating="true" />
             </a>

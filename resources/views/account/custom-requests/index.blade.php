@@ -21,27 +21,27 @@
             <a href="{{ route('account.custom-requests.show', $customRequest) }}" class="grid gap-4 border-b border-asonex-gold/20 px-5 py-5 transition last:border-0 hover:bg-asonex-ivory sm:grid-cols-[minmax(0,1.2fr)_minmax(8rem,.7fr)_auto] sm:items-center">
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <p class="truncate font-semibold">{{ $customRequest->outfit_type }}</p>
+                        <p class="min-w-0 max-w-full break-words font-semibold">{{ $customRequest->outfit_type }}</p>
                         @if($customRequest->unread_messages_count > 0)
-                            <span class="inline-flex shrink-0 rounded-full bg-asonex-wine px-2 py-0.5 text-[10px] font-extrabold text-white">{{ $customRequest->unread_messages_count }} new</span>
+                            <span class="inline-flex shrink-0 rounded-full bg-asonex-wine px-2 py-0.5 text-[0.7rem] font-extrabold text-white">{{ $customRequest->unread_messages_count }} new</span>
                         @endif
                     </div>
-                    <p class="mt-1 truncate text-sm text-black/55">{{ $customRequest->reference }} · {{ $customRequest->designerProfile->brand_name }}</p>
+                    <p class="mt-1 break-words text-sm text-black/60">{{ $customRequest->reference }} · {{ $customRequest->designerProfile->brand_name }}</p>
                 </div>
                 <div>
-                    <p class="text-xs uppercase tracking-wider text-black/55">Status</p>
+                    <p class="text-xs uppercase tracking-wider text-black/60">Status</p>
                     <p class="mt-1 text-sm font-bold text-asonex-wine">{{ $customRequest->status->label() }}</p>
                 </div>
                 <div class="sm:text-right">
                     <p class="font-semibold">{{ $customRequest->acceptedQuote?->formattedSubtotal() ?? $customRequest->formattedBudget() ?? 'Quote pending' }}</p>
-                    <p class="mt-1 text-xs text-black/55">{{ $customRequest->created_at->format('d M Y') }}</p>
+                    <p class="mt-1 text-xs text-black/60">{{ $customRequest->created_at->format('d M Y') }}</p>
                 </div>
             </a>
         @empty
             <div class="px-6 py-16 text-center">
                 <flux:icon.scissors class="mx-auto size-10 text-black/25"/>
                 <h2 class="mt-4 font-semibold">No custom requests yet</h2>
-                <p class="mt-2 text-sm text-black/50">Open a designer profile to start one.</p>
+                <p class="mt-2 text-sm text-black/60">Open a designer profile to start one.</p>
                 <a href="{{ route('home') }}" class="mt-5 designer-button">Explore designers</a>
             </div>
         @endforelse

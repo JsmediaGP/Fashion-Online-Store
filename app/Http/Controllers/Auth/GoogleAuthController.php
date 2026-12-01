@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AuthenticationRedirector;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -44,15 +45,17 @@ class GoogleAuthController extends Controller
             ]);
         }
 
-        $user = User::query()
-            ->where('google_id', $googleUser->getId())
-            ->orWhere('email', $email)
-            ->first();
+        $user = User::query()->where('google_id', $googleUser->getId())->first()
+            ?? User::query()->where('email', $email)->first();
 
         if ($user && $user->status !== AccountStatus::Active) {
             return to_route('login')->withErrors([
                 'email' => 'This account is not currently active.',
             ]);
+        }
+
+        if ($user && ! $user->hasVerifiedEmail()) {
+            $this->discardUnverifiedCredentials($user);
         }
 
         if ($user) {
@@ -75,9 +78,30 @@ class GoogleAuthController extends Controller
             ]);
         }
 
+        if ($user->two_factor_confirmed_at !== null) {
+            request()->session()->put(['login.id' => $user->getKey(), 'login.remember' => true]);
+
+            return to_route('two-factor.login');
+        }
+
         Auth::login($user, remember: true);
         request()->session()->regenerate();
 
         return redirect()->to($redirector->destination($user));
+    }
+
+    /**
+     * Somebody else may have registered this email first, so their password and sessions must not survive.
+     */
+    private function discardUnverifiedCredentials(User $user): void
+    {
+        $user->forceFill([
+            'password' => Str::password(40),
+            'remember_token' => Str::random(60),
+        ])->save();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table'))->where('user_id', $user->id)->delete();
+        }
     }
 }

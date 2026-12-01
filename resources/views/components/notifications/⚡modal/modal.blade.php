@@ -1,5 +1,5 @@
 <div>
-    <flux:modal name="notifications" class="w-[calc(100%-2rem)] max-w-lg overflow-hidden !p-0" aria-labelledby="notifications-modal-title">
+    <flux:modal name="notifications" class="!min-w-0 w-[calc(100%-2rem)] max-w-lg overflow-hidden !p-0" aria-labelledby="notifications-modal-title">
         <header class="flex flex-col gap-3 border-b border-asonex-gold/20 px-5 py-5 pe-14 sm:px-6">
             <div class="flex flex-wrap items-center gap-3">
                 <h2 id="notifications-modal-title" class="designer-section-title !text-xl">Notifications</h2>
@@ -8,7 +8,7 @@
                 @endif
             </div>
             @if ($this->unreadCount > 0)
-                <button type="button" wire:click="markAllRead" wire:loading.attr="disabled" class="w-fit text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white">Mark all as read</button>
+                <button type="button" wire:click="markAllRead" wire:loading.attr="disabled" class="inline-flex min-h-11 w-fit items-center text-sm font-bold text-asonex-emerald hover:text-asonex-wine dark:text-asonex-gold dark:hover:text-white">Mark all as read</button>
             @endif
         </header>
 
@@ -34,7 +34,7 @@
                     @foreach ($this->notifications as $notification)
                         <li wire:key="notification-{{ $notification->id }}">
                             <button type="button" wire:click="open('{{ $notification->id }}')" wire:loading.attr="disabled" @class(['group flex w-full items-start gap-4 px-5 py-4 text-left transition hover:bg-asonex-ivory/70 sm:px-6 dark:hover:bg-white/5', 'bg-asonex-ivory/45 dark:bg-asonex-gold/5' => ! $notification->read_at])>
-                                <span @class(['mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl', 'bg-asonex-emerald text-asonex-gold' => ! $notification->read_at, 'bg-zinc-100 text-zinc-400 dark:bg-white/10' => $notification->read_at])><flux:icon.bell class="size-4" /></span>
+                                <span @class(['mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl', 'bg-asonex-emerald text-asonex-gold' => ! $notification->read_at, 'bg-zinc-100 text-zinc-500 dark:bg-white/10' => $notification->read_at])><flux:icon.bell class="size-4" /></span>
                                 <span class="min-w-0 flex-1">
                                     <span class="block font-bold text-asonex-charcoal group-hover:text-asonex-emerald dark:text-white dark:group-hover:text-asonex-gold">{{ $notification->data['title'] ?? 'Update' }}</span>
                                     <span class="mt-1 block text-sm leading-6 text-zinc-600 dark:text-zinc-300">{{ $notification->data['message'] ?? '' }}</span>

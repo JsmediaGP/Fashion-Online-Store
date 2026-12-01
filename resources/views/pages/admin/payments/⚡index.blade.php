@@ -75,9 +75,9 @@ new #[Title('Payments')] class extends Component {
         <p class="designer-page-copy">Check what Paystack collected and spot failed or repeated payments.</p>
     </header>
 
-    <div class="grid gap-4 sm:grid-cols-3">
-        <div class="designer-stat-card"><p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Collected</p><p class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">₦{{ number_format($summary['collected_minor'] / 100, 2) }}</p></div>
-        <div class="designer-stat-card"><p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Failed payments</p><p class="mt-1 font-display text-2xl font-semibold text-asonex-charcoal dark:text-white">{{ number_format($summary['failed']) }}</p></div>
+    <div class="grid gap-4 md:grid-cols-3">
+        <div class="designer-stat-card"><p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Collected</p><p class="mt-1 font-display text-xl font-semibold text-asonex-charcoal xl:text-2xl dark:text-white">₦{{ number_format($summary['collected_minor'] / 100, 2) }}</p></div>
+        <div class="designer-stat-card"><p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Failed payments</p><p class="mt-1 font-display text-xl font-semibold text-asonex-charcoal xl:text-2xl dark:text-white">{{ number_format($summary['failed']) }}</p></div>
         <div class="designer-stat-card"><p class="text-sm font-semibold text-zinc-500 dark:text-zinc-400">Orders paid twice</p><p class="mt-1 font-display text-2xl font-semibold {{ $summary['duplicates'] > 0 ? 'text-red-700 dark:text-red-300' : 'text-asonex-charcoal dark:text-white' }}">{{ number_format($summary['duplicates']) }}</p></div>
     </div>
 
@@ -105,7 +105,7 @@ new #[Title('Payments')] class extends Component {
                                 <h2 class="break-all font-semibold text-asonex-charcoal dark:text-white">{{ $payment->reference }}</h2>
                                 @if ($payment->status === PaymentTransactionStatus::Successful && $ordersPaidTwice->contains($payment->order_id))<span class="rounded-full px-2.5 py-1 text-xs font-bold bg-red-100 text-red-800">Paid twice</span>@endif
                             </div>
-                            <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $payment->order->order_number }} · {{ $payment->payer_email ?? $payment->order->contact_name }}</p>
+                            <p class="mt-1 text-sm break-words text-zinc-500 dark:text-zinc-400">{{ $payment->order->order_number }} · {{ $payment->payer_email ?? $payment->order->contact_name }}</p>
                             @if ($payment->failure_message)<p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $payment->failure_message }}</p>@endif
                         </div>
                         <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ ($payment->paid_at ?? $payment->created_at)->format('d M Y, g:i A') }}</p>

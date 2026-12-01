@@ -1,5 +1,6 @@
 <x-layouts::auth :title="__('Email verification')">
     <div class="mt-4 flex flex-col gap-6">
+        <flux:heading size="xl" level="1" class="text-center">{{ __('Verify your email') }}</flux:heading>
         <flux:text class="text-center">
             {{ __('Please verify your email address by clicking on the link we just emailed to you.') }}
         </flux:text>

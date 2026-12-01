@@ -88,7 +88,7 @@ new #[Title('Orders')] class extends Component {
                                 <h2 class="font-semibold text-asonex-charcoal dark:text-white">{{ $order->order_number }}</h2>
                                 <span class="rounded-full px-2.5 py-1 text-xs font-bold bg-asonex-ivory text-asonex-wine dark:bg-white/10 dark:text-asonex-gold">{{ $order->status->label() }}</span>
                             </div>
-                            <p class="mt-1 truncate text-sm text-zinc-500 dark:text-zinc-400">{{ $order->contact_name }} · {{ $order->contact_email }}</p>
+                            <p class="mt-1 break-words text-sm text-zinc-500 dark:text-zinc-400">{{ $order->contact_name }} · {{ $order->contact_email }}</p>
                         </div>
                         <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ $order->designerOrders->pluck('designer_brand_name')->unique()->join(', ') }}<br>{{ $order->placed_at->format('d M Y, g:i A') }}</p>
                         <div class="sm:text-right">

@@ -19,11 +19,11 @@
         <section class="space-y-4">
             @forelse($cancellationRequests as $case)
                 <article class="designer-panel p-5 sm:p-6">
-                    <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                    <div class="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="rounded-full bg-asonex-wine/10 px-3 py-1 text-xs font-extrabold text-asonex-wine dark:bg-white/10 dark:text-asonex-gold">{{ $case->status->label() }}</span>
-                                <span class="text-xs font-bold text-zinc-400">Case #{{ $case->id }}</span>
+                                <span class="text-xs font-bold text-zinc-500 dark:text-zinc-400">Case #{{ $case->id }}</span>
                             </div>
                             <h2 class="designer-section-title mt-3 !text-xl">{{ $case->designerOrder->reference }} · {{ $case->designerOrder->designer_brand_name }}</h2>
                             <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{{ $case->order->user?->name ?? $case->order->contact_name }} · {{ $case->requester->label() }} request · {{ $case->created_at->format('d M Y, g:i A') }}</p>
@@ -36,7 +36,7 @@
                             @if($case->resolution_note)<p class="designer-notice mt-4"><strong>Operations note:</strong> {{ $case->resolution_note }}</p>@endif
                         </div>
 
-                        <div class="w-full shrink-0 lg:w-80">
+                        <div class="w-full shrink-0 xl:w-80">
                             @if($case->status === \App\Enums\CancellationRequestStatus::PendingReview)
                                 <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="space-y-3 rounded-2xl border border-asonex-gold/20 p-4 dark:border-white/10">
                                     @csrf @method('PATCH')
@@ -44,12 +44,12 @@
                                     @if($case->eligibility === \App\Enums\CancellationEligibility::ManualReview)
                                         <label class="designer-label">Approved refund (₦)<input type="number" name="refund_amount" min="0" max="{{ $case->designerOrder->total_minor / 100 }}" step="0.01" required class="mt-2 designer-input"></label>
                                     @endif
-                                    <textarea name="resolution_note" rows="3" maxlength="2000" class="designer-input" placeholder="Decision note (optional)"></textarea>
+                                    <textarea name="resolution_note" aria-label="Decision note" rows="3" maxlength="2000" class="designer-input" placeholder="Decision note (optional)"></textarea>
                                     <button class="designer-button w-full">Approve cancellation</button>
                                 </form>
                                 <details class="mt-3 rounded-2xl border border-red-200 p-4 dark:border-red-900">
                                     <summary class="cursor-pointer text-sm font-bold text-red-700 dark:text-red-300">Reject request</summary>
-                                    <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="mt-3 space-y-3">@csrf @method('PATCH')<input type="hidden" name="action" value="reject"><textarea name="resolution_note" rows="3" required maxlength="2000" class="designer-input" placeholder="Explain the rejection"></textarea><button class="designer-button-danger w-full">Confirm rejection</button></form>
+                                    <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="mt-3 space-y-3">@csrf @method('PATCH')<input type="hidden" name="action" value="reject"><textarea name="resolution_note" aria-label="Reason for rejecting" rows="3" required maxlength="2000" class="designer-input" placeholder="Explain the rejection"></textarea><button class="designer-button-danger w-full">Confirm rejection</button></form>
                                 </details>
                             @elseif($case->status === \App\Enums\CancellationRequestStatus::RefundPending && auth()->user()->cannot('record-refunds'))
                                 <div class="designer-notice">Refund due: {{ $case->formattedRefundAmount() }}. An administrator will record it.</div>
@@ -62,8 +62,8 @@
                                 <form method="POST" action="{{ route('admin.cancellation-requests.update', $case) }}" class="mt-3 space-y-3">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="action" value="mark_refunded">
-                                    <input name="refund_reference" required maxlength="120" class="designer-input" placeholder="Paystack or bank refund reference">
-                                    <textarea name="resolution_note" rows="2" maxlength="2000" class="designer-input" placeholder="Refund note (optional)"></textarea>
+                                    <input name="refund_reference" aria-label="Refund reference" required maxlength="120" class="designer-input" placeholder="Paystack or bank refund reference">
+                                    <textarea name="resolution_note" aria-label="Refund note" rows="2" maxlength="2000" class="designer-input" placeholder="Refund note (optional)"></textarea>
                                     <button class="designer-button-outline w-full">Mark refund completed</button>
                                 </form></details>
                             @else

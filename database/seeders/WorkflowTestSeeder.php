@@ -305,7 +305,7 @@ class WorkflowTestSeeder extends Seeder
     private function designerOrder(Order $order, DesignerProfile $designer, FulfilmentMethod $method, int $sequence): DesignerOrder
     {
         $product = $designer->products()->with('primaryImage')->orderBy('id')->firstOrFail();
-        $variant = $product->variants()->orderBy('id')->firstOrFail();
+        $variant = $product->variants()->where('stock_quantity', '>', 0)->orderBy('id')->firstOrFail();
         $price = $variant->effectivePriceMinor();
 
         $designerOrder = $order->designerOrders()->create([

@@ -8,6 +8,7 @@ use App\Enums\FulfilmentConfirmationMethod;
 use App\Enums\FulfilmentMethod;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
@@ -123,7 +124,7 @@ class OrderFulfilmentWorkflowTest extends TestCase
         $this->assertSame(OrderStatus::Shipped, $designerOrder->refresh()->status);
     }
 
-    public function test_dispatch_proof_is_available_only_to_order_customer_and_designer(): void
+    public function test_dispatch_proof_is_available_only_to_the_customer_designer_and_team(): void
     {
         Storage::fake('local');
         [$customer, $profile, , $designerOrder] = $this->paidOrder(OrderStatus::Shipped);
@@ -136,6 +137,7 @@ class OrderFulfilmentWorkflowTest extends TestCase
 
         $this->actingAs($customer)->get(route('fulfilments.proof', $fulfilment))->assertOk();
         $this->actingAs($profile->user)->get(route('fulfilments.proof', $fulfilment))->assertOk();
+        $this->actingAs(User::factory()->create(['role' => UserRole::Staff]))->get(route('fulfilments.proof', $fulfilment))->assertOk();
         $this->actingAs(User::factory()->create())->get(route('fulfilments.proof', $fulfilment))->assertNotFound();
     }
 

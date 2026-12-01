@@ -27,7 +27,7 @@
                     @foreach ($options as $option)
                         <label class="flex cursor-pointer gap-3 rounded-2xl border border-black/15 p-4 has-checked:border-asonex-emerald has-checked:bg-asonex-ivory">
                             <input type="radio" name="reason" value="{{ $option['value'] }}" x-model="reason" x-on:change="choose()" class="mt-1 accent-asonex-emerald" required>
-                            <span><strong class="block text-sm">{{ $option['label'] }}</strong><span class="mt-1 block text-sm leading-5 text-black/55">{{ $option['explanation'] }}</span></span>
+                            <span><strong class="block text-sm">{{ $option['label'] }}</strong><span class="mt-1 block text-sm leading-5 text-black/60">{{ $option['explanation'] }}</span></span>
                         </label>
                     @endforeach
                 </div>
@@ -45,7 +45,7 @@
             </fieldset>
 
             <label class="designer-label">Describe the problem<textarea name="description" rows="5" minlength="20" maxlength="2000" required class="designer-input mt-2" placeholder="Tell the designer exactly what is wrong.">{{ old('description') }}</textarea></label>
-            <label class="designer-label">Photos<input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple class="designer-input mt-2"><span class="mt-1 block text-xs font-normal text-black/55">Up to 5 photos, 5 MB each. Only you, the designer and Asonex can see them.</span></label>
+            <label class="designer-label">Photos<input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp" multiple class="designer-input mt-2"><span class="mt-1 block text-xs font-normal text-black/60">Up to 5 photos, 5 MB each. Only you, the designer and Asonex can see them.</span></label>
             <button class="designer-button w-full sm:w-auto">Send report</button>
         </form>
     </div>

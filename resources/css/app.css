@@ -49,7 +49,8 @@
     --color-zinc-200: #e5e5e5;
     --color-zinc-300: #d4d4d4;
     --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
+    --color-zinc-500: #676767;
+    --color-red-500: #d32f2f;
     --color-zinc-600: #525252;
     --color-zinc-700: #404040;
     --color-zinc-800: #262626;
@@ -78,6 +79,10 @@
 
 @layer base {
 
+    :root {
+        --asonex-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23737373' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19.5 8.25-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+    }
+
     [x-cloak] {
         display: none !important;
     }
@@ -102,6 +107,7 @@
     body {
         background-color: var(--color-asonex-ivory);
         color: var(--color-asonex-charcoal);
+        overflow-wrap: break-word;
     }
 
     h1,
@@ -119,6 +125,101 @@
     [data-flux-button],
     [data-flux-label] {
         font-family: var(--font-ui);
+    }
+
+    /* Grid children may shrink, so long references wrap or truncate instead of widening the page. */
+    :where(.grid) > :where(*) {
+        min-width: 0;
+    }
+
+    /* Every plain dropdown shares one chevron, matching Flux selects. */
+    select:not([data-flux-control]) {
+        appearance: none;
+        background-image: var(--asonex-chevron);
+        background-position: right 0.85rem center;
+        background-repeat: no-repeat;
+        background-size: 1rem;
+        padding-inline-end: 2.5rem;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+
+    /* Expandable sections share the same chevron, which turns when open. */
+    summary:not(:has(svg)) {
+        display: flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary:not(:has(svg))::after {
+        width: 1rem;
+        height: 1rem;
+        flex-shrink: 0;
+        background-color: currentColor;
+        content: '';
+        mask: var(--asonex-chevron) center / contain no-repeat;
+        transition: transform 150ms ease;
+    }
+
+    details[open] > summary:not(:has(svg))::after {
+        transform: rotate(180deg);
+    }
+
+    summary:focus-visible {
+        outline: 2px solid var(--color-asonex-gold);
+        outline-offset: 2px;
+        border-radius: 0.5rem;
+    }
+
+    /* Keeps iOS from zooming the page when a field is focused. */
+    @media (max-width: 1023.98px) {
+        input:not([type='checkbox'], [type='radio'], [type='color'], [type='file']),
+        select,
+        textarea {
+            font-size: 1rem !important;
+        }
+
+        [data-flux-button][class*='h-8']:not([data-flux-input] *) {
+            min-height: 2.5rem;
+        }
+
+        [data-flux-input] [data-flux-button] {
+            position: relative;
+        }
+
+        [data-flux-input] [data-flux-button]::before {
+            position: absolute;
+            inset: -0.375rem;
+            content: '';
+        }
+
+        label:has(> input:is([type='checkbox'], [type='radio'])) {
+            min-height: 2.5rem;
+        }
+
+        :is(nav[aria-label='Pagination Navigation'], nav[role='navigation']) :is(a, button, span[aria-disabled] > span, span[aria-current] > span) {
+            min-height: 2.5rem;
+            min-width: 2.5rem;
+            justify-content: center;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
     }
 }
 
@@ -232,7 +333,7 @@ select:focus[data-flux-control] {
     }
 
     .designer-page-title {
-        @apply mt-2 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-[2.75rem];
+        @apply mt-2 font-display text-2xl font-semibold tracking-tight break-words text-white sm:text-4xl lg:text-[2.75rem];
     }
 
     .designer-page-copy {
@@ -268,7 +369,7 @@ select:focus[data-flux-control] {
     }
 
     .designer-filter-pill {
-        @apply inline-flex shrink-0 items-center gap-2 rounded-full border border-transparent px-4 py-2 text-sm font-bold text-zinc-500 transition hover:bg-asonex-ivory hover:text-asonex-emerald dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white;
+        @apply inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-transparent px-4 py-2 text-sm font-bold text-zinc-500 transition hover:bg-asonex-ivory hover:text-asonex-emerald dark:text-zinc-300 dark:hover:bg-white/10 dark:hover:text-white;
     }
 
     .designer-filter-pill-active {
@@ -284,7 +385,11 @@ select:focus[data-flux-control] {
     }
 
     .designer-input {
-        @apply w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm font-normal text-asonex-charcoal transition placeholder:text-zinc-400 focus:border-asonex-emerald focus:outline-none focus:ring-2 focus:ring-asonex-emerald/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white dark:focus:border-asonex-gold dark:focus:ring-asonex-gold/20;
+        @apply min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-3 text-sm font-normal text-asonex-charcoal transition placeholder:text-zinc-400 focus:border-asonex-emerald focus:outline-none focus:ring-2 focus:ring-asonex-emerald/20 dark:border-zinc-600 dark:bg-zinc-800 dark:text-white dark:focus:border-asonex-gold dark:focus:ring-asonex-gold/20;
+    }
+
+    select.designer-input {
+        @apply pe-10;
     }
 
     .designer-button {
@@ -304,7 +409,7 @@ select:focus[data-flux-control] {
     }
 
     .designer-back-link {
-        @apply inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-white;
+        @apply inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-white/70 transition hover:text-white;
     }
 }
 
@@ -322,7 +427,7 @@ select:focus[data-flux-control] {
 }
 
 .designer-sidebar [data-flux-sidebar-group] > div:first-child {
-    color: #8b806b;
+    color: #6f6552;
     font-family: var(--font-ui);
     font-size: 0.68rem;
     font-weight: 700;
@@ -333,3 +438,24 @@ select:focus[data-flux-control] {
 /* \[:where(&)\]:size-4 {
     @apply size-4;
 } */
+
+.dark .designer-sidebar [data-flux-sidebar-group] > div:first-child {
+    color: #b3a88f;
+}
+
+.dark :is(nav[aria-label='Pagination Navigation'], nav[role='navigation']):not(.asonex-light *) :is(p, p span, span[aria-current] > span) {
+    color: var(--color-zinc-300);
+}
+
+/* The workspace frame already pads its content, so pages inside it add none of their own. */
+[data-flux-main] .designer-page {
+    padding: 0;
+}
+
+/* Flux dropdowns use the same single chevron as every other dropdown. */
+select[data-flux-control] {
+    background-image: var(--asonex-chevron) !important;
+    background-position: right 0.75rem center !important;
+    background-repeat: no-repeat !important;
+    background-size: 1rem !important;
+}

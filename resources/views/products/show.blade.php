@@ -1,12 +1,13 @@
 <x-layouts::marketplace :title="$product->name">
         <div class="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-14">
-            <div class="mb-7 text-sm text-black/55"><a href="{{ route('designers.show', $product->designerProfile) }}" class="font-semibold text-asonex-emerald">{{ $product->designerProfile->brand_name }}</a> / {{ $product->category->name }}</div>
+            <div class="mb-7 text-sm text-black/60"><a href="{{ route('designers.show', $product->designerProfile) }}" class="font-semibold text-asonex-emerald">{{ $product->designerProfile->brand_name }}</a> / {{ $product->category->name }}</div>
             <div class="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">
                 <div
                     x-data="{ activeImage: 0, imageCount: {{ $product->images->count() }}, previous() { this.activeImage = (this.activeImage - 1 + this.imageCount) % this.imageCount }, next() { this.activeImage = (this.activeImage + 1) % this.imageCount } }"
                     @keydown.left.prevent="imageCount > 1 && previous()"
                     @keydown.right.prevent="imageCount > 1 && next()"
                     class="min-w-0"
+                    role="group"
                     tabindex="0"
                     aria-label="Product image gallery"
                 >
@@ -42,26 +43,26 @@
                     @endif
                 </div>
 
-                <aside class="h-fit lg:sticky lg:top-8">
+                <aside class="h-fit lg:sticky lg:top-36">
                     <p class="designer-eyebrow !text-asonex-wine">{{ $product->type->label() }} · {{ $product->category->name }}</p>
-                    <h1 class="mt-4 font-display text-4xl font-semibold leading-tight sm:text-5xl">{{ $product->name }}</h1>
+                    <h1 class="mt-4 font-display text-3xl break-words font-semibold leading-tight sm:text-5xl">{{ $product->name }}</h1>
                     <p class="mt-5 text-2xl font-semibold">{{ $product->formattedPriceRange() }}</p>
                     <div class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                         @if ((int) $product->reviews_count > 0)
-                            <span class="font-semibold text-amber-600">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
-                            <span class="text-black/55">{{ number_format((int) $product->reviews_count) }} {{ Str::plural('rating', (int) $product->reviews_count) }}</span>
+                            <span class="font-semibold text-amber-700">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
+                            <span class="text-black/60">{{ number_format((int) $product->reviews_count) }} {{ Str::plural('rating', (int) $product->reviews_count) }}</span>
                         @else
-                            <span class="text-black/55">☆ 0 product ratings</span>
+                            <span class="text-black/60">☆ 0 product ratings</span>
                         @endif
-                        <span class="text-black/20">·</span>
-                        <span class="text-black/55">{{ number_format((int) ($product->sold_count ?? 0)) }} sold</span>
+                        <span aria-hidden="true" class="text-black/60">·</span>
+                        <span class="text-black/60">{{ number_format((int) ($product->sold_count ?? 0)) }} sold</span>
                     </div>
                     <p class="mt-7 whitespace-pre-line text-base leading-7 text-black/65">{{ $product->description }}</p>
 
                     <div class="mt-8 space-y-4 border-y border-asonex-gold/20 py-6 text-sm">
-                        @if ($product->materials)<div class="flex justify-between gap-5"><span class="text-black/50">Materials</span><span class="text-right font-semibold">{{ $product->materials }}</span></div>@endif
-                        <div class="flex justify-between gap-5"><span class="text-black/50">Designed by</span><a href="{{ route('designers.show', $product->designerProfile) }}" class="text-right font-semibold text-asonex-emerald">{{ $product->designerProfile->brand_name }}</a></div>
-                        @if ($product->production_days)<div class="flex justify-between gap-5"><span class="text-black/50">Production time</span><span class="font-semibold">{{ $product->production_days }} days</span></div>@endif
+                        @if ($product->materials)<div class="flex justify-between gap-5"><span class="text-black/60">Materials</span><span class="text-right font-semibold">{{ $product->materials }}</span></div>@endif
+                        <div class="flex justify-between gap-5"><span class="text-black/60">Designed by</span><a href="{{ route('designers.show', $product->designerProfile) }}" class="-my-2.5 inline-flex min-h-10 items-center text-right font-semibold text-asonex-emerald">{{ $product->designerProfile->brand_name }}</a></div>
+                        @if ($product->production_days)<div class="flex justify-between gap-5"><span class="text-black/60">Production time</span><span class="font-semibold">{{ $product->production_days }} days</span></div>@endif
                     </div>
 
                     @if ($product->type === \App\Enums\ProductType::ReadyToWear)

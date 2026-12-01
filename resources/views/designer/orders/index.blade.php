@@ -36,15 +36,15 @@
 
         <section class="designer-panel overflow-hidden">
             <div class="flex gap-1 overflow-x-auto border-b border-asonex-gold/15 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:py-4">
-                <a href="{{ route('designer.orders.index') }}" class="designer-filter-pill {{ $selectedStatus ? '' : 'designer-filter-pill-active' }}">All <span class="rounded-full bg-current/10 px-2 py-0.5 text-xs">{{ $statusCounts->sum() }}</span></a>
+                <a href="{{ route('designer.orders.index') }}" class="designer-filter-pill {{ $selectedStatus ? '' : 'designer-filter-pill-active' }}">All <span class="rounded-full ring-1 ring-current/30 px-2 py-0.5 text-xs">{{ $statusCounts->sum() }}</span></a>
                 @foreach (\App\Enums\OrderStatus::cases() as $status)
-                    <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="designer-filter-pill {{ $selectedStatus === $status ? 'designer-filter-pill-active' : '' }}">{{ $status->label() }} <span class="rounded-full bg-current/10 px-2 py-0.5 text-xs">{{ $statusCounts->get($status->value, 0) }}</span></a>
+                    <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="designer-filter-pill {{ $selectedStatus === $status ? 'designer-filter-pill-active' : '' }}">{{ $status->label() }} <span class="rounded-full ring-1 ring-current/30 px-2 py-0.5 text-xs">{{ $statusCounts->get($status->value, 0) }}</span></a>
                 @endforeach
             </div>
 
             @if ($orders->isEmpty())
                 <div class="px-6 py-16 text-center">
-                    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-400 dark:bg-zinc-800"><flux:icon.clipboard-document-list class="size-6" /></span>
+                    <span class="mx-auto flex size-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 dark:text-zinc-400 dark:bg-zinc-800"><flux:icon.clipboard-document-list class="size-6" /></span>
                     <h2 class="mt-4 text-lg font-semibold text-zinc-950 dark:text-white">No orders found</h2>
                     <p class="mt-2 text-sm text-zinc-500 dark:text-zinc-400">Orders matching this status will appear here.</p>
                 </div>
@@ -69,7 +69,7 @@
                             </div>
                             <div class="sm:text-right">
                                 <p class="font-extrabold text-asonex-charcoal dark:text-white">{{ $order->formattedTotal() }}</p>
-                                <p class="mt-1 text-sm {{ $order->order->payment_status === \App\Enums\PaymentStatus::Paid ? 'text-emerald-600' : 'text-amber-600' }}">{{ $order->order->payment_status->label() }}</p>
+                                <p class="mt-1 text-sm {{ $order->order->payment_status === \App\Enums\PaymentStatus::Paid ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300' }}">{{ $order->order->payment_status->label() }}</p>
                             </div>
                         </a>
                     @endforeach

@@ -2,6 +2,7 @@
 
 use App\Concerns\PasswordValidationRules;
 use App\Livewire\Actions\Logout;
+use App\Services\AccountDeletionGuard;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -13,14 +14,16 @@ new class extends Component {
     /**
      * Delete the currently authenticated user.
      */
-    public function deleteUser(Logout $logout): void
+    public function deleteUser(Logout $logout, AccountDeletionGuard $guard): void
     {
         $this->validate([
             'password' => $this->currentPasswordRules(),
         ]);
 
-        if (Auth::user()->designerProfile?->ledgerEntries()->exists()) {
-            $this->addError('password', __('Accounts with payment records cannot be deleted. Please contact Asonex.'));
+        $reason = $guard->reasonToKeep(Auth::user());
+
+        if ($reason !== null) {
+            $this->addError('password', __($reason));
 
             return;
         }
@@ -31,10 +34,10 @@ new class extends Component {
     }
 }; ?>
 
-<flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
+<flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="!min-w-0 w-[calc(100%-2rem)] max-w-lg">
     <form method="POST" wire:submit="deleteUser" class="space-y-6">
         <div>
-            <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
+            <flux:heading size="lg" class="pe-8">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
 
             <flux:subheading>
                 {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}

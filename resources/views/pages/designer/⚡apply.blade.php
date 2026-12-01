@@ -51,10 +51,16 @@ new #[Title('Designer application')] class extends Component {
             return;
         }
 
-        $this->fill($application->only([
+        $data = $application->only([
             'brand_name', 'business_phone', 'city', 'state', 'years_experience',
             'categories', 'bio', 'portfolio_url', 'instagram_handle',
-        ]));
+        ]);
+
+        foreach (['portfolio_url', 'instagram_handle'] as $field) {
+            $data[$field] ??= '';
+        }
+
+        $this->fill($data);
     }
 
     #[Computed]
@@ -149,8 +155,8 @@ new #[Title('Designer application')] class extends Component {
             </div>
         </div>
     @else
-        <div class="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-14">
-            <aside class="lg:sticky lg:top-8 lg:self-start">
+        <div class="grid gap-10 xl:grid-cols-[0.72fr_1.28fr] lg:gap-14">
+            <aside class="xl:sticky xl:top-8 lg:self-start">
                 <p class="designer-eyebrow !text-asonex-wine dark:!text-asonex-gold">Designer onboarding</p>
                 <h1 class="mt-4 font-display text-4xl font-semibold leading-tight tracking-tight text-asonex-charcoal sm:text-5xl dark:text-white">Bring your fashion business online.</h1>
                 <p class="mt-5 text-base leading-7 text-zinc-600 dark:text-zinc-300">Tell us about your brand, your experience and the kind of work you create. We review every designer before they can sell.</p>
