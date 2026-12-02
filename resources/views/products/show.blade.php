@@ -76,6 +76,7 @@
                     @else
                         <a href="{{ auth()->check() ? route('account.custom-requests.create',[$product->designerProfile,'product'=>$product->name]) : route('login') }}" class="mt-7 w-full designer-button">Request this made-to-order piece</a>
                     @endif
+                    <div class="mt-3"><livewire:wishlist.toggle :product-id="$product->id" variant="button" /></div>
                     @if ($product->care_instructions)<div class="mt-7 designer-panel p-5"><p class="font-semibold">Care instructions</p><p class="mt-2 text-sm leading-6 text-black/60">{{ $product->care_instructions }}</p></div>@endif
                 </aside>
             </div>

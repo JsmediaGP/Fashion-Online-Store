@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 
 class OrderService
 {
-    public function __construct(private PlatformFee $platformFee) {}
+    public function __construct(private PlatformFee $platformFee, private CouponService $coupons) {}
 
     /** @param array<string, mixed> $data */
     public function place(User $user, array $data): Order
@@ -53,6 +53,9 @@ class OrderService
 
             $subtotal = (int) $lines->sum(fn (array $line): int => $line['unit_price_minor'] * $line['item']->quantity);
             $platformFee = $this->platformFee->calculate($subtotal);
+            $coupon = filled($data['coupon_code'] ?? null) ? $this->coupons->quote((string) $data['coupon_code'], $user, $subtotal, lock: true) : null;
+            $discount = $coupon['discount'] ?? 0;
+            $platformFee -= $discount;
             $order = Order::create([
                 'user_id' => $user->id,
                 'policy_version' => config('marketplace.policy_version'),
@@ -63,6 +66,7 @@ class OrderService
                 'subtotal_minor' => $subtotal,
                 'delivery_fee_minor' => 0,
                 'platform_fee_minor' => $platformFee,
+                'fee_discount_minor' => $discount,
                 'total_minor' => $subtotal + $platformFee,
                 'contact_name' => $data['contact_name'],
                 'contact_email' => $data['contact_email'],
@@ -107,6 +111,10 @@ class OrderService
                     $this->createItemSnapshot($designerOrder, $line);
                     $line['variant']->decrement('stock_quantity', $line['item']->quantity);
                 }
+            }
+
+            if ($coupon !== null) {
+                $this->coupons->redeem($coupon['coupon'], $user, $order, $discount);
             }
 
             CartItem::query()->whereBelongsTo($cart)->delete();

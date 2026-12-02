@@ -52,6 +52,13 @@ new #[Title('Products')] class extends Component {
         Flux::toast(variant: 'success', text: $product->name.' has been taken down.');
     }
 
+    public function feature(int $productId, bool $featured, ProductModerationService $moderation): void
+    {
+        $product = Product::query()->findOrFail($productId);
+        $moderation->setFeatured($product, Auth::user(), $featured);
+        Flux::toast(variant: 'success', text: $featured ? $product->name.' is now featured in the shop.' : $product->name.' is no longer featured.');
+    }
+
     public function restore(int $productId, ProductModerationService $moderation): void
     {
         $product = Product::query()->findOrFail($productId);
@@ -63,6 +70,7 @@ new #[Title('Products')] class extends Component {
     {
         return Product::query()
             ->with(['designerProfile:id,brand_name,slug', 'category:id,name', 'primaryImage'])
+            ->when($this->status === 'featured', fn ($query) => $query->whereNotNull('featured_at'))
             ->when(ProductStatus::tryFrom($this->status), fn ($query, ProductStatus $status) => $query->where('status', $status))
             ->when(trim($this->search) !== '', function ($query): void {
                 $search = '%'.trim($this->search).'%';
@@ -89,6 +97,7 @@ new #[Title('Products')] class extends Component {
             <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search product or designer" aria-label="Search products" clearable />
             <flux:select wire:model.live="status" aria-label="Filter by product status">
                 <flux:select.option value="">All statuses</flux:select.option>
+                <flux:select.option value="featured">Featured</flux:select.option>
                 @foreach (ProductStatus::cases() as $statusOption)<flux:select.option value="{{ $statusOption->value }}">{{ $statusOption->label() }}</flux:select.option>@endforeach
             </flux:select>
         </div>
@@ -111,9 +120,10 @@ new #[Title('Products')] class extends Component {
                                 @if ($product->takedown_reason)<p class="mt-1 text-sm text-red-700 dark:text-red-300">Reason: {{ $product->takedown_reason }}</p>@endif
                             </div>
                         </div>
-                        <div class="flex shrink-0 gap-2">
+                        <div class="flex shrink-0 flex-wrap gap-2">
                             @if ($product->status === ProductStatus::Published)
                                 <a href="{{ route('products.show', $product) }}" target="_blank" class="designer-button-outline">View</a>
+                                <button type="button" wire:click="feature({{ $product->id }}, {{ $product->featured_at ? 'false' : 'true' }})" wire:loading.attr="disabled" aria-pressed="{{ $product->featured_at ? 'true' : 'false' }}" class="designer-button-outline">@if ($product->featured_at)<flux:icon.star variant="solid" class="size-4 text-asonex-gold" /> Featured @else<flux:icon.star class="size-4" /> Feature @endif</button>
                                 <button type="button" wire:click="confirmTakedown({{ $product->id }})" class="designer-button-danger">Take down</button>
                             @elseif ($product->status === ProductStatus::TakenDown)
                                 <button type="button" wire:click="restore({{ $product->id }})" wire:confirm="Return this product to the designer as a draft?" wire:loading.attr="disabled" class="designer-button-outline">Return to draft</button>

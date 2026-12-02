@@ -75,6 +75,11 @@ class AppServiceProvider extends ServiceProvider
                 ($request->user()?->getAuthIdentifier() ?? $request->ip()).'|'.$request->route()?->getName(),
             ));
         }
+
+        RateLimiter::for('contact', fn (Request $request): array => [
+            Limit::perMinutes(10, 5)->by('contact|'.$request->ip()),
+            Limit::perDay(10)->by('contact|'.mb_strtolower((string) $request->input('email'))),
+        ]);
     }
 
     /**

@@ -5,8 +5,11 @@ use App\Http\Controllers\AccountNotificationController;
 use App\Http\Controllers\AccountOrderController;
 use App\Http\Controllers\AdminOrderCancellationController;
 use App\Http\Controllers\AdminRefundController;
+use App\Http\Controllers\AdminReportController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CouponPreviewController;
 use App\Http\Controllers\CustomerCustomQuoteController;
 use App\Http\Controllers\CustomerDeliveryConfirmationController;
 use App\Http\Controllers\CustomerDeliveryQuoteController;
@@ -30,6 +33,7 @@ use App\Http\Controllers\DesignerOrderStatusController;
 use App\Http\Controllers\DesignerPayoutAccountController;
 use App\Http\Controllers\DesignerProductionUpdateController;
 use App\Http\Controllers\DesignerReviewController;
+use App\Http\Controllers\DesignerStatementExportController;
 use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
 use App\Http\Controllers\FulfilmentProofController;
@@ -46,6 +50,7 @@ use App\Http\Controllers\PolicyPageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
 use App\Http\Middleware\EnsureUserIsDesigner;
 use Illuminate\Support\Facades\Route;
@@ -57,6 +62,9 @@ Route::get('products/{product:slug}', [ProductController::class, 'show'])->name(
 foreach (['terms', 'privacy', 'returns', 'help'] as $page) {
     Route::get($page, PolicyPageController::class)->name("policies.{$page}");
 }
+
+Route::get('contact', [ContactController::class, 'create'])->name('contact.create');
+Route::post('contact', [ContactController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
 
 Route::get('payments/paystack/callback', PaystackCallbackController::class)
     ->middleware('throttle:actions')
@@ -80,6 +88,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['measurements' => 'measurementProfile'])
         ->names('account.measurements');
+    Route::get('account/wishlist', WishlistController::class)->name('account.wishlist');
+    Route::post('checkout/coupon', CouponPreviewController::class)->middleware('throttle:actions')->name('checkout.coupon');
     Route::resource('account/addresses', DeliveryAddressController::class)
         ->only(['index', 'store', 'update', 'destroy'])
         ->parameters(['addresses' => 'deliveryAddress'])
@@ -172,6 +182,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('designer.products.edit');
     Route::middleware(EnsureUserIsDesigner::class)->group(function (): void {
         Route::get('designer/earnings', DesignerEarningsController::class)->name('designer.earnings');
+        Route::get('designer/earnings/statement.csv', DesignerStatementExportController::class)->middleware('throttle:actions')->name('designer.earnings.export');
         Route::get('designer/payout-account', [DesignerPayoutAccountController::class, 'edit'])->name('designer.payout-account');
         Route::put('designer/payout-account', [DesignerPayoutAccountController::class, 'update'])
             ->middleware('throttle:sensitive')
@@ -242,6 +253,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
                 ->name('payouts.index');
             Route::livewire('products', 'pages::admin.products.index')
                 ->name('products.index');
+            Route::livewire('support-messages', 'pages::admin.support-messages.index')
+                ->name('support-messages.index');
+            Route::livewire('coupons', 'pages::admin.coupons.index')
+                ->middleware('can:view-payments')
+                ->name('coupons.index');
+            Route::get('reports', [AdminReportController::class, 'index'])
+                ->middleware('can:view-payments')
+                ->name('reports.index');
+            Route::get('reports/{report}.csv', [AdminReportController::class, 'export'])
+                ->middleware(['can:view-payments', 'throttle:actions'])
+                ->whereIn('report', ['orders', 'payments', 'refunds', 'payouts'])
+                ->name('reports.export');
             Route::livewire('audit-log', 'pages::admin.audit-log.index')
                 ->middleware('can:view-audit-log')
                 ->name('audit-log.index');

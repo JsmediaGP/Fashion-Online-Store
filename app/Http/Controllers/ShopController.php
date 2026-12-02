@@ -58,7 +58,21 @@ class ShopController extends Controller
         $sizes = $variantOptions->pluck('size')->unique()->sortBy(fn (string $size) => array_search($size, ['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', 'One Size'], true))->values();
         $colours = $variantOptions->unique('color_name')->sortBy('color_name')->values();
 
-        return view('shop.index', compact('products', 'categories', 'sizes', 'colours', 'filters'));
+        $isUnfiltered = $filters['q'] === '' && $filters['category'] === '' && $filters['type'] === '' && $filters['size'] === '' && $filters['color'] === ''
+            && $filters['min_price'] === null && $filters['max_price'] === null && ! $filters['in_stock'] && $products->onFirstPage();
+        $featured = $isUnfiltered
+            ? $this->publishedProducts()
+                ->whereNotNull('featured_at')
+                ->withCount('reviews')
+                ->withAvg('reviews', 'rating')
+                ->withSum('paidOrderItems as sold_count', 'quantity')
+                ->with(['designerProfile', 'category', 'images', 'variants' => fn ($query) => $query->where('is_active', true)])
+                ->latest('featured_at')
+                ->limit(8)
+                ->get()
+            : collect();
+
+        return view('shop.index', compact('products', 'categories', 'sizes', 'colours', 'filters', 'featured'));
     }
 
     /** @return array{q: string, category: string, type: string, size: string, color: string, min_price: ?int, max_price: ?int, in_stock: bool, sort: string} */

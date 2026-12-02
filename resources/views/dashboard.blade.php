@@ -67,6 +67,8 @@
                     ...($user->can('manage-users') ? [['Users', 'Find, suspend and reactivate accounts.', 'users', route('admin.users.index')]] : []),
                     ['Orders', 'Look up any order to help a customer or designer.', 'clipboard-document-list', route('admin.orders.index')],
                     ['Custom orders', 'Find late and stuck custom work.', 'scissors', route('admin.custom-orders.index')],
+                    ['Messages', 'Reply to messages from the contact page.', 'chat-bubble-left-right', route('admin.support-messages.index')],
+                    ...($user->can('view-payments') ? [['Reports', 'Sales, fees, refunds and payouts with downloads.', 'chart-bar', route('admin.reports.index')], ['Coupons', 'Create discounts on the platform fee.', 'ticket', route('admin.coupons.index')]] : []),
                     ...($user->can('view-payments') ? [['Payments', 'Check collections, failures and repeated payments.', 'credit-card', route('admin.payments.index')]] : []),
                     ...($user->can('manage-payouts') ? [['Payouts', 'Check bank details and approve designer payments.', 'banknotes', route('admin.payouts.index')]] : []),
                     ['Products', 'Take down listings that break the rules.', 'shopping-bag', route('admin.products.index')],

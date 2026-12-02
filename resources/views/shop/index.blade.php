@@ -29,6 +29,17 @@
             <p class="hidden max-w-md text-right text-sm leading-6 text-black/60 md:block">Browse every published collection in one place. Use the filters to find the right style, size and price.</p>
         </div>
 
+        @if ($featured->isNotEmpty())
+            <section aria-labelledby="featured-heading" class="mb-10">
+                <div class="mb-4 flex items-end justify-between gap-4"><div><p class="designer-eyebrow !text-asonex-wine">Chosen by Asonex</p><h2 id="featured-heading" class="mt-1 font-display text-2xl font-semibold sm:text-3xl">Featured pieces</h2></div></div>
+                <div class="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-4">
+                    @foreach ($featured as $product)
+                        <x-product-card :product="$product" class="w-[46vw] max-w-[15rem] shrink-0 snap-start sm:w-auto sm:max-w-none" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <details class="mb-6 designer-panel px-5 py-2 lg:hidden"><summary class="cursor-pointer font-semibold">Filter products</summary><div class="mt-3 pb-4">@include('shop.partials.filters', ['prefix' => 'mobile'])</div></details>
 
         <div class="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">

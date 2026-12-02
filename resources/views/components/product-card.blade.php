@@ -35,6 +35,8 @@
             </a>
         @endforelse
 
+        <div class="absolute right-3 top-3 z-10"><livewire:wishlist.toggle :product-id="$product->id" :key="'wish-'.$product->id" /></div>
+
         <span class="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[0.7rem] font-bold shadow-sm backdrop-blur">{{ $product->type->label() }}</span>
 
         @if (! $product->designerProfile->is_accepting_orders)
