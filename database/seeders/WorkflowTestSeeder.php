@@ -6,6 +6,7 @@ use App\Enums\AccountStatus;
 use App\Enums\CancellationEligibility;
 use App\Enums\CancellationRequester;
 use App\Enums\CancellationRequestStatus;
+use App\Enums\CouponType;
 use App\Enums\CustomRequestStatus;
 use App\Enums\DeliveryQuoteStatus;
 use App\Enums\DesignerApplicationStatus;
@@ -19,7 +20,10 @@ use App\Enums\IssueStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
+use App\Enums\ProductStatus;
+use App\Enums\SupportTopic;
 use App\Enums\UserRole;
+use App\Models\Coupon;
 use App\Models\CustomQuote;
 use App\Models\CustomRequest;
 use App\Models\DesignerApplication;
@@ -27,6 +31,8 @@ use App\Models\DesignerOrder;
 use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\OrderIssue;
+use App\Models\Product;
+use App\Models\SupportMessage;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
 use App\Notifications\DeliveryPricingNeeded;
@@ -63,6 +69,7 @@ class WorkflowTestSeeder extends Seeder
             $this->addresses($shopper);
             $this->availability();
             $this->customOrdersNeedingAttention();
+            $this->growthTools($shopper);
         });
     }
 
@@ -99,6 +106,26 @@ class WorkflowTestSeeder extends Seeder
         CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0002')->update(['status_changed_at' => now()->subDays(6)]);
         CustomRequest::query()->where('reference', 'ASX-DEMO-CUS-0014')->update(['desired_date' => today()->subDays(2), 'status_changed_at' => now()->subDays(9)]);
         CustomQuote::query()->whereRelation('customRequest', 'reference', 'ASX-DEMO-CUS-0014')->update(['expected_completion_date' => today()->subDays(2)]);
+    }
+
+    private function growthTools(User $shopper): void
+    {
+        Coupon::query()->create(['code' => 'WELCOME50', 'description' => 'Half the platform fee on a first order.', 'type' => CouponType::Percent, 'value' => 50, 'max_per_customer' => 1]);
+        Coupon::query()->create(['code' => 'FREEFEE', 'description' => 'Switched off example.', 'type' => CouponType::Percent, 'value' => 100, 'is_active' => false]);
+
+        $products = Product::query()->where('status', ProductStatus::Published)->orderBy('id')->take(4)->get();
+        $products->each(fn (Product $product, int $index) => $product->update(['featured_at' => now()->subMinutes($index)]));
+        $products->take(2)->each(fn (Product $product) => $shopper->wishlistItems()->create(['product_id' => $product->id]));
+
+        SupportMessage::query()->create([
+            'reference' => 'ASX-HELP-TEST-0001',
+            'user_id' => $shopper->id,
+            'name' => $shopper->name,
+            'email' => $shopper->email,
+            'topic' => SupportTopic::Order,
+            'order_reference' => 'TEST-ACCEPT-DELIVERY',
+            'message' => 'I accepted the delivery price but I am not sure when the item will be sent.',
+        ]);
     }
 
     /** @param array<string, mixed> $attributes */

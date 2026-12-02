@@ -30,11 +30,27 @@ class ProductModerationService
                 'status' => ProductStatus::TakenDown,
                 'taken_down_at' => now(),
                 'takedown_reason' => $reason,
+                'featured_at' => null,
             ]);
             $this->audit->record($actor, 'product.taken_down', $lockedProduct, ['reason' => $reason]);
         });
 
         $product->refresh()->designerProfile?->user?->notify(new ProductTakenDown($product->name, $reason));
+    }
+
+    /**
+     * Show a product in the featured row on the shop, or remove it from there.
+     */
+    public function setFeatured(Product $product, User $actor, bool $featured): void
+    {
+        Gate::forUser($actor)->authorize('moderate-products');
+
+        if ($featured && $product->status !== ProductStatus::Published) {
+            throw ValidationException::withMessages(['featured' => 'Only a published product can be featured.']);
+        }
+
+        $product->update(['featured_at' => $featured ? now() : null]);
+        $this->audit->record($actor, $featured ? 'product.featured' : 'product.unfeatured', $product);
     }
 
     public function restore(Product $product, User $actor): void

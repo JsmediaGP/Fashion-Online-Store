@@ -59,7 +59,16 @@
                         <flux:sidebar.item icon="scissors" :href="route('admin.custom-orders.index')" :current="request()->routeIs('admin.custom-orders.*')" wire:navigate>
                             {{ __('Custom orders') }}
                         </flux:sidebar.item>
+                        <flux:sidebar.item icon="chat-bubble-left-right" :href="route('admin.support-messages.index')" :current="request()->routeIs('admin.support-messages.*')" wire:navigate>
+                            {{ __('Messages') }}
+                        </flux:sidebar.item>
                         @can('view-payments')
+                            <flux:sidebar.item icon="chart-bar" :href="route('admin.reports.index')" :current="request()->routeIs('admin.reports.*')">
+                                {{ __('Reports') }}
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="ticket" :href="route('admin.coupons.index')" :current="request()->routeIs('admin.coupons.*')" wire:navigate>
+                                {{ __('Coupons') }}
+                            </flux:sidebar.item>
                             <flux:sidebar.item icon="credit-card" :href="route('admin.payments.index')" :current="request()->routeIs('admin.payments.*')" wire:navigate>
                                 {{ __('Payments') }}
                             </flux:sidebar.item>

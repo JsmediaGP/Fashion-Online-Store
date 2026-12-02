@@ -68,7 +68,18 @@
                     </section>
                 </div>
 
-                <aside class="overflow-hidden designer-panel lg:sticky lg:top-36">
+                <aside class="overflow-hidden designer-panel lg:sticky lg:top-36" x-data="{
+                    code: @js(old('coupon_code', '')), coupon: null, error: '', busy: false,
+                    async apply() {
+                        if (! this.code.trim()) return;
+                        this.busy = true; this.error = '';
+                        const response = await fetch(@js(route('checkout.coupon')), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': @js(csrf_token()) }, body: JSON.stringify({ coupon_code: this.code }) });
+                        const body = await response.json().catch(() => ({}));
+                        this.busy = false;
+                        if (response.ok) { this.coupon = body; this.code = body.code; } else { this.coupon = null; this.error = body.errors?.coupon_code?.[0] ?? body.message ?? 'This coupon could not be checked.'; }
+                    },
+                    remove() { this.coupon = null; this.code = ''; this.error = ''; }
+                }" x-init="if (code) apply()">
                     <div class="border-b border-asonex-gold/20 px-5 py-4"><h2 class="designer-section-title !text-lg">Order summary</h2></div>
                     <div class="max-h-80 divide-y divide-asonex-gold/15 overflow-y-auto">
                         @foreach ($items as $item)
@@ -85,7 +96,18 @@
                         <div class="flex justify-between gap-4"><span class="text-black/60">Items subtotal</span><span class="font-semibold">₦{{ number_format($subtotalMinor / 100, 2) }}</span></div>
                         <div class="flex justify-between gap-4"><span class="text-black/60">Delivery</span><span class="text-right text-black/60">Designer quote required unless collecting</span></div>
                         <div class="flex justify-between gap-4"><span class="text-black/60">Platform fee</span><span class="font-semibold">₦{{ number_format($platformFeeMinor / 100, 2) }}</span></div>
-                        <div class="flex items-end justify-between gap-4 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total before delivery</span><span class="text-xl font-bold">₦{{ number_format(($subtotalMinor + $platformFeeMinor) / 100, 2) }}</span></div>
+                        <div x-show="coupon" x-cloak class="flex justify-between gap-4 text-emerald-800"><span x-text="coupon ? 'Coupon ' + coupon.code : ''"></span><span class="font-semibold" x-text="coupon ? coupon.discount : ''"></span></div>
+                        <div class="border-t border-asonex-gold/20 pt-4">
+                            <label for="coupon_code" class="designer-label">Coupon code</label>
+                            <div class="mt-2 flex gap-2">
+                                <input id="coupon_code" name="coupon_code" x-model="code" value="{{ old('coupon_code') }}" maxlength="40" autocomplete="off" class="designer-input min-w-0 flex-1 uppercase" x-on:keydown.enter.prevent="apply()" />
+                                <button type="button" x-on:click="code && coupon ? remove() : apply()" x-bind:disabled="busy" class="designer-button-outline shrink-0 !px-4" x-text="coupon ? 'Remove' : 'Apply'">Apply</button>
+                            </div>
+                            <p x-show="coupon" x-cloak class="mt-2 text-xs font-semibold text-emerald-800" x-text="coupon ? coupon.summary : ''"></p>
+                            <p x-show="error" x-cloak role="alert" class="mt-2 text-xs font-semibold text-red-700" x-text="error"></p>
+                            @error('coupon_code')<p role="alert" class="mt-2 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="flex items-end justify-between gap-4 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total before delivery</span><span class="text-xl font-bold" x-text="coupon ? coupon.total : @js('₦'.number_format(($subtotalMinor + $platformFeeMinor) / 100, 2))">₦{{ number_format(($subtotalMinor + $platformFeeMinor) / 100, 2) }}</span></div>
                         <button type="submit" class="w-full designer-button">Continue order</button>
                         <p class="text-center text-xs leading-5 text-black/60">By continuing you accept the <a href="{{ route('policies.terms') }}" target="_blank" class="font-semibold text-asonex-emerald underline">terms</a> and <a href="{{ route('policies.returns') }}" target="_blank" class="font-semibold text-asonex-emerald underline">returns policy</a>.</p>
                         <p class="text-center text-xs leading-5 text-black/60">Pickup orders can proceed to payment. For delivery, you will pay only after accepting the designer's route-specific quote.</p>

@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\DB;
  * @property int $subtotal_minor
  * @property int $delivery_fee_minor
  * @property int $platform_fee_minor
+ * @property int $fee_discount_minor
  * @property int $total_minor
  * @property string $contact_name
  * @property string $contact_email
@@ -43,13 +44,15 @@ use Illuminate\Support\Facades\DB;
  */
 #[Fillable([
     'user_id', 'policy_version', 'order_number', 'status', 'payment_status', 'currency',
-    'subtotal_minor', 'delivery_fee_minor', 'platform_fee_minor', 'total_minor', 'contact_name',
+    'subtotal_minor', 'delivery_fee_minor', 'platform_fee_minor', 'fee_discount_minor', 'total_minor', 'contact_name',
     'contact_email', 'contact_phone', 'address_line_one', 'address_line_two',
     'city', 'state', 'delivery_instructions', 'customer_note', 'placed_at',
     'payment_reminder_sent_at',
 ])]
 class Order extends Model
 {
+    protected $attributes = ['fee_discount_minor' => 0];
+
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 
@@ -111,6 +114,12 @@ class Order extends Model
         if ($refunded >= max($collected, $this->total_minor)) {
             $this->update(['payment_status' => PaymentStatus::Refunded]);
         }
+    }
+
+    /** @return HasOne<CouponRedemption, $this> */
+    public function couponRedemption(): HasOne
+    {
+        return $this->hasOne(CouponRedemption::class);
     }
 
     public function formattedTotal(): string

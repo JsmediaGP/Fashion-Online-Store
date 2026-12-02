@@ -35,6 +35,8 @@
             </a>
         @endforelse
 
+        <div class="absolute right-3 top-3 z-10"><livewire:wishlist.toggle :product-id="$product->id" :key="'wish-'.$product->id" /></div>
+
         <span class="absolute left-3 top-3 rounded-lg bg-white/95 px-2.5 py-1 text-[0.7rem] font-bold shadow-sm backdrop-blur">{{ $product->type->label() }}</span>
 
         @if (! $product->designerProfile->is_accepting_orders)
@@ -60,22 +62,21 @@
         @endif
     </div>
 
-    <div class="p-3 sm:p-4">
+    <div class="flex flex-col p-3 sm:p-4">
         <a href="{{ route('designers.show', $product->designerProfile) }}" class="inline-flex min-h-6 items-center text-[0.7rem] font-bold uppercase tracking-[0.12em] text-asonex-wine">{{ $product->designerProfile->brand_name }}</a>
-        <a href="{{ route('products.show', $product) }}" class="mt-1 block py-1 text-sm leading-5 font-semibold sm:text-base sm:leading-6">{{ $product->name }}</a>
-        <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+        <a href="{{ route('products.show', $product) }}" class="mt-1 line-clamp-2 py-1 text-sm leading-5 font-semibold sm:text-base sm:leading-6">{{ $product->name }}</a>
+        <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+            <span class="text-black/60">{{ $product->category->name }}</span>
+            <span aria-hidden="true" class="text-black/60">·</span>
             @if ($reviewsCount > 0)
                 <span class="font-semibold text-amber-700">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
                 <span class="text-black/60">({{ number_format($reviewsCount) }})</span>
             @else
-                <span class="font-medium text-black/60">☆ 0 ratings</span>
+                <span class="font-medium text-black/60">No ratings yet</span>
             @endif
             <span aria-hidden="true" class="text-black/60">·</span>
             <span class="text-black/60">{{ number_format($soldCount) }} sold</span>
         </div>
-        <div class="mt-3 flex flex-col gap-1 xl:flex-row xl:items-end xl:justify-between xl:gap-2">
-            <span class="text-sm font-bold sm:text-base">{{ $product->formattedPriceRange() }}</span>
-            <span class="min-w-0 truncate text-[0.7rem] text-black/60 sm:text-xs">{{ $product->category->name }}</span>
-        </div>
+        <p class="mt-3 text-sm font-bold tabular-nums text-asonex-charcoal sm:text-base">{{ $product->formattedPriceRange() }}</p>
     </div>
 </article>

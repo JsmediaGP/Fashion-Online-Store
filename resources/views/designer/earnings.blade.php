@@ -62,7 +62,7 @@
         </section>
 
         <section class="designer-panel overflow-hidden">
-            <div class="designer-panel-header"><div><h2 class="designer-section-title">Statement</h2><p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Every movement on your account. Entries are never changed.</p></div></div>
+            <div class="designer-panel-header"><div><h2 class="designer-section-title">Statement</h2><p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Every movement on your account. Entries are never changed.</p></div><a href="{{ route('designer.earnings.export') }}" class="designer-button-outline w-fit"><flux:icon.arrow-down-tray class="size-4" /> Download CSV</a></div>
             <ol class="divide-y divide-asonex-gold/15">
                 @forelse ($entries as $entry)
                     <li class="flex flex-col gap-2 px-5 py-4 text-sm min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between min-[480px]:gap-4 sm:px-6">
