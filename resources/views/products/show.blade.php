@@ -52,7 +52,7 @@
                             <span class="font-semibold text-amber-700">★ {{ number_format((float) $product->reviews_avg_rating, 1) }}</span>
                             <span class="text-black/60">{{ number_format((int) $product->reviews_count) }} {{ Str::plural('rating', (int) $product->reviews_count) }}</span>
                         @else
-                            <span class="text-black/60">☆ 0 product ratings</span>
+                            <span class="text-black/60">No ratings yet</span>
                         @endif
                         <span aria-hidden="true" class="text-black/60">·</span>
                         <span class="text-black/60">{{ number_format((int) ($product->sold_count ?? 0)) }} sold</span>

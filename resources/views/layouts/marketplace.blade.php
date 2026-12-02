@@ -72,6 +72,12 @@
                 <div><p class="text-sm font-bold">Designers</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('designer.application') }}">Sell on Asonex</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('register', ['type' => 'designer']) }}">Create a designer account</a></div></div>
                 <div><p class="text-sm font-bold">Help</p><div class="mt-2 text-sm text-white/70">@foreach (['help' => 'Help', 'returns' => 'Returns and refunds', 'terms' => 'Terms of use', 'privacy' => 'Privacy'] as $page => $label)<a class="flex min-h-11 items-center hover:text-white" href="{{ route("policies.{$page}") }}">{{ $label }}</a>@endforeach<a class="flex min-h-11 items-center hover:text-white" href="{{ route('contact.create') }}">Contact us</a></div></div>
             </div>
+            <div class="border-t border-white/10">
+                <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                    <p>&copy; {{ now()->year }} Asonex Nigeria. All rights reserved.</p>
+                    <p>Payments secured by Paystack</p>
+                </div>
+            </div>
         </footer>
 
         @auth

@@ -300,6 +300,18 @@ select:focus[data-flux-control] {
 }
 
 @layer components {
+    .designer-input[type='file'] {
+        @apply cursor-pointer py-2 text-sm text-black/60 file:me-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-asonex-emerald/10 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-asonex-emerald hover:file:bg-asonex-emerald/15 dark:text-zinc-300 dark:file:bg-white/10 dark:file:text-white;
+    }
+
+    .asonex-scroll-fade-start::before {
+        @apply pointer-events-none sticky left-0 -me-10 w-10 shrink-0 self-stretch bg-linear-to-l from-transparent to-white content-[''] dark:to-zinc-900;
+    }
+
+    .asonex-scroll-fade::after {
+        @apply pointer-events-none sticky right-0 -ms-10 w-10 shrink-0 self-stretch bg-linear-to-r from-transparent to-white content-[''] dark:to-zinc-900;
+    }
+
     .designer-page {
         @apply mx-auto w-full max-w-7xl space-y-7 px-4 py-6 sm:px-6 sm:py-8 lg:px-8 lg:py-10;
     }

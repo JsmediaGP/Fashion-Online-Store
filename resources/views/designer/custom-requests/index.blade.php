@@ -37,7 +37,7 @@
 
         <section class="designer-panel overflow-hidden">
             <div class="border-b border-asonex-gold/15 px-4 pt-4 sm:px-6 sm:pt-5">
-                <div class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div data-scroll-fade class="-mx-1 flex gap-2 overflow-x-auto px-1 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                     @foreach($queues as $key => $queue)
                         <a
                             href="{{ route('designer.custom-requests.index', array_merge(request()->except(['queue', 'page']), ['queue' => $key])) }}"

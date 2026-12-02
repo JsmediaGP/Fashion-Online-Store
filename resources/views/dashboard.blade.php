@@ -6,6 +6,8 @@
     $application = $user->designerApplication;
     $isDesigner = $user->role === UserRole::Designer;
     $wantsToDesign = $user->onboarding_path === 'designer' || $application || $isDesigner;
+    $waiting ??= [];
+    $waitingTotal = array_sum($waiting);
 @endphp
 
 <x-layouts::app :title="__('Dashboard')">
@@ -14,8 +16,12 @@
             <div class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <p class="designer-eyebrow">{{ $user->canReviewDesignerApplications() ? 'Marketplace operations' : 'Your account' }}</p>
-                    <h1 class="designer-page-title">Welcome, {{ Str::before($user->name, ' ') }}.</h1>
-                    <p class="designer-page-copy">{{ $user->canReviewDesignerApplications() ? 'Choose a work queue to continue.' : 'Discover Nigerian fashion and keep track of what matters to you.' }}</p>
+                    <h1 class="designer-page-title">Welcome back, {{ Str::before($user->name.' ', ' ') }}</h1>
+                    <p class="designer-page-copy">{{ match (true) {
+                        ! $user->canReviewDesignerApplications() => 'Discover Nigerian fashion and keep track of what matters to you.',
+                        $waitingTotal > 0 => number_format($waitingTotal).' '.Str::plural('item', $waitingTotal).' waiting for the team. Start with the highlighted queues.',
+                        default => 'Nothing is waiting right now.',
+                    } }}</p>
                 </div>
                 @if (! $wantsToDesign && ! $user->canReviewDesignerApplications())
                     <a href="{{ route('designer.application') }}" class="designer-action-primary" wire:navigate>Become a designer</a>
@@ -64,24 +70,29 @@
         @elseif ($user->canReviewDesignerApplications())
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
-                    ...($user->can('manage-users') ? [['Users', 'Find, suspend and reactivate accounts.', 'users', route('admin.users.index')]] : []),
-                    ['Orders', 'Look up any order to help a customer or designer.', 'clipboard-document-list', route('admin.orders.index')],
-                    ['Custom orders', 'Find late and stuck custom work.', 'scissors', route('admin.custom-orders.index')],
-                    ['Messages', 'Reply to messages from the contact page.', 'chat-bubble-left-right', route('admin.support-messages.index')],
-                    ...($user->can('view-payments') ? [['Reports', 'Sales, fees, refunds and payouts with downloads.', 'chart-bar', route('admin.reports.index')], ['Coupons', 'Create discounts on the platform fee.', 'ticket', route('admin.coupons.index')]] : []),
-                    ...($user->can('view-payments') ? [['Payments', 'Check collections, failures and repeated payments.', 'credit-card', route('admin.payments.index')]] : []),
-                    ...($user->can('manage-payouts') ? [['Payouts', 'Check bank details and approve designer payments.', 'banknotes', route('admin.payouts.index')]] : []),
-                    ['Products', 'Take down listings that break the rules.', 'shopping-bag', route('admin.products.index')],
-                    ['Designer reviews', 'Approve, reject or request changes to applications.', 'clipboard-document-check', route('admin.designer-applications.index')],
-                    ['Product categories', 'Control how products are organised and browsed.', 'squares-2x2', route('admin.categories.index')],
-                    ['Disputes', 'Decide reported problems and follow refunds.', 'scale', route('issues.index')],
-                    ['Cancellations & refunds', 'Decide cancellation requests and record refunds.', 'receipt-refund', route('admin.cancellation-requests.index')],
-                    ...($user->can('view-audit-log') ? [['Audit log', 'See who did what, and when.', 'document-magnifying-glass', route('admin.audit-log.index')]] : []),
-                ] as [$label, $description, $icon, $url])
-                    <a href="{{ $url }}" class="designer-stat-card group">
+                    ...($user->can('manage-users') ? [['Users', 'Find, suspend and reactivate accounts.', 'users', 'admin.users.index']] : []),
+                    ['Orders', 'Look up any order to help a customer or designer.', 'clipboard-document-list', 'admin.orders.index'],
+                    ['Custom orders', 'Find late and stuck custom work.', 'scissors', 'admin.custom-orders.index'],
+                    ['Messages', 'Reply to messages from the contact page.', 'chat-bubble-left-right', 'admin.support-messages.index'],
+                    ...($user->can('view-payments') ? [['Reports', 'Sales, fees, refunds and payouts with downloads.', 'chart-bar', 'admin.reports.index'], ['Coupons', 'Create discounts on the platform fee.', 'ticket', 'admin.coupons.index']] : []),
+                    ...($user->can('view-payments') ? [['Payments', 'Check collections, failures and repeated payments.', 'credit-card', 'admin.payments.index']] : []),
+                    ...($user->can('manage-payouts') ? [['Payouts', 'Check bank details and approve designer payments.', 'banknotes', 'admin.payouts.index']] : []),
+                    ['Products', 'Take down listings that break the rules.', 'shopping-bag', 'admin.products.index'],
+                    ['Designer reviews', 'Approve, reject or request changes to applications.', 'clipboard-document-check', 'admin.designer-applications.index'],
+                    ['Product categories', 'Control how products are organised and browsed.', 'squares-2x2', 'admin.categories.index'],
+                    ['Disputes', 'Decide reported problems and follow refunds.', 'scale', 'issues.index'],
+                    ['Cancellations & refunds', 'Decide cancellation requests and record refunds.', 'receipt-refund', 'admin.cancellation-requests.index'],
+                    ...($user->can('view-audit-log') ? [['Audit log', 'See who did what, and when.', 'document-magnifying-glass', 'admin.audit-log.index']] : []),
+                ] as [$label, $description, $icon, $routeName])
+                    @php($waitingCount = $waiting[$routeName] ?? 0)
+                    <a href="{{ route($routeName) }}" class="designer-stat-card group">
                         <div class="flex items-start justify-between gap-4">
                             <span class="designer-stat-icon"><flux:icon :name="$icon" class="size-5" /></span>
-                            <flux:icon.arrow-up-right class="size-4 text-zinc-300 transition group-hover:text-asonex-gold" />
+                            @if ($waitingCount > 0)
+                                <span class="rounded-full bg-asonex-wine px-2.5 py-1 text-xs font-bold text-white">{{ number_format($waitingCount) }} waiting</span>
+                            @else
+                                <flux:icon.arrow-up-right class="size-4 text-zinc-300 transition group-hover:text-asonex-gold" />
+                            @endif
                         </div>
                         <h2 class="designer-section-title mt-5 !text-xl">{{ $label }}</h2>
                         <p class="mt-1 text-sm leading-6 text-zinc-500 dark:text-zinc-400">{{ $description }}</p>

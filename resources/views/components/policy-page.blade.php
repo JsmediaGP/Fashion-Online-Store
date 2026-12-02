@@ -8,7 +8,7 @@
             <p class="designer-page-copy">{{ $intro }}</p>
         </header>
 
-        <nav class="designer-panel mt-5 flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Help and policies">
+        <nav data-scroll-fade class="designer-panel mt-5 flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Help and policies">
             @foreach (['help' => 'Help', 'returns' => 'Returns and refunds', 'terms' => 'Terms', 'privacy' => 'Privacy'] as $page => $label)
                 <a href="{{ route("policies.{$page}") }}" class="designer-filter-pill {{ $current === $page ? 'designer-filter-pill-active' : '' }}" @if ($current === $page) aria-current="page" @endif>{{ $label }}</a>
             @endforeach

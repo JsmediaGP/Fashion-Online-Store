@@ -35,7 +35,7 @@
         </div>
 
         <section class="designer-panel overflow-hidden">
-            <div class="flex gap-1 overflow-x-auto border-b border-asonex-gold/15 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:py-4">
+            <div data-scroll-fade class="flex gap-1 overflow-x-auto border-b border-asonex-gold/15 p-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-5 sm:py-4">
                 <a href="{{ route('designer.orders.index') }}" class="designer-filter-pill {{ $selectedStatus ? '' : 'designer-filter-pill-active' }}">All <span class="rounded-full ring-1 ring-current/30 px-2 py-0.5 text-xs">{{ $statusCounts->sum() }}</span></a>
                 @foreach (\App\Enums\OrderStatus::cases() as $status)
                     <a href="{{ route('designer.orders.index', ['status' => $status->value]) }}" class="designer-filter-pill {{ $selectedStatus === $status ? 'designer-filter-pill-active' : '' }}">{{ $status->label() }} <span class="rounded-full ring-1 ring-current/30 px-2 py-0.5 text-xs">{{ $statusCounts->get($status->value, 0) }}</span></a>
