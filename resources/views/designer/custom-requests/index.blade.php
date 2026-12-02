@@ -110,21 +110,7 @@
             <div class="divide-y divide-asonex-gold/15">
                 @forelse($customRequests as $customRequest)
                     @php
-                        $badgeClasses = match ($customRequest->status) {
-                            \App\Enums\CustomRequestStatus::Submitted => 'bg-blue-50 text-blue-700 ring-blue-600/15 dark:bg-blue-500/10 dark:text-blue-300',
-                            \App\Enums\CustomRequestStatus::Reviewing,
-                            \App\Enums\CustomRequestStatus::ChangesRequested => 'bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300',
-                            \App\Enums\CustomRequestStatus::QuoteSent,
-                            \App\Enums\CustomRequestStatus::AwaitingDeliveryQuote,
-                            \App\Enums\CustomRequestStatus::AwaitingPayment => 'bg-violet-50 text-violet-700 ring-violet-600/15 dark:bg-violet-500/10 dark:text-violet-300',
-                            \App\Enums\CustomRequestStatus::Confirmed,
-                            \App\Enums\CustomRequestStatus::InProduction,
-                            \App\Enums\CustomRequestStatus::Fitting => 'bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300',
-                            \App\Enums\CustomRequestStatus::Ready => 'bg-cyan-50 text-cyan-700 ring-cyan-600/15 dark:bg-cyan-500/10 dark:text-cyan-300',
-                            \App\Enums\CustomRequestStatus::Completed => 'bg-zinc-100 text-zinc-700 ring-zinc-600/10 dark:bg-zinc-800 dark:text-zinc-300',
-                            \App\Enums\CustomRequestStatus::Declined,
-                            \App\Enums\CustomRequestStatus::Cancelled => 'bg-red-50 text-red-700 ring-red-600/15 dark:bg-red-500/10 dark:text-red-300',
-                        };
+                        $badgeClasses = $customRequest->status->badgeClasses();
                         $isOverdue = $customRequest->desired_date?->isPast()
                             && ! in_array($customRequest->status, [
                                 \App\Enums\CustomRequestStatus::Completed,
