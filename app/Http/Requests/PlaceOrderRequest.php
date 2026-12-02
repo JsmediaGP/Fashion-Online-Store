@@ -40,6 +40,7 @@ class PlaceOrderRequest extends FormRequest
             'delivery_instructions' => ['nullable', 'string', 'max:500'],
             'customer_note' => ['nullable', 'string', 'max:500'],
             'save_address' => ['sometimes', 'boolean'],
+            'coupon_code' => ['nullable', 'string', 'max:40'],
         ];
     }
 

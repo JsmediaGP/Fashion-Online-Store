@@ -33,5 +33,5 @@
             </div>
         </section>
     @endforeach
-    <section><h2>Still need help?</h2><p>Use the messages on your custom request or problem report, so the right people can see the details.@if ($supportEmail) You can also email <a href="mailto:{{ $supportEmail }}">{{ $supportEmail }}</a>.@endif</p></section>
+    <section><h2>Still need help?</h2><p>Use the messages on your custom request or problem report, so the right people can see the details. For anything else, <a href="{{ route('contact.create') }}">contact us</a>.</p></section>
 </x-policy-page>

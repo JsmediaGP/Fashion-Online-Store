@@ -167,12 +167,15 @@ class DesignerOrderWorkflow
         }
 
         $subtotal = (int) $activeOrders->sum('subtotal_minor');
-        $platformFee = $order->platform_fee_minor > 0 ? $this->platformFee->calculate($subtotal) : 0;
+        $fullFee = $order->platform_fee_minor + (int) $order->fee_discount_minor > 0 ? $this->platformFee->calculate($subtotal) : 0;
+        $discount = min((int) $order->fee_discount_minor, $fullFee);
+        $platformFee = $fullFee - $discount;
 
         $order->update([
             'subtotal_minor' => $subtotal,
             'delivery_fee_minor' => (int) $activeOrders->sum('delivery_fee_minor'),
             'platform_fee_minor' => $platformFee,
+            'fee_discount_minor' => $discount,
             'total_minor' => (int) $activeOrders->sum('total_minor') + $platformFee,
         ]);
     }

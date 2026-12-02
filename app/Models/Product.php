@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PaymentStatus;
 use App\Enums\ProductStatus;
 use App\Enums\ProductType;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -27,17 +28,27 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property string|null $care_instructions
  * @property int|null $production_days
  * @property string|null $takedown_reason
+ * @property CarbonImmutable|null $featured_at
  */
 #[Fillable([
     'designer_profile_id', 'category_id', 'status', 'type', 'name', 'slug',
     'description', 'price_minor', 'currency', 'materials', 'care_instructions',
-    'production_days', 'published_at', 'taken_down_at', 'takedown_reason',
+    'production_days', 'published_at', 'taken_down_at', 'takedown_reason', 'featured_at',
 ])]
 class Product extends Model
 {
+    /**
+     * Whether shoppers can find and open this product right now.
+     */
+    public function isVisibleInShop(): bool
+    {
+        return $this->status === ProductStatus::Published && $this->designerProfile->canTakeOrders();
+    }
+
     protected function casts(): array
     {
         return [
+            'featured_at' => 'immutable_datetime',
             'status' => ProductStatus::class,
             'type' => ProductType::class,
             'published_at' => 'immutable_datetime',

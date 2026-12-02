@@ -12,7 +12,7 @@
         </div>
     </header>
 
-    <nav aria-label="Filter products by status" class="designer-panel overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <nav data-scroll-fade aria-label="Filter products by status" class="designer-panel flex overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div class="flex min-w-max gap-1">
             @foreach ($this->filters as $value => $label)
                 <button

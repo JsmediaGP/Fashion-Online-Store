@@ -38,6 +38,7 @@
                             <flux:icon.bell class="size-5" />
                             <livewire:notifications.badge :floating="true" />
                         </a>
+                        @if ($usesMarketplace)<a href="{{ route('account.wishlist') }}" aria-label="Saved items" class="flex size-11 items-center justify-center rounded-xl transition hover:bg-black/5"><flux:icon.heart class="size-5" /></a>@endif
                         <a href="{{ $usesMarketplace ? route('account.overview') : $workspaceUrl }}" aria-label="{{ $usesMarketplace ? 'My account' : 'Workspace' }}" class="flex size-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition hover:bg-black/5 md:w-auto md:px-3">
                             <flux:icon.user-circle class="size-5" />
                             <span class="hidden md:inline">{{ $usesMarketplace ? 'My account' : 'Workspace' }}</span>
@@ -69,7 +70,13 @@
                 <div><p class="asonex-wordmark text-2xl">Asonex Nigeria</p><p class="mt-3 max-w-sm text-sm leading-6 text-white/70">A marketplace for discovering and ordering from independent Nigerian fashion designers.</p></div>
                 <div><p class="text-sm font-bold">Shop</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('home', ['type' => 'ready_to_wear']) }}">Ready-to-wear</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('home', ['type' => 'made_to_order']) }}">Made-to-order</a></div></div>
                 <div><p class="text-sm font-bold">Designers</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('designer.application') }}">Sell on Asonex</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('register', ['type' => 'designer']) }}">Create a designer account</a></div></div>
-                <div><p class="text-sm font-bold">Help</p><div class="mt-2 text-sm text-white/70">@foreach (['help' => 'Help', 'returns' => 'Returns and refunds', 'terms' => 'Terms of use', 'privacy' => 'Privacy'] as $page => $label)<a class="flex min-h-11 items-center hover:text-white" href="{{ route("policies.{$page}") }}">{{ $label }}</a>@endforeach</div></div>
+                <div><p class="text-sm font-bold">Help</p><div class="mt-2 text-sm text-white/70">@foreach (['help' => 'Help', 'returns' => 'Returns and refunds', 'terms' => 'Terms of use', 'privacy' => 'Privacy'] as $page => $label)<a class="flex min-h-11 items-center hover:text-white" href="{{ route("policies.{$page}") }}">{{ $label }}</a>@endforeach<a class="flex min-h-11 items-center hover:text-white" href="{{ route('contact.create') }}">Contact us</a></div></div>
+            </div>
+            <div class="border-t border-white/10">
+                <div class="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+                    <p>&copy; {{ now()->year }} Asonex Nigeria. All rights reserved.</p>
+                    <p>Payments secured by Paystack</p>
+                </div>
             </div>
         </footer>
 

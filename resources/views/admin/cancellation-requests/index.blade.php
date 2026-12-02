@@ -9,7 +9,7 @@
         @if(session('status'))<div class="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">{{ session('status') }}</div>@endif
         @if($errors->any())<div class="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{{ $errors->first() }}</div>@endif
 
-        <nav aria-label="Filter cancellation cases" class="designer-panel flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav data-scroll-fade aria-label="Filter cancellation cases" class="designer-panel flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <a href="{{ route('admin.cancellation-requests.index') }}" class="designer-filter-pill {{ $selectedStatus ? '' : 'designer-filter-pill-active' }}">All</a>
             @foreach(\App\Enums\CancellationRequestStatus::cases() as $status)
                 <a href="{{ route('admin.cancellation-requests.index', ['status' => $status->value]) }}" class="designer-filter-pill {{ $selectedStatus === $status ? 'designer-filter-pill-active' : '' }}">{{ $status->label() }} <span class="ml-1 opacity-60">{{ $statusCounts[$status->value] ?? 0 }}</span></a>

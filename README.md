@@ -1,23 +1,65 @@
-# Nigerian Fashion Marketplace
+# Asonex
 
-This repository will contain a Laravel marketplace for Nigerian fashion designers. Customers will be able to buy ready-to-wear products and commission verified designers for made-to-measure clothing, with structured measurements, payments, fulfilment, reviews, and dispute handling.
+Asonex is a marketplace for independent Nigerian fashion designers. Customers buy ready-to-wear pieces or order made-to-measure clothing, and Asonex holds the payment until the order is finished.
 
-The product will launch as a responsive web application. Ready-to-wear will be the primary public shopping experience, while custom sewing will begin as a controlled service offered by approved designers.
+## What it does
 
-## Current status
+- **Shopping:** shop, search and filters, product and designer pages, saved items, cart, checkout with a platform fee, coupons that reduce the fee, saved addresses and Paystack payment.
+- **Delivery:** pickup with a private handover code, or rider, park and courier delivery priced by the designer.
+- **Custom orders:** saved measurements, requests with photos, itemised quotes, fittings, messages and production updates.
+- **Problems and money:** problem reports, returns, alterations, disputes, refunds, payouts in two parts for custom orders, and a permanent ledger for every designer.
+- **Designers:** application and approval, business profile, products, bank details checked automatically, availability, earnings and statement downloads.
+- **Team:** designer reviews, users, orders, custom orders, payments, payouts, reports, coupons, products and featured products, disputes, cancellations, messages and an audit log.
+- **Pages:** draft terms, privacy, returns and help pages, and a contact form.
 
-Milestone One is in progress. The repository now contains Laravel 13 with the official Livewire starter kit, authentication, email verification, password reset, passkeys, two-factor authentication, marketplace account roles, designer applications, designer profiles, administrative review actions, and audit logging.
+## Built with
 
-The designer-application domain workflow is implemented and covered by automated tests. The next slice is its customer and administrator interface, followed by private verification-document uploads and notifications.
+Laravel 13, PHP 8.4, Livewire 4, Flux UI, Tailwind CSS 4 and Fortify. Development uses SQLite; the time zone is Africa/Lagos.
 
-## Local setup
+## Set up
 
 ```bash
 composer setup
+php artisan migrate:fresh --seed
 composer run dev
 ```
 
-The development environment currently uses SQLite. Production database credentials can be supplied through environment variables when PostgreSQL is provisioned.
+Open http://localhost:8000. `migrate:fresh --seed` erases the local database and loads test accounts and orders.
 
-Because the repository's parent path contains an apostrophe, the optional Livewire Blaze compiler is disabled and compiled views use a temporary directory. Standard Blade and Livewire rendering remain enabled.
+Every test account uses the password `password`:
 
+| Account | Email |
+| --- | --- |
+| Administrator | admin@fashionhub.test |
+| Support staff | staff@fashionhub.test |
+| Designer | designer1@fashionhub.test |
+| Customer | orders@fashionhub.test |
+
+## Settings
+
+Set these in `.env`:
+
+| Setting | Purpose |
+| --- | --- |
+| `PAYSTACK_SECRET_KEY` | Paystack test or live key for customer payments |
+| `MARKETPLACE_TRANSFER_DRIVER` | `simulated` (default) or `paystack` for designer payouts and refunds |
+| `MARKETPLACE_SUPPORT_EMAIL` | Where contact form messages are emailed |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
+
+Fees, report periods and other rules are in `config/marketplace.php`. Simulated Paystack responses are written to `storage/logs/payments.log`.
+
+## Scheduled jobs
+
+Run `php artisan schedule:work` locally, or a cron entry for `php artisan schedule:run` on a server. It sends reminders, cancels unpaid orders and moves problem reports forward every hour. Notification emails need a queue worker: `php artisan queue:work`.
+
+## Checks
+
+```bash
+composer ci:check
+```
+
+This runs code style, static analysis and the full test suite.
+
+## Notes
+
+Because the parent folder name contains an apostrophe, the optional Livewire Blaze compiler is off and compiled views use a temporary folder. Normal rendering is unaffected.

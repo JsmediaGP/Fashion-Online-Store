@@ -88,7 +88,7 @@ new #[Title('Custom orders')] class extends Component {
         <p class="designer-page-copy">Find late and stuck work before customers have to complain.</p>
     </header>
 
-    <div class="designer-panel flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter custom orders">
+    <div data-scroll-fade class="designer-panel flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter custom orders">
         @foreach ($views as $key => $label)
             <button type="button" wire:key="view-{{ $key }}" wire:click="show('{{ $key }}')" aria-pressed="{{ $view === $key ? 'true' : 'false' }}" class="designer-filter-pill {{ $view === $key ? 'designer-filter-pill-active' : '' }}">{{ $label }} <span class="rounded-full px-2 py-0.5 text-xs ring-1 ring-current/30">{{ $counts[$key] }}</span></button>
         @endforeach

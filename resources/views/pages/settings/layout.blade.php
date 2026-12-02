@@ -9,6 +9,12 @@
         </div>
 
         <div class="px-5 py-6 sm:px-8 sm:py-8">
+            <nav class="mb-6 flex gap-1 border-b border-asonex-gold/20" aria-label="{{ __('Settings') }}">
+                @foreach (['profile.edit' => __('Profile'), 'security.edit' => __('Security')] as $settingsRoute => $settingsLabel)
+                    <a href="{{ route($settingsRoute) }}" wire:navigate @class(['-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold transition', 'border-asonex-emerald text-asonex-emerald' => request()->routeIs($settingsRoute), 'border-transparent text-black/60 hover:text-asonex-emerald' => ! request()->routeIs($settingsRoute)]) @if (request()->routeIs($settingsRoute)) aria-current="page" @endif>{{ $settingsLabel }}</a>
+                @endforeach
+            </nav>
+
             <flux:heading size="lg">{{ $heading ?? '' }}</flux:heading>
             <flux:subheading class="mt-1">{{ $subheading ?? '' }}</flux:subheading>
 

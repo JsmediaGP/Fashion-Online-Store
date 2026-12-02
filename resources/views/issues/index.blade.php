@@ -9,7 +9,7 @@
 
         @if ($usesMarketplace)<div class="designer-panel overflow-hidden p-2">@include('partials.account-navigation')</div>@endif
 
-        <nav aria-label="Filter cases" class="designer-panel flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav data-scroll-fade aria-label="Filter cases" class="designer-panel flex gap-1 overflow-x-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <a href="{{ route('issues.index') }}" class="designer-filter-pill {{ $selectedStatus ? '' : 'designer-filter-pill-active' }}">All <span class="opacity-60">{{ $statusCounts->sum() }}</span></a>
             @foreach (\App\Enums\IssueStatus::cases() as $status)
                 @if ($statusCounts->get($status->value, 0) > 0 || $selectedStatus === $status)
