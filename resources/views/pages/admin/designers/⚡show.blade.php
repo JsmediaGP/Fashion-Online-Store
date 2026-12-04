@@ -15,7 +15,7 @@ new #[Title('Review designer application')] class extends Component {
 
     public function mount(DesignerApplication $designerApplication): void
     {
-        $this->application = $designerApplication->load(['user', 'reviewer', 'designerProfile']);
+        $this->application = $designerApplication->load(['user', 'reviewer', 'designerProfile', 'registrationChecker']);
         $this->notes = $designerApplication->review_notes ?? '';
     }
 
@@ -40,6 +40,13 @@ new #[Title('Review designer application')] class extends Component {
         $review->reject($this->application, Auth::user(), $this->notes);
         Flux::toast(variant: 'success', text: 'The application has been rejected.');
         $this->redirectRoute('admin.designer-applications.index', navigate: true);
+    }
+
+    public function confirmRegistration(ReviewDesignerApplication $review): void
+    {
+        $review->confirmRegistration($this->application, Auth::user());
+        $this->application->load('registrationChecker');
+        Flux::toast(variant: 'success', text: 'Business registration marked as checked.');
     }
 
     public function history()
@@ -100,6 +107,30 @@ new #[Title('Review designer application')] class extends Component {
                     <div>
                         <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Instagram</p>
                         <p class="mt-1 font-semibold text-asonex-charcoal dark:text-white">{{ $application->instagram_handle ?: 'Not provided' }}</p>
+                    </div>
+                    <div class="sm:col-span-2" data-test="business-registration">
+                        <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Business registration</p>
+                        @if ($application->registration_type)
+                            <div class="mt-2 flex flex-col gap-4 rounded-2xl border border-zinc-200 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-700">
+                                <div class="min-w-0">
+                                    <p class="font-semibold break-words text-asonex-charcoal dark:text-white">{{ $application->registration_type->numberLabel() }}: {{ $application->registration_number }}</p>
+                                    @if ($application->registration_checked_at)
+                                        <p class="mt-1 text-sm text-emerald-700 dark:text-emerald-400">Checked by {{ $application->registrationChecker?->name ?? 'a former team member' }} on {{ $application->registration_checked_at->format('j M Y') }}</p>
+                                    @else
+                                        <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Not checked yet. Look the number up, and make sure the registered name matches {{ $application->brand_name }} or the applicant.</p>
+                                    @endif
+                                </div>
+                                <div class="flex shrink-0 flex-wrap gap-2">
+                                    <flux:button size="sm" :href="$application->registration_type->lookupUrl()" target="_blank" rel="noopener noreferrer" icon:trailing="arrow-top-right-on-square">Look it up</flux:button>
+                                    @unless ($application->registration_checked_at)
+                                        <flux:button size="sm" variant="primary" wire:click="confirmRegistration" wire:confirm="Confirm that this registration number belongs to {{ $application->brand_name }}?" data-test="confirm-registration">Mark as checked</flux:button>
+                                    @endunless
+                                </div>
+                            </div>
+                            @error('registration') <p class="mt-2 text-sm font-medium text-red-600">{{ $message }}</p> @enderror
+                        @else
+                            <p class="mt-1 font-semibold text-asonex-charcoal dark:text-white">Not registered yet</p>
+                        @endif
                     </div>
                     <div class="sm:col-span-2">
                         <p class="text-sm font-medium text-zinc-500 dark:text-zinc-400">Categories and services</p>

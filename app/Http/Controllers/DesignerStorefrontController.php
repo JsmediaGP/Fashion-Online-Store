@@ -25,6 +25,7 @@ class DesignerStorefrontController extends Controller
             ->with('user:id,name')
             ->latest('published_at')
             ->limit(6)])
+            ->load('application:id,registration_type,registration_checked_at')
             ->loadCount('reviews')
             ->loadAvg('reviews', 'rating');
 
