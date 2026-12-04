@@ -21,7 +21,15 @@ class PaystackBankDirectory implements BankDirectory
 
     private const MAXIMUM_PAGES = 10;
 
+    private const TEST_BANK_CODE = '001';
+
     public function banks(): array
+    {
+        return $this->withTestBank($this->liveBanks());
+    }
+
+    /** @return array<string, string> */
+    private function liveBanks(): array
     {
         $cached = Cache::get(self::CACHE_KEY);
 
@@ -43,6 +51,21 @@ class PaystackBankDirectory implements BankDirectory
         return $banks;
     }
 
+    /**
+     * Paystack test keys can only look up three real accounts a day, but its test bank has no limit.
+     *
+     * @param  array<string, string>  $banks
+     * @return array<string, string>
+     */
+    private function withTestBank(array $banks): array
+    {
+        if (! str_starts_with((string) config('services.paystack.secret_key'), 'sk_test_')) {
+            return $banks;
+        }
+
+        return [self::TEST_BANK_CODE => 'Test Bank (Paystack test mode)'] + $banks;
+    }
+
     public function resolveAccountName(string $bankCode, string $accountNumber): string
     {
         $response = $this->send(fn (PendingRequest $client): Response => $client->get('/bank/resolve', [
@@ -52,7 +75,9 @@ class PaystackBankDirectory implements BankDirectory
         $accountName = $response->json('data.account_name');
 
         if ($response->status() === 429) {
-            throw new PaymentGatewayException('Paystack is busy. Wait a minute and try again.');
+            throw new PaymentGatewayException(str_contains(strtolower((string) $response->json('message')), 'daily limit')
+                ? 'Paystack test mode only checks 3 real bank accounts a day. To keep testing, choose "Test Bank (Paystack test mode)" with any 10-digit number, or try again tomorrow.'
+                : 'Paystack is busy. Wait a minute and try again.');
         }
 
         if (! $response->successful() || $response->json('status') !== true || ! is_string($accountName) || trim($accountName) === '') {

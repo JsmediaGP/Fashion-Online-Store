@@ -326,8 +326,7 @@ img {
 .logo {
     height: auto;
     margin: 0;
-    max-height: 64px;
-    width: auto;
+    width: 240px;
 }
 
 .inner-body {
