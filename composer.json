@@ -56,6 +56,13 @@
             "Composer\\Config::disableProcessTimeout",
             "@php artisan dev"
         ],
+        "share": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -r \"file_exists('public/hot') && unlink('public/hot');\"",
+            "npm run build",
+            "@php artisan optimize:clear --ansi",
+            "npx concurrently -k --names server,queue,schedule,tunnel -c \"#93c5fd,#c4b5fd,#fdba74,#86efac\" \"PHP_CLI_SERVER_WORKERS=4 php artisan serve --port=8000\" \"php artisan queue:listen --tries=1\" \"php artisan schedule:work\" \"cloudflared tunnel --no-autoupdate --url http://localhost:8000\""
+        ],
         "lint": [
             "pint --parallel"
         ],

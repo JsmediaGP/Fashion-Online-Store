@@ -35,6 +35,16 @@ Every test account uses the password `password`:
 | Designer | designer1@fashionhub.test |
 | Customer | orders@fashionhub.test |
 
+## Share from a laptop
+
+```bash
+composer run share
+```
+
+This builds the styles, starts the server, queue worker and scheduler, and opens a free Cloudflare quick tunnel (`cloudflared` must be installed). Look for the `https://….trycloudflare.com` address in the `tunnel` output and send it to testers. The address changes each time you run the command, and the site is only reachable while the laptop is awake and the command is running.
+
+Before sharing, set `APP_DEBUG=false` and change the administrator and staff passwords, because the test passwords above are public.
+
 ## Settings
 
 Set these in `.env`:
