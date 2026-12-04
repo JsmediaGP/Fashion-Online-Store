@@ -10,6 +10,7 @@ use App\Models\DesignerApplication;
 use App\Models\DesignerProfile;
 use App\Models\User;
 use App\Notifications\DesignerApplicationDecided;
+use App\Notifications\DesignerRegistrationChecked;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -107,6 +108,12 @@ class ReviewDesignerApplication
                 'registration_number' => $application->registration_number,
             ]);
         });
+
+        $application->user?->notify(new DesignerRegistrationChecked(
+            $application->brand_name,
+            $application->registration_type->numberLabel(),
+            (string) $application->registration_number,
+        ));
     }
 
     private function ensureReviewable(DesignerApplication $application, User $reviewer): void

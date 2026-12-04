@@ -9,7 +9,9 @@ use App\Enums\DesignerApplicationStatus;
 use App\Enums\UserRole;
 use App\Models\DesignerProfile;
 use App\Models\User;
+use App\Notifications\DesignerRegistrationChecked;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -129,6 +131,7 @@ class DesignerApplicationWorkflowTest extends TestCase
             ...$this->validApplicationData(), 'registration_type' => 'cac_business_name', 'registration_number' => 'BN3456789',
         ]);
         $staff = User::factory()->create(['role' => UserRole::Staff]);
+        Notification::fake();
 
         Livewire::actingAs($staff)
             ->test('pages::admin.designers.show', ['designerApplication' => $application])
@@ -139,6 +142,8 @@ class DesignerApplicationWorkflowTest extends TestCase
         $this->assertNotNull($application->refresh()->registration_checked_at);
         $this->assertSame($staff->id, $application->registration_checked_by);
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $staff->id, 'event' => 'designer_application.registration_checked']);
+        Notification::assertSentTo($application->user, DesignerRegistrationChecked::class, fn (DesignerRegistrationChecked $notification, array $channels): bool => in_array('mail', $channels, true)
+            && str_contains($notification->toArray($application->user)['message'], 'BN number BN3456789'));
 
         $this->expectException(HttpException::class);
         app(ReviewDesignerApplication::class)->confirmRegistration($application, User::factory()->create());
