@@ -39,8 +39,16 @@ class PayoutAccountService
     }
 
     /**
-     * Save bank details checked with Paystack. They are verified straight away; administrators are told
-     * when the bank name does not match the designer, but nobody has to approve the change.
+     * Decide whether a bank account name belongs to the designer or their business.
+     */
+    public function nameMatchesDesigner(string $accountName, DesignerProfile $profile, User $designer): bool
+    {
+        return $this->names->matches($accountName, $designer->name, $profile->brand_name);
+    }
+
+    /**
+     * Save bank details checked with Paystack. When the bank name matches the designer or their
+     * business the account is verified straight away; otherwise payouts wait for an administrator.
      *
      * @param  array{bank_code: string, account_number: string}  $data
      */
@@ -61,32 +69,35 @@ class PayoutAccountService
             throw ValidationException::withMessages(['account_number' => $exception->getMessage()]);
         }
 
-        $nameMatches = $this->names->matches($accountName, $designer->name, $profile->brand_name);
+        $nameMatches = $this->nameMatchesDesigner($accountName, $profile, $designer);
 
         $account = DB::transaction(function () use ($profile, $designer, $details, $recipientCode, $nameMatches): DesignerPayoutAccount {
             $account = $profile->payoutAccount()->updateOrCreate([], [
                 ...$details,
                 'name_matches' => $nameMatches,
-                'status' => PayoutAccountStatus::Verified,
+                'status' => $nameMatches ? PayoutAccountStatus::Verified : PayoutAccountStatus::Pending,
                 'recipient_code' => $recipientCode,
-                'verified_automatically' => true,
-                'review_note' => null,
+                'verified_automatically' => $nameMatches,
+                'review_note' => $nameMatches ? null : 'This account name does not match your name or business, so Asonex will check it before sending payouts.',
                 'reviewed_by_user_id' => null,
                 'reviewed_at' => null,
             ]);
-            $this->audit->record($designer, 'payout_account.verified_automatically', $account, ['bank' => $account->bank_name, 'account' => $account->maskedNumber(), 'account_name' => $account->account_name]);
+            $this->audit->record($designer, $nameMatches ? 'payout_account.verified_automatically' : 'payout_account.held_for_name_check', $account, ['bank' => $account->bank_name, 'account' => $account->maskedNumber(), 'account_name' => $account->account_name]);
 
             return $account;
         });
 
         $designer->notify(new PayoutAccountReviewed('Your payout details were changed', "Your account is now {$account->bank_name} ending {$account->account_last_four} ({$account->account_name}). If you did not make this change, contact us immediately."));
-        $this->finance->queueUnpaid($profile->refresh());
 
-        if (! $nameMatches) {
-            User::query()
-                ->where('role', UserRole::Administrator)
-                ->each(fn (User $administrator) => $administrator->notify(new CustomRequestUpdated('Bank name differs from designer', "{$profile->brand_name} added an account in the name {$account->account_name}. Payouts are not paused; look at it if this seems wrong.", route('admin.payouts.index'))));
+        if ($nameMatches) {
+            $this->finance->queueUnpaid($profile->refresh());
+
+            return $account;
         }
+
+        User::query()
+            ->where('role', UserRole::Administrator)
+            ->each(fn (User $administrator) => $administrator->notify(new CustomRequestUpdated('Bank name to check', "{$profile->brand_name} added an account in the name {$account->account_name}. Payouts wait until you check it.", route('admin.payouts.index'))));
 
         return $account;
     }
@@ -97,7 +108,7 @@ class PayoutAccountService
         $this->ensurePending($account);
 
         try {
-            $recipientCode = $this->transfers->createRecipient($account);
+            $recipientCode = $account->recipient_code ?? $this->transfers->createRecipient($account);
         } catch (PaymentGatewayException $exception) {
             throw ValidationException::withMessages(['account' => $exception->getMessage()]);
         }
@@ -113,6 +124,7 @@ class PayoutAccountService
             $lockedAccount->update([
                 'status' => PayoutAccountStatus::Verified,
                 'recipient_code' => $recipientCode,
+                'review_note' => null,
                 'reviewed_by_user_id' => $administrator->id,
                 'reviewed_at' => now(),
             ]);
@@ -144,25 +156,6 @@ class PayoutAccountService
         });
 
         $account->designerProfile->user?->notify(new PayoutAccountReviewed('Your payout details need changes', trim($note)));
-    }
-
-    /**
-     * Record that an administrator looked at verified details whose bank name differs and found them fine.
-     */
-    public function markReviewed(DesignerPayoutAccount $account, User $administrator): void
-    {
-        Gate::forUser($administrator)->authorize('manage-payouts');
-
-        DB::transaction(function () use ($account, $administrator): void {
-            $lockedAccount = DesignerPayoutAccount::query()->lockForUpdate()->findOrFail($account->id);
-
-            if (! $lockedAccount->isVerified() || $lockedAccount->account_number !== $account->account_number) {
-                throw ValidationException::withMessages(['account' => 'These details changed. Refresh the page.']);
-            }
-
-            $lockedAccount->update(['reviewed_by_user_id' => $administrator->id, 'reviewed_at' => now()]);
-            $this->audit->record($administrator, 'payout_account.reviewed', $lockedAccount);
-        });
     }
 
     private function ensurePending(DesignerPayoutAccount $account): void

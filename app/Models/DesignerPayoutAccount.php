@@ -56,19 +56,13 @@ class DesignerPayoutAccount extends Model
     }
 
     /**
-     * Details an administrator should look at: old details still waiting for a check,
-     * or verified details whose bank name differs from the designer and nobody has looked at yet.
+     * Details waiting for an administrator, such as accounts whose bank name does not match the designer.
      *
      * @param  Builder<DesignerPayoutAccount>  $query
      */
     public function scopeNeedsAdministratorLook(Builder $query): void
     {
-        $query->where(fn (Builder $query) => $query
-            ->where('status', PayoutAccountStatus::Pending)
-            ->orWhere(fn (Builder $query) => $query
-                ->where('status', PayoutAccountStatus::Verified)
-                ->where('name_matches', false)
-                ->whereNull('reviewed_at')));
+        $query->where('status', PayoutAccountStatus::Pending);
     }
 
     public function maskedNumber(): string

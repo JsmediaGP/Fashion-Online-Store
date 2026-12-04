@@ -336,7 +336,11 @@ class DesignerFinanceTest extends TestCase
         $this->actingAs($profile->user)
             ->getJson(route('designer.payout-account.resolve', ['bank_code' => '058', 'account_number' => '0123456789']))
             ->assertOk()
-            ->assertExactJson(['account_name' => strtoupper($profile->user->name)]);
+            ->assertExactJson(['account_name' => strtoupper($profile->user->name), 'name_matches' => true]);
+        $this->actingAs($profile->user)
+            ->getJson(route('designer.payout-account.resolve', ['bank_code' => '058', 'account_number' => '0123451111']))
+            ->assertOk()
+            ->assertExactJson(['account_name' => 'SIMULATED OTHER PERSON', 'name_matches' => false]);
         $this->actingAs($profile->user)
             ->getJson(route('designer.payout-account.resolve', ['bank_code' => '058', 'account_number' => '0123450404']))
             ->assertUnprocessable()
@@ -376,25 +380,30 @@ class DesignerFinanceTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'payout_account.verified_automatically', 'actor_id' => $profile->user_id]);
     }
 
-    public function test_mismatching_bank_name_is_verified_and_flagged_for_administrators(): void
+    public function test_mismatching_bank_name_holds_payouts_until_an_administrator_approves(): void
     {
         $profile = $this->designerProfile('Ayo Stitches');
+        $designerOrder = $this->paidOrder($profile, OrderStatus::Delivered, 4500000);
+        $this->deliverAndClose($designerOrder);
         Notification::fake();
         $administrator = $this->admin();
 
         $this->submitAccount($profile, '0123451111');
 
         $account = $profile->payoutAccount()->sole();
-        $this->assertTrue($account->isVerified());
+        $this->assertSame(PayoutAccountStatus::Pending, $account->status);
         $this->assertFalse($account->name_matches);
         $this->assertSame('SIMULATED OTHER PERSON', $account->account_name);
+        $this->assertSame(0, $designerOrder->payouts()->count());
         Notification::assertSentTo($administrator, CustomRequestUpdated::class);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'payout_account.held_for_name_check']);
         Livewire::actingAs($administrator)->test('pages::admin.payouts.index')->assertSee('Bank details to look at')->assertSee('SIMULATED OTHER PERSON');
 
-        Livewire::actingAs($administrator)->test('pages::admin.payouts.index')->call('markAccountReviewed', $account->id)->assertHasNoErrors();
+        Livewire::actingAs($administrator)->test('pages::admin.payouts.index')->call('verifyAccount', $account->id)->assertHasNoErrors();
 
         $this->assertTrue($account->refresh()->isVerified());
-        $this->assertNotNull($account->reviewed_at);
+        $this->assertNull($account->review_note);
+        $this->assertSame(4500000, $designerOrder->payouts()->sole()->amount_minor);
         Livewire::actingAs($administrator)->test('pages::admin.payouts.index')->assertDontSee('Bank details to look at');
     }
 

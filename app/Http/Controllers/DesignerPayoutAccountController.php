@@ -17,9 +17,13 @@ class DesignerPayoutAccountController extends Controller
 {
     public function edit(Request $request, BankDirectory $bankDirectory): View
     {
+        $profile = $this->profile($request);
+
         return view('designer.payout-account', [
-            'account' => $this->profile($request)->payoutAccount,
+            'account' => $profile->payoutAccount,
             'banks' => $bankDirectory->banks(),
+            'designerName' => $profile->user->name,
+            'brandName' => $profile->brand_name,
         ]);
     }
 
@@ -28,11 +32,16 @@ class DesignerPayoutAccountController extends Controller
      */
     public function resolve(ResolveBankAccountRequest $request, PayoutAccountService $accounts): JsonResponse
     {
+        /** @var User $designer */
+        $designer = $request->user();
+        $accountName = $accounts->lookUpAccountName(
+            $request->string('bank_code')->toString(),
+            $request->string('account_number')->toString(),
+        );
+
         return response()->json([
-            'account_name' => $accounts->lookUpAccountName(
-                $request->string('bank_code')->toString(),
-                $request->string('account_number')->toString(),
-            ),
+            'account_name' => $accountName,
+            'name_matches' => $accounts->nameMatchesDesigner($accountName, $this->profile($request), $designer),
         ]);
     }
 
@@ -40,12 +49,14 @@ class DesignerPayoutAccountController extends Controller
     {
         /** @var User $designer */
         $designer = $request->user();
-        $accounts->submit($this->profile($request), $designer, [
+        $account = $accounts->submit($this->profile($request), $designer, [
             'bank_code' => $request->string('bank_code')->toString(),
             'account_number' => $request->string('account_number')->toString(),
         ]);
 
-        return to_route('designer.payout-account')->with('status', 'Your bank details are saved and verified. Asonex can now send your earnings to this account.');
+        return to_route('designer.payout-account')->with('status', $account->isVerified()
+            ? 'Your bank details are saved and verified. Asonex can now send your earnings to this account.'
+            : 'Your bank details are saved. Because the account name does not match your name or business, Asonex will check it before sending payouts.');
     }
 
     private function profile(Request $request): DesignerProfile

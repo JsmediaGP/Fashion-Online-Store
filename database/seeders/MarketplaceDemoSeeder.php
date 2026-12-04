@@ -213,8 +213,9 @@ class MarketplaceDemoSeeder extends Seeder
             'account_last_four' => '678'.$number,
             'account_name' => $nameMatches ? Str::upper(Str::ascii($data['owner'])) : 'KEMI OGUNDIPE',
             'name_matches' => $nameMatches,
-            'status' => PayoutAccountStatus::Verified,
-            'verified_automatically' => true,
+            'status' => $nameMatches ? PayoutAccountStatus::Verified : PayoutAccountStatus::Pending,
+            'verified_automatically' => $nameMatches,
+            'review_note' => $nameMatches ? null : 'This account name does not match your name or business, so Asonex will check it before sending payouts.',
             'recipient_code' => 'SIM_RCP_DEMO_'.$number,
         ]);
 

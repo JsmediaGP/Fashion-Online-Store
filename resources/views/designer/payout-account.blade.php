@@ -24,11 +24,13 @@
                 bankCode: @js(old('bank_code', '')),
                 accountNumber: @js(old('account_number', '')),
                 accountName: '',
+                nameMatches: true,
                 error: '',
                 looking: false,
                 lookup: null,
                 async lookUp() {
                     this.accountName = '';
+                    this.nameMatches = true;
                     this.error = '';
                     if (! this.bankCode || ! /^[0-9]{10}$/.test(this.accountNumber)) {
                         return;
@@ -44,6 +46,7 @@
                         }
                         if (response.ok) {
                             this.accountName = body.account_name;
+                            this.nameMatches = body.name_matches !== false;
                         } else {
                             this.error = response.status === 429 ? 'Too many tries. Wait a minute and try again.' : (body.errors?.account_number?.[0] ?? body.message ?? 'We could not find this account.');
                         }
@@ -71,6 +74,10 @@
                     <template x-if="! looking && error"><span class="font-semibold text-red-700 dark:text-red-300" x-text="error"></span></template>
                     <template x-if="! looking && ! accountName && ! error"><span class="text-zinc-500 dark:text-zinc-400">Appears here once you choose a bank and enter 10 digits.</span></template>
                 </div>
+                <p x-cloak x-show="! looking && accountName && ! nameMatches" class="mt-2 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-medium text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                    <flux:icon.exclamation-triangle class="mt-0.5 size-4 shrink-0" />
+                    <span>This name does not match your name ({{ $designerName }}) or your business ({{ $brandName }}). You can still save it, but Asonex will check it before sending any payouts.</span>
+                </p>
             </div>
             <label class="designer-label">Your Asonex password<input type="password" name="password" required autocomplete="current-password" class="designer-input mt-2"><span class="mt-1 block text-xs font-normal text-zinc-500 dark:text-zinc-400">This keeps anyone else from changing where your money goes.</span></label>
             <div class="flex items-end sm:col-span-2"><button class="designer-button w-fit" :disabled="looking || ! accountName" :class="(looking || ! accountName) && 'opacity-50 cursor-not-allowed'">Save bank details</button></div>
