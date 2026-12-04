@@ -114,6 +114,20 @@ class ProductForm extends Form
         }
     }
 
+    /**
+     * Names people see in error messages, so they read "category" instead of "category id".
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'categoryId' => 'category',
+            'productionDays' => 'production time',
+            'careInstructions' => 'care instructions',
+        ];
+    }
+
     /** @return array<string, mixed> */
     protected function rules(): array
     {

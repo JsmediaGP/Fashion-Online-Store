@@ -471,3 +471,11 @@ select[data-flux-control] {
     background-repeat: no-repeat !important;
     background-size: 1rem !important;
 }
+
+/* The show-password button is small for a thumb, so give it the full height of the field on touch screens. */
+@media (max-width: 1023px) {
+    [data-flux-input] button[aria-label="Toggle password visibility"] {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+}

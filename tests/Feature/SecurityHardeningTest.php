@@ -16,10 +16,38 @@ class SecurityHardeningTest extends TestCase
 
     public function test_pages_carry_protective_headers(): void
     {
-        $this->get(route('home'))
+        $this->get('http://localhost/')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
-            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'self'")
+            ->assertHeaderMissing('Strict-Transport-Security');
+    }
+
+    public function test_https_pages_insist_on_https_and_keep_cookies_secure(): void
+    {
+        $response = $this->get('https://localhost/');
+
+        $response->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+        $this->assertTrue($response->getCookie(config('session.cookie'), false)?->isSecure());
+    }
+
+    public function test_sign_up_is_limited_per_address(): void
+    {
+        foreach (range(1, 10) as $attempt) {
+            $this->post(route('register.store'), ['email' => 'not-an-email'])->assertSessionHasErrors();
+        }
+
+        $this->post(route('register.store'), ['email' => 'not-an-email'])->assertTooManyRequests();
+    }
+
+    public function test_password_reset_emails_are_limited_per_email_address(): void
+    {
+        foreach (range(1, 3) as $attempt) {
+            $this->post(route('password.email'), ['email' => 'amaka@example.com'])->assertRedirect();
+        }
+
+        $this->post(route('password.email'), ['email' => 'amaka@example.com'])->assertTooManyRequests();
     }
 
     #[DataProvider('malformedAddresses')]
@@ -96,6 +124,6 @@ class SecurityHardeningTest extends TestCase
 
     private function fakeGoogle(): void
     {
-        Socialite::fake('google', GoogleUser::fake(['id' => 'google-123', 'name' => 'Amaka Obi', 'email' => 'amaka@example.com']));
+        Socialite::fake('google', GoogleUser::fake(['id' => 'google-123', 'name' => 'Amaka Obi', 'email' => 'amaka@example.com', 'email_verified' => true]));
     }
 }

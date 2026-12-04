@@ -71,6 +71,18 @@ class CatalogManagementTest extends TestCase
         ]);
     }
 
+    public function test_a_missing_category_is_named_plainly(): void
+    {
+        [$designer] = $this->approvedDesigner();
+
+        $component = Livewire::actingAs($designer->refresh())
+            ->test('pages::designer.products.form')
+            ->call('saveDraft')
+            ->assertHasErrors(['form.categoryId' => 'required']);
+
+        $this->assertSame('The category field is required.', $component->errors()->first('form.categoryId'));
+    }
+
     public function test_a_designer_can_filter_their_catalogue_to_recover_drafts(): void
     {
         [$designer, $profile] = $this->approvedDesigner();
