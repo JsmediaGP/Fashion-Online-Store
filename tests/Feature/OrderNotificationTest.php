@@ -21,6 +21,7 @@ use App\Notifications\CustomRequestUpdated;
 use App\Notifications\DeliveryPricingNeeded;
 use App\Notifications\DeliveryQuoteReady;
 use App\Notifications\DesignerApplicationDecided;
+use App\Notifications\DesignerApplicationReceived;
 use App\Notifications\DesignerOrderPaid;
 use App\Notifications\OrderPlaced;
 use App\Notifications\PaymentConfirmed;
@@ -141,11 +142,35 @@ class OrderNotificationTest extends TestCase
             'years_experience' => 5, 'categories' => ['Ready-to-wear'], 'bio' => 'Contemporary Nigerian occasion wear with careful finishing.',
         ]);
 
+        Notification::assertSentTo($applicant, DesignerApplicationReceived::class, fn (DesignerApplicationReceived $notification, array $channels): bool => in_array('mail', $channels, true)
+            && $notification->toMail($applicant)->subject === 'We received your designer application'
+            && str_contains($notification->toArray($applicant)['message'], 'Ngozi Couture'));
+
         app(ReviewDesignerApplication::class)->requestRevision($application, $administrator, 'Please add a portfolio link.');
 
         Notification::assertSentToTimes($administrator, CustomRequestUpdated::class, 1);
         Notification::assertSentTo($applicant, DesignerApplicationDecided::class, fn (DesignerApplicationDecided $notification): bool => $notification->status === DesignerApplicationStatus::RevisionRequested
             && str_contains($notification->toArray($applicant)['message'], 'Please add a portfolio link.'));
+    }
+
+    public function test_approval_and_rejection_email_the_applicant(): void
+    {
+        [$approvedApplicant, $rejectedApplicant] = User::factory()->count(2)->create();
+        $administrator = User::factory()->administrator()->create();
+        Notification::fake();
+        $submit = app(SubmitDesignerApplication::class);
+        $details = ['business_phone' => '+2348012345678', 'city' => 'Ibadan', 'state' => 'Oyo', 'years_experience' => 5, 'categories' => ['Ready-to-wear'], 'bio' => 'Contemporary Nigerian occasion wear with careful finishing.'];
+        $approved = $submit->handle($approvedApplicant, ['brand_name' => 'Ngozi Couture', ...$details]);
+        $rejected = $submit->handle($rejectedApplicant, ['brand_name' => 'Tunde Tailors', ...$details]);
+
+        app(ReviewDesignerApplication::class)->approve($approved, $administrator);
+        app(ReviewDesignerApplication::class)->reject($rejected, $administrator, 'The portfolio does not show your own work.');
+
+        Notification::assertSentTo($approvedApplicant, DesignerApplicationDecided::class, fn (DesignerApplicationDecided $notification, array $channels): bool => in_array('mail', $channels, true)
+            && $notification->toMail($approvedApplicant)->subject === 'Your designer application was approved');
+        Notification::assertSentTo($rejectedApplicant, DesignerApplicationDecided::class, fn (DesignerApplicationDecided $notification, array $channels): bool => in_array('mail', $channels, true)
+            && $notification->toMail($rejectedApplicant)->subject === 'Your designer application was not approved'
+            && str_contains($notification->toArray($rejectedApplicant)['message'], 'The portfolio does not show your own work.'));
     }
 
     private function payment(Order $order): PaymentTransaction

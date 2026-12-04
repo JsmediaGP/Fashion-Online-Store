@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\DesignerApplication;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
+use App\Notifications\DesignerApplicationReceived;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -43,6 +44,8 @@ class SubmitDesignerApplication
         User::query()
             ->whereIn('role', [UserRole::Staff, UserRole::Administrator])
             ->each(fn (User $reviewer) => $reviewer->notify(new CustomRequestUpdated('Designer application to review', "{$application->brand_name} submitted a designer application.", route('admin.designer-applications.show', $application))));
+
+        $user->notify(new DesignerApplicationReceived($application->brand_name));
 
         return $application;
     }
