@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Contracts\BankDirectory;
 use App\Enums\UserRole;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -25,7 +26,7 @@ class ResolveBankAccountRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_code' => ['required', 'string', Rule::in(array_map('strval', array_keys((array) config('marketplace.banks'))))],
+            'bank_code' => ['required', 'string', Rule::in(array_map('strval', array_keys(app(BankDirectory::class)->banks())))],
             'account_number' => ['required', 'digits:10'],
         ];
     }

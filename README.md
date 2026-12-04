@@ -53,6 +53,7 @@ Set these in `.env`:
 | --- | --- |
 | `PAYSTACK_SECRET_KEY` | Paystack test or live key for customer payments |
 | `MARKETPLACE_TRANSFER_DRIVER` | `simulated` (default) or `paystack` for designer payouts and refunds |
+| `MARKETPLACE_BANK_LOOKUP` | `paystack` (default) reads the bank list and account names from Paystack; tests use `simulated` |
 | `MARKETPLACE_SUPPORT_EMAIL` | Where contact form messages are emailed |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
 

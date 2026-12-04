@@ -340,7 +340,7 @@ class DesignerFinanceTest extends TestCase
         $this->actingAs($profile->user)
             ->getJson(route('designer.payout-account.resolve', ['bank_code' => '058', 'account_number' => '0123450404']))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['account_number' => 'This bank account could not be found.']);
+            ->assertJsonValidationErrors(['account_number' => 'We could not find this account. Check the bank and the account number.']);
         $this->actingAs($profile->user)
             ->getJson(route('designer.payout-account.resolve', ['bank_code' => '058', 'account_number' => '12345']))
             ->assertJsonValidationErrors('account_number');
@@ -355,7 +355,7 @@ class DesignerFinanceTest extends TestCase
 
         $this->actingAs($profile->user)
             ->put(route('designer.payout-account.update'), ['bank_code' => '058', 'account_number' => '0123450404', 'password' => 'password'])
-            ->assertSessionHasErrors(['account_number' => 'This bank account could not be found.']);
+            ->assertSessionHasErrors(['account_number' => 'We could not find this account. Check the bank and the account number.']);
 
         $this->assertDatabaseCount('designer_payout_accounts', 0);
     }

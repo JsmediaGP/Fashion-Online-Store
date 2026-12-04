@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Contracts\BankDirectory;
 use App\Contracts\TransferGateway;
 use App\Enums\PayoutAccountStatus;
 use App\Enums\UserRole;
@@ -19,6 +20,7 @@ class PayoutAccountService
 {
     public function __construct(
         private TransferGateway $transfers,
+        private BankDirectory $bankDirectory,
         private AuditLogger $audit,
         private DesignerFinanceService $finance,
         private AccountNameMatcher $names,
@@ -30,7 +32,7 @@ class PayoutAccountService
     public function lookUpAccountName(string $bankCode, string $accountNumber): string
     {
         try {
-            return $this->transfers->resolveAccountName($bankCode, $accountNumber);
+            return $this->bankDirectory->resolveAccountName($bankCode, $accountNumber);
         } catch (PaymentGatewayException $exception) {
             throw ValidationException::withMessages(['account_number' => $exception->getMessage()]);
         }
@@ -47,7 +49,7 @@ class PayoutAccountService
         $accountName = $this->lookUpAccountName($data['bank_code'], $data['account_number']);
         $details = [
             'bank_code' => $data['bank_code'],
-            'bank_name' => (string) config("marketplace.banks.{$data['bank_code']}"),
+            'bank_name' => $this->bankDirectory->banks()[$data['bank_code']] ?? $data['bank_code'],
             'account_number' => $data['account_number'],
             'account_last_four' => substr($data['account_number'], -4),
             'account_name' => $accountName,

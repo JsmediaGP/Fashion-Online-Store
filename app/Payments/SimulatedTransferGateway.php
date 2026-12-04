@@ -4,11 +4,9 @@ namespace App\Payments;
 
 use App\Contracts\TransferGateway;
 use App\Enums\TransferStatus;
-use App\Exceptions\PaymentGatewayException;
 use App\Models\DesignerPayout;
 use App\Models\DesignerPayoutAccount;
 use App\Services\PaymentLog;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -21,23 +19,6 @@ class SimulatedTransferGateway implements TransferGateway
         if (app()->isProduction()) {
             throw new RuntimeException('Simulated transfers cannot be used in production.');
         }
-    }
-
-    /**
-     * The bank "knows" the signed-in designer's name, except for numbers ending in 1111 which belong to somebody else
-     * and numbers ending in 0404 which do not exist.
-     */
-    public function resolveAccountName(string $bankCode, string $accountNumber): string
-    {
-        if (str_ends_with($accountNumber, '0404')) {
-            throw new PaymentGatewayException('This bank account could not be found.');
-        }
-
-        $name = str_ends_with($accountNumber, '1111') ? 'SIMULATED OTHER PERSON' : Str::upper(Str::ascii(trim((string) auth()->user()?->name)) ?: 'DEMO ACCOUNT HOLDER');
-        $this->log->write('SIMULATED account.request', ['endpoint' => 'GET /bank/resolve', 'body' => ['account_number' => $accountNumber, 'bank_code' => $bankCode]]);
-        $this->log->write('SIMULATED account.response', ['http_status' => 200, 'body' => ['status' => true, 'message' => 'SIMULATED: Account number resolved.', 'data' => ['account_number' => $accountNumber, 'account_name' => $name]]]);
-
-        return $name;
     }
 
     public function createRecipient(DesignerPayoutAccount $account): string

@@ -61,7 +61,7 @@
             @csrf @method('PUT')
             <h2 class="designer-section-title sm:col-span-2">{{ $account ? 'Change your details' : 'Add your details' }}</h2>
             @if ($account?->isVerified())<p class="designer-notice sm:col-span-2">New details replace your current account straight away. We email you whenever they change.</p>@endif
-            <label class="designer-label">Bank<select name="bank_code" required x-model="bankCode" @change="lookUp()" class="designer-input mt-2"><option value="">Choose your bank</option>@foreach (config('marketplace.banks') as $code => $bank)<option value="{{ $code }}" @selected(old('bank_code') === (string) $code)>{{ $bank }}</option>@endforeach</select></label>
+            <label class="designer-label">Bank<select name="bank_code" required x-model="bankCode" @change="lookUp()" class="designer-input mt-2"><option value="">Choose your bank</option>@foreach ($banks as $code => $bank)<option value="{{ $code }}" @selected(old('bank_code') === (string) $code)>{{ $bank }}</option>@endforeach</select></label>
             <label class="designer-label">Account number<input name="account_number" x-model="accountNumber" @input="accountNumber = accountNumber.replace(/[^0-9]/g, '').slice(0, 10); lookUp()" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required autocomplete="off" class="designer-input mt-2" placeholder="10 digits"></label>
             <div class="sm:col-span-2" aria-live="polite">
                 <p class="designer-label">Account name</p>

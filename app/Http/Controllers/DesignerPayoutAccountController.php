@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Contracts\BankDirectory;
 use App\Http\Requests\ResolveBankAccountRequest;
 use App\Http\Requests\SubmitPayoutAccountRequest;
 use App\Models\DesignerProfile;
@@ -14,9 +15,12 @@ use Illuminate\Http\Request;
 
 class DesignerPayoutAccountController extends Controller
 {
-    public function edit(Request $request): View
+    public function edit(Request $request, BankDirectory $bankDirectory): View
     {
-        return view('designer.payout-account', ['account' => $this->profile($request)->payoutAccount]);
+        return view('designer.payout-account', [
+            'account' => $this->profile($request)->payoutAccount,
+            'banks' => $bankDirectory->banks(),
+        ]);
     }
 
     /**
