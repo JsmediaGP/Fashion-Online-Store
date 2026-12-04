@@ -82,6 +82,15 @@ class AppServiceProvider extends ServiceProvider
             ));
         }
 
+        RateLimiter::for('registrations', fn (Request $request): Limit => Limit::perHour(10)->by('register|'.$request->ip()));
+
+        RateLimiter::for('password-reset-emails', fn (Request $request): array => [
+            Limit::perMinutes(10, 5)->by('reset-email|'.$request->ip()),
+            Limit::perHour(3)->by('reset-email|'.mb_strtolower((string) $request->input('email'))),
+        ]);
+
+        RateLimiter::for('password-resets', fn (Request $request): Limit => Limit::perMinutes(10, 10)->by('reset|'.$request->ip()));
+
         RateLimiter::for('contact', fn (Request $request): array => [
             Limit::perMinutes(10, 5)->by('contact|'.$request->ip()),
             Limit::perDay(10)->by('contact|'.mb_strtolower((string) $request->input('email'))),

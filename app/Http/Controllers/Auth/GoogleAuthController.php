@@ -10,6 +10,7 @@ use App\Services\AuthenticationRedirector;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Socialite\AbstractUser;
 use Laravel\Socialite\Socialite;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
@@ -45,8 +46,20 @@ class GoogleAuthController extends Controller
             ]);
         }
 
+        if (! $googleUser instanceof AbstractUser || data_get($googleUser->getRaw(), 'email_verified') !== true) {
+            return to_route('login')->withErrors([
+                'email' => 'Google has not confirmed this email address yet. Confirm it with Google, or sign in with your password.',
+            ]);
+        }
+
         $user = User::query()->where('google_id', $googleUser->getId())->first()
             ?? User::query()->where('email', $email)->first();
+
+        if ($user?->canReviewDesignerApplications()) {
+            return to_route('login')->withErrors([
+                'email' => 'Asonex team accounts must sign in with their email and password.',
+            ]);
+        }
 
         if ($user && $user->status !== AccountStatus::Active) {
             return to_route('login')->withErrors([
