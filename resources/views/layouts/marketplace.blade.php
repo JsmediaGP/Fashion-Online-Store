@@ -16,7 +16,7 @@
         <header class="sticky top-0 z-40 border-b border-asonex-gold/20 bg-white/95 shadow-sm backdrop-blur">
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 md:flex-nowrap lg:gap-6 lg:px-8">
                 <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2.5" aria-label="Asonex home">
-                    <span class="flex size-10 items-center justify-center rounded-xl bg-asonex-emerald text-asonex-gold shadow-sm"><x-app-logo-icon class="size-6" /></span>
+                    <span class="flex size-10 items-center justify-center rounded-xl bg-asonex-emerald text-asonex-gold shadow-sm"><x-app-logo-icon class="size-8" /></span>
                     <span class="hidden sm:block">
                         <span class="asonex-wordmark block text-xl leading-none">Asonex</span>
                         <span class="mt-1 block text-[0.65rem] font-bold uppercase tracking-[0.24em] text-asonex-wine">Nigeria</span>
@@ -67,7 +67,7 @@
 
         <footer class="mt-16 border-t border-asonex-gold/30 bg-asonex-charcoal text-white">
             <div class="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 sm:px-8 lg:grid-cols-4">
-                <div><p class="asonex-wordmark text-2xl">Asonex Nigeria</p><p class="mt-3 max-w-sm text-sm leading-6 text-white/70">A marketplace for discovering and ordering from independent Nigerian fashion designers.</p></div>
+                <div><img src="{{ asset('images/brand/asonex-logo.png') }}" alt="Asonex" class="h-14 w-auto" width="1200" height="234" loading="lazy" /><p class="mt-3 max-w-sm text-sm leading-6 text-white/70">A marketplace for discovering and ordering from independent Nigerian fashion designers.</p></div>
                 <div><p class="text-sm font-bold">Shop</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('home', ['type' => 'ready_to_wear']) }}">Ready-to-wear</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('home', ['type' => 'made_to_order']) }}">Made-to-order</a></div></div>
                 <div><p class="text-sm font-bold">Designers</p><div class="mt-2 text-sm text-white/70"><a class="flex min-h-11 items-center hover:text-white" href="{{ route('designer.application') }}">Sell on Asonex</a><a class="flex min-h-11 items-center hover:text-white" href="{{ route('register', ['type' => 'designer']) }}">Create a designer account</a></div></div>
                 <div><p class="text-sm font-bold">Help</p><div class="mt-2 text-sm text-white/70">@foreach (['help' => 'Help', 'returns' => 'Returns and refunds', 'terms' => 'Terms of use', 'privacy' => 'Privacy'] as $page => $label)<a class="flex min-h-11 items-center hover:text-white" href="{{ route("policies.{$page}") }}">{{ $label }}</a>@endforeach<a class="flex min-h-11 items-center hover:text-white" href="{{ route('contact.create') }}">Contact us</a></div></div>

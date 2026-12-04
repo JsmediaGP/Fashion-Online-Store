@@ -32,8 +32,8 @@ class PaystackBankDirectoryTest extends TestCase
         ]);
         $directory = app(PaystackBankDirectory::class);
 
-        $this->assertSame(['044' => 'Access Bank', '057' => 'Zenith Bank'], $directory->banks());
-        $this->assertSame(['044' => 'Access Bank', '057' => 'Zenith Bank'], $directory->banks());
+        $this->assertSame(['001' => 'Test Bank (Paystack test mode)', '044' => 'Access Bank', '057' => 'Zenith Bank'], $directory->banks());
+        $this->assertSame(['001' => 'Test Bank (Paystack test mode)', '044' => 'Access Bank', '057' => 'Zenith Bank'], $directory->banks());
 
         Http::assertSentCount(2);
         Http::assertSent(fn (Request $request): bool => str_contains($request->url(), 'next=cursor-2') && $request->hasHeader('Authorization', 'Bearer sk_test_directory'));
@@ -43,7 +43,17 @@ class PaystackBankDirectoryTest extends TestCase
     {
         Http::fake(['api.paystack.test/bank?*' => Http::response(['status' => false], 500)]);
 
-        $this->assertSame(config('marketplace.banks'), app(PaystackBankDirectory::class)->banks());
+        $this->assertSame(['001' => 'Test Bank (Paystack test mode)'] + config('marketplace.banks'), app(PaystackBankDirectory::class)->banks());
+    }
+
+    public function test_live_keys_do_not_offer_the_test_bank(): void
+    {
+        config(['services.paystack.secret_key' => 'sk_live_directory']);
+        Http::fake(['api.paystack.test/bank?*' => Http::response(['status' => true, 'data' => [
+            ['name' => 'Access Bank', 'code' => '044', 'active' => true, 'is_deleted' => false],
+        ], 'meta' => ['next' => null]])]);
+
+        $this->assertSame(['044' => 'Access Bank'], app(PaystackBankDirectory::class)->banks());
     }
 
     public function test_account_name_comes_from_the_bank(): void
@@ -62,5 +72,15 @@ class PaystackBankDirectoryTest extends TestCase
         $this->expectExceptionMessage('We could not find this account. Check the bank and the account number.');
 
         app(PaystackBankDirectory::class)->resolveAccountName('058', '0000000000');
+    }
+
+    public function test_test_mode_daily_limit_explains_how_to_keep_testing(): void
+    {
+        Http::fake(['api.paystack.test/bank/resolve?*' => Http::response(['status' => false, 'message' => 'Test mode daily limit of 3 live bank resolves exceeded. Use test bank codes 001 or upgrade to live mode.'], 429)]);
+
+        $this->expectException(PaymentGatewayException::class);
+        $this->expectExceptionMessage('Paystack test mode only checks 3 real bank accounts a day.');
+
+        app(PaystackBankDirectory::class)->resolveAccountName('058', '0123456789');
     }
 }

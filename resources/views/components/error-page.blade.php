@@ -7,7 +7,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="robots" content="noindex" />
         <title>{{ $title }} - Asonex</title>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/images/brand/icon-192.png" type="image/png">
         @vite(['resources/css/app.css'])
     </head>
     <body class="asonex-light min-h-screen bg-asonex-ivory text-asonex-charcoal antialiased">
