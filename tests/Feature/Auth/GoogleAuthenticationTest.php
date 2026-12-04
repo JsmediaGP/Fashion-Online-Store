@@ -22,6 +22,15 @@ class GoogleAuthenticationTest extends TestCase
         $this->get(route('auth.google.redirect'))->assertRedirect();
     }
 
+    public function test_google_returns_shoppers_to_the_address_they_are_using(): void
+    {
+        config(['app.url' => 'https://old-share-link.example', 'services.google.client_id' => 'client-id', 'services.google.client_secret' => 'secret']);
+
+        $location = $this->get('http://localhost:8000/auth/google/redirect')->headers->get('Location');
+
+        $this->assertStringContainsString('redirect_uri='.urlencode('http://localhost:8000/auth/google/callback'), (string) $location);
+    }
+
     public function test_google_callback_creates_a_verified_customer(): void
     {
         Socialite::fake('google', GoogleUser::fake([

@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Socialite\AbstractUser;
+use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Socialite;
+use Laravel\Socialite\Two\AbstractProvider;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Throwable;
 
@@ -23,13 +25,13 @@ class GoogleAuthController extends Controller
             return to_route('register')->with('status', 'Google sign-up is not configured yet. Add the Google OAuth credentials to continue.');
         }
 
-        return Socialite::driver('google')->redirect();
+        return $this->google()->redirect();
     }
 
     public function callback(AuthenticationRedirector $redirector): RedirectResponse
     {
         try {
-            $googleUser = Socialite::driver('google')->user();
+            $googleUser = $this->google()->user();
         } catch (Throwable $exception) {
             report($exception);
 
@@ -101,6 +103,22 @@ class GoogleAuthController extends Controller
         request()->session()->regenerate();
 
         return redirect()->to($redirector->destination($user));
+    }
+
+    /**
+     * Send Google back to the address the shopper is actually using (localhost, the share link or the
+     * live domain), so the sign-in session is still there when they return. Google only accepts
+     * return addresses registered in its console.
+     */
+    private function google(): Provider
+    {
+        $provider = Socialite::driver('google');
+
+        if ($provider instanceof AbstractProvider) {
+            $provider->redirectUrl(route('auth.google.callback'));
+        }
+
+        return $provider;
     }
 
     /**
