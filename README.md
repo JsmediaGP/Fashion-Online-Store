@@ -35,6 +35,16 @@ Every test account uses the password `password`:
 | Designer | designer1@fashionhub.test |
 | Customer | orders@fashionhub.test |
 
+## Share from a laptop
+
+```bash
+composer run share
+```
+
+This builds the styles, starts the server, queue worker and scheduler, and opens a free Cloudflare quick tunnel (`cloudflared` must be installed). Look for the `https://….trycloudflare.com` address in the `tunnel` output and send it to testers. The address changes each time you run the command, and the site is only reachable while the laptop is awake and the command is running.
+
+Before sharing, set `APP_DEBUG=false` and change the administrator and staff passwords, because the test passwords above are public.
+
 ## Settings
 
 Set these in `.env`:
@@ -43,6 +53,7 @@ Set these in `.env`:
 | --- | --- |
 | `PAYSTACK_SECRET_KEY` | Paystack test or live key for customer payments |
 | `MARKETPLACE_TRANSFER_DRIVER` | `simulated` (default) or `paystack` for designer payouts and refunds |
+| `MARKETPLACE_BANK_LOOKUP` | `paystack` (default) reads the bank list and account names from Paystack; tests use `simulated` |
 | `MARKETPLACE_SUPPORT_EMAIL` | Where contact form messages are emailed |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in |
 

@@ -10,6 +10,7 @@ use App\Models\DesignerApplication;
 use App\Models\DesignerProfile;
 use App\Models\User;
 use App\Notifications\DesignerApplicationDecided;
+use App\Notifications\DesignerRegistrationChecked;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -87,6 +88,32 @@ class ReviewDesignerApplication
         });
 
         $application->user?->notify(new DesignerApplicationDecided($status, $application->brand_name, trim($notes)));
+    }
+
+    /**
+     * Record that a reviewer looked the business registration number up and it belongs to this brand.
+     */
+    public function confirmRegistration(DesignerApplication $application, User $reviewer): void
+    {
+        abort_unless($reviewer->canReviewDesignerApplications(), 403);
+
+        if ($application->registration_type === null) {
+            throw ValidationException::withMessages(['registration' => 'This application has no business registration number to check.']);
+        }
+
+        DB::transaction(function () use ($application, $reviewer): void {
+            $application->forceFill(['registration_checked_at' => now(), 'registration_checked_by' => $reviewer->id])->save();
+            $this->audit($reviewer, $application, 'registration_checked', [
+                'registration_type' => $application->registration_type->value,
+                'registration_number' => $application->registration_number,
+            ]);
+        });
+
+        $application->user?->notify(new DesignerRegistrationChecked(
+            $application->brand_name,
+            $application->registration_type->numberLabel(),
+            (string) $application->registration_number,
+        ));
     }
 
     private function ensureReviewable(DesignerApplication $application, User $reviewer): void

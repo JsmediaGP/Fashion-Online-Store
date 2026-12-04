@@ -8,7 +8,6 @@ use App\Enums\DesignerApplicationStatus;
 use App\Enums\DesignerProfileStatus;
 use App\Enums\FulfilmentConfirmationMethod;
 use App\Enums\FulfilmentMethod;
-use App\Enums\IdentityDocument;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentTransactionStatus;
@@ -206,22 +205,18 @@ class MarketplaceDemoSeeder extends Seeder
             'approved_at' => now()->subMonths(3),
         ]);
 
-        $documentPath = "payout-accounts/{$profile->id}/demo-id.txt";
-        Storage::disk('local')->put($documentPath, 'Demo identity document. Not a real ID.');
-        $isVerified = $number !== 2;
+        $nameMatches = $number !== 2;
         $profile->payoutAccount()->create([
             'bank_code' => '058',
             'bank_name' => 'Guaranty Trust Bank',
             'account_number' => '012345678'.$number,
             'account_last_four' => '678'.$number,
-            'account_name' => Str::upper(Str::ascii($data['owner'])),
-            'identity_document' => IdentityDocument::NationalId,
-            'document_path' => $documentPath,
-            'document_original_name' => 'demo-id.txt',
-            'document_mime' => 'text/plain',
-            'status' => $isVerified ? PayoutAccountStatus::Verified : PayoutAccountStatus::Pending,
-            'identity_verified_at' => $isVerified ? now() : null,
-            'recipient_code' => $isVerified ? 'SIM_RCP_DEMO_'.$number : null,
+            'account_name' => $nameMatches ? Str::upper(Str::ascii($data['owner'])) : 'KEMI OGUNDIPE',
+            'name_matches' => $nameMatches,
+            'status' => $nameMatches ? PayoutAccountStatus::Verified : PayoutAccountStatus::Pending,
+            'verified_automatically' => $nameMatches,
+            'review_note' => $nameMatches ? null : 'This account name does not match your name or business, so Asonex will check it before sending payouts.',
+            'recipient_code' => 'SIM_RCP_DEMO_'.$number,
         ]);
 
         foreach (self::PRODUCTS as $productIndex => $productData) {

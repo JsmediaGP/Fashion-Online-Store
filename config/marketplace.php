@@ -71,6 +71,13 @@ return [
 
     'transfer_driver' => env('MARKETPLACE_TRANSFER_DRIVER', 'simulated'),
 
+    /*
+     * Bank names and account-name lookups come from Paystack ('paystack') even while transfers are
+     * simulated, because they only read data. 'simulated' is for automated tests. The list below is
+     * used by tests and as a fallback when Paystack's bank list cannot be loaded.
+     */
+    'bank_lookup' => env('MARKETPLACE_BANK_LOOKUP', 'paystack'),
+
     'banks' => [
         '044' => 'Access Bank',
         '070' => 'Fidelity Bank',
@@ -101,7 +108,7 @@ return [
     |
     */
 
-    'policy_version' => '2026-12-01',
+    'policy_version' => '2026-12-04',
 
     'support_email' => env('MARKETPLACE_SUPPORT_EMAIL'),
 

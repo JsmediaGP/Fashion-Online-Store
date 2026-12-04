@@ -7,7 +7,6 @@ use App\Enums\TransferStatus;
 use App\Models\DesignerPayout;
 use App\Models\DesignerPayoutAccount;
 use App\Services\PaymentLog;
-use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -22,21 +21,9 @@ class SimulatedTransferGateway implements TransferGateway
         }
     }
 
-    /**
-     * The bank "knows" the entered name, except for numbers ending in 1111 which belong to somebody else.
-     */
-    public function resolveAccountName(string $bankCode, string $accountNumber, string $enteredName): string
-    {
-        $name = str_ends_with($accountNumber, '1111') ? 'SIMULATED OTHER PERSON' : Str::upper(trim($enteredName));
-        $this->log->write('SIMULATED account.request', ['endpoint' => 'GET /bank/resolve', 'body' => ['account_number' => $accountNumber, 'bank_code' => $bankCode]]);
-        $this->log->write('SIMULATED account.response', ['http_status' => 200, 'body' => ['status' => true, 'message' => 'SIMULATED: Account number resolved.', 'data' => ['account_number' => $accountNumber, 'account_name' => $name]]]);
-
-        return $name;
-    }
-
     public function createRecipient(DesignerPayoutAccount $account): string
     {
-        $code = 'SIM_RCP_'.$account->id;
+        $code = 'SIM_RCP_'.$account->bank_code.'_'.$account->account_last_four;
         $this->log->write('SIMULATED recipient.request', ['endpoint' => 'POST /transferrecipient', 'body' => ['type' => 'nuban', 'name' => $account->account_name, 'account_number' => $account->account_number, 'bank_code' => $account->bank_code, 'currency' => 'NGN']]);
         $this->log->write('SIMULATED recipient.response', ['http_status' => 201, 'body' => ['status' => true, 'message' => 'SIMULATED: Transfer recipient created.', 'data' => ['recipient_code' => $code, 'active' => true]]]);
 

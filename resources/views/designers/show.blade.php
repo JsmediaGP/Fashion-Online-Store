@@ -10,7 +10,11 @@
                             <img src="{{ asset('storage/'.$designerProfile->logo_path) }}" alt="{{ $designerProfile->brand_name }} logo" class="size-full object-cover" />
                         </div>
                         <div class="min-w-0 pb-1">
-                            <p class="text-xs font-bold uppercase tracking-[0.12em] text-asonex-gold sm:text-sm sm:tracking-[0.16em]">Verified Nigerian designer</p>
+                            <p class="text-xs font-bold uppercase tracking-[0.12em] text-asonex-gold sm:text-sm sm:tracking-[0.16em]">Verified Nigerian designer
+                                @if ($designerProfile->application?->hasCheckedRegistration())
+                                    <span class="text-white/60">·</span> <span data-test="registered-business">Registered business</span>
+                                @endif
+                            </p>
                             <h1 class="mt-2 font-display text-2xl font-semibold break-words sm:text-5xl lg:text-6xl">{{ $designerProfile->brand_name }}</h1>
                             <p class="mt-2 text-sm text-white/75">{{ $designerProfile->city }}, {{ $designerProfile->state }}@if($designerProfile->reviews_count) · <span class="text-amber-300">★ {{ number_format((float) $designerProfile->reviews_avg_rating, 1) }}</span> from {{ $designerProfile->reviews_count }} verified {{ Str::plural('order', $designerProfile->reviews_count) }}@endif</p>
                         </div>

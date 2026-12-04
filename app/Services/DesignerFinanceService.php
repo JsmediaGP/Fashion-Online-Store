@@ -83,10 +83,6 @@ class DesignerFinanceService
             return $unavailable('Add your payout details and wait for them to be verified.');
         }
 
-        if (! $profile->payoutAccount->isIdentityVerified()) {
-            return $unavailable('Your identity document is still being checked.');
-        }
-
         if ($this->balance($profile) < 0) {
             return $unavailable('You owe Asonex from an earlier order.');
         }

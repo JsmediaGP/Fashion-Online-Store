@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\BankDirectory;
 use App\Contracts\PaymentGateway;
 use App\Contracts\RefundGateway;
 use App\Contracts\TransferGateway;
@@ -10,9 +11,11 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
 use App\Http\Middleware\EnsureUserIsDesigner;
 use App\Models\User;
+use App\Payments\PaystackBankDirectory;
 use App\Payments\PaystackGateway;
 use App\Payments\PaystackRefundGateway;
 use App\Payments\PaystackTransferGateway;
+use App\Payments\SimulatedBankDirectory;
 use App\Payments\SimulatedRefundGateway;
 use App\Payments\SimulatedTransferGateway;
 use Carbon\CarbonImmutable;
@@ -37,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TransferGateway::class, fn () => config('marketplace.transfer_driver') === 'paystack'
             ? app(PaystackTransferGateway::class)
             : app(SimulatedTransferGateway::class));
+        $this->app->bind(BankDirectory::class, fn () => config('marketplace.bank_lookup') === 'paystack'
+            ? app(PaystackBankDirectory::class)
+            : app(SimulatedBankDirectory::class));
         $this->app->bind(RefundGateway::class, fn () => config('marketplace.transfer_driver') === 'paystack'
             ? app(PaystackRefundGateway::class)
             : app(SimulatedRefundGateway::class));

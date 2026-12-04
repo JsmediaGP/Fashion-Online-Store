@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Designers\SubmitDesignerApplication;
+use App\Enums\BusinessRegistrationType;
 use App\Enums\DesignerApplicationStatus;
 use App\Models\DesignerApplication;
 use Flux\Flux;
@@ -21,6 +22,8 @@ new #[Title('Designer application')] class extends Component {
     public string $bio = '';
     public string $portfolio_url = '';
     public string $instagram_handle = '';
+    public string $registration_type = '';
+    public string $registration_number = '';
 
     /** @var array<int, string> */
     public array $categoryOptions = [
@@ -53,10 +56,11 @@ new #[Title('Designer application')] class extends Component {
 
         $data = $application->only([
             'brand_name', 'business_phone', 'city', 'state', 'years_experience',
-            'categories', 'bio', 'portfolio_url', 'instagram_handle',
+            'categories', 'bio', 'portfolio_url', 'instagram_handle', 'registration_number',
         ]);
+        $data['registration_type'] = $application->registration_type?->value ?? '';
 
-        foreach (['portfolio_url', 'instagram_handle'] as $field) {
+        foreach (['portfolio_url', 'instagram_handle', 'registration_number'] as $field) {
             $data[$field] ??= '';
         }
 
@@ -82,7 +86,11 @@ new #[Title('Designer application')] class extends Component {
             'bio' => ['required', 'string', 'min:80', 'max:1200'],
             'portfolio_url' => ['nullable', 'url:http,https', 'max:255'],
             'instagram_handle' => ['nullable', 'string', 'max:100', 'regex:/^@?[A-Za-z0-9._]+$/'],
+            'registration_type' => ['nullable', Rule::enum(BusinessRegistrationType::class)],
+            'registration_number' => ['nullable', 'required_with:registration_type', 'string', 'max:30', 'regex:/^[A-Za-z0-9\/\-\s]+$/'],
         ], [
+            'registration_number.required_with' => 'Enter the registration number, or choose "Not registered yet".',
+            'registration_number.regex' => 'Use only the letters and numbers on your certificate, such as RC 1234567 or BN 3456789.',
             'categories.required' => 'Select at least one category.',
             'bio.min' => 'Tell us a little more about your work (at least 80 characters).',
             'instagram_handle.regex' => 'Enter an Instagram username such as @fashionhub.',
@@ -199,6 +207,22 @@ new #[Title('Designer application')] class extends Component {
                         </flux:select>
                         <flux:input wire:model="years_experience" label="Years of experience" type="number" min="0" max="80" required />
                         <flux:input wire:model="instagram_handle" label="Instagram username" placeholder="@yourbrand" />
+                    </div>
+                </section>
+
+                <section class="border-t border-asonex-gold/15 pt-8">
+                    <h2 class="designer-section-title">Business registration <span class="text-sm font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></h2>
+                    <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">If your business is registered, add the number and our team will check it. You can still apply without one.</p>
+                    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+                        <flux:select wire:model.live="registration_type" label="Registration">
+                            <flux:select.option value="">Not registered yet</flux:select.option>
+                            @foreach (BusinessRegistrationType::cases() as $registrationType)
+                                <flux:select.option value="{{ $registrationType->value }}">{{ $registrationType->label() }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        @if ($selectedRegistration = BusinessRegistrationType::tryFrom($registration_type))
+                            <flux:input wire:model="registration_number" :label="$selectedRegistration->numberLabel()" placeholder="{{ $selectedRegistration === BusinessRegistrationType::CacBusinessName ? 'e.g. BN 3456789' : ($selectedRegistration === BusinessRegistrationType::CacCompany ? 'e.g. RC 1234567' : 'As shown on your certificate') }}" required />
+                        @endif
                     </div>
                 </section>
 
