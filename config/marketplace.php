@@ -101,7 +101,7 @@ return [
     |
     */
 
-    'policy_version' => '2026-12-01',
+    'policy_version' => '2026-12-04',
 
     'support_email' => env('MARKETPLACE_SUPPORT_EMAIL'),
 

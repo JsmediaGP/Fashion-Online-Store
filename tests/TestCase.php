@@ -2,7 +2,6 @@
 
 namespace Tests;
 
-use App\Enums\IdentityDocument;
 use App\Enums\PayoutAccountStatus;
 use App\Models\DesignerProfile;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -36,10 +35,6 @@ abstract class TestCase extends BaseTestCase
             'account_number' => '0123456789',
             'account_last_four' => '6789',
             'account_name' => 'TEST DESIGNER',
-            'identity_document' => IdentityDocument::Passport,
-            'document_path' => 'payout-accounts/id.jpg',
-            'document_original_name' => 'id.jpg',
-            'document_mime' => 'image/jpeg',
             'status' => PayoutAccountStatus::Pending,
         ]);
 

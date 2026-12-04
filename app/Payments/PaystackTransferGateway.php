@@ -18,7 +18,7 @@ class PaystackTransferGateway implements TransferGateway
 {
     public function __construct(private PaymentLog $log) {}
 
-    public function resolveAccountName(string $bankCode, string $accountNumber, string $enteredName): string
+    public function resolveAccountName(string $bankCode, string $accountNumber): string
     {
         $response = $this->request(fn (PendingRequest $client): Response => $client->get('/bank/resolve', ['account_number' => $accountNumber, 'bank_code' => $bankCode]));
 

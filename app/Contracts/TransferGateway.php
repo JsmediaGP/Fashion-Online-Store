@@ -11,7 +11,7 @@ interface TransferGateway
     /**
      * Look up the name the bank holds for an account.
      */
-    public function resolveAccountName(string $bankCode, string $accountNumber, string $enteredName): string;
+    public function resolveAccountName(string $bankCode, string $accountNumber): string;
 
     public function createRecipient(DesignerPayoutAccount $account): string;
 

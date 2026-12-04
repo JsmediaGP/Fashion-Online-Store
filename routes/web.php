@@ -43,7 +43,6 @@ use App\Http\Controllers\OrderIssueAttachmentController;
 use App\Http\Controllers\OrderIssueController;
 use App\Http\Controllers\OrderPaymentVerificationController;
 use App\Http\Controllers\PaymentInitiationController;
-use App\Http\Controllers\PayoutAccountDocumentController;
 use App\Http\Controllers\PaystackCallbackController;
 use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\PolicyPageController;
@@ -184,11 +183,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('designer/earnings', DesignerEarningsController::class)->name('designer.earnings');
         Route::get('designer/earnings/statement.csv', DesignerStatementExportController::class)->middleware('throttle:actions')->name('designer.earnings.export');
         Route::get('designer/payout-account', [DesignerPayoutAccountController::class, 'edit'])->name('designer.payout-account');
+        Route::get('designer/payout-account/account-name', [DesignerPayoutAccountController::class, 'resolve'])
+            ->middleware('throttle:actions')
+            ->name('designer.payout-account.resolve');
         Route::put('designer/payout-account', [DesignerPayoutAccountController::class, 'update'])
             ->middleware('throttle:sensitive')
             ->name('designer.payout-account.update');
     });
-    Route::get('payout-accounts/{account}/document', PayoutAccountDocumentController::class)->middleware('throttle:actions')->name('payout-accounts.document');
     Route::get('designer/orders', [DesignerOrderController::class, 'index'])
         ->middleware(EnsureUserIsDesigner::class)
         ->name('designer.orders.index');

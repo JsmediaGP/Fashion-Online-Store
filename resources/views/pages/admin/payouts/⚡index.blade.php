@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PayoutAccountStatus;
 use App\Enums\TransferStatus;
 use App\Models\DesignerPayout;
 use App\Models\DesignerPayoutAccount;
@@ -57,10 +56,10 @@ new #[Title('Payouts')] class extends Component {
         Flux::toast(variant: 'success', text: 'Payout details verified.');
     }
 
-    public function confirmIdentity(int $accountId, PayoutAccountService $accounts): void
+    public function markAccountReviewed(int $accountId, PayoutAccountService $accounts): void
     {
-        $accounts->confirmIdentity(DesignerPayoutAccount::query()->findOrFail($accountId), Auth::user());
-        Flux::toast(variant: 'success', text: 'Identity confirmed.');
+        $accounts->markReviewed(DesignerPayoutAccount::query()->findOrFail($accountId), Auth::user());
+        Flux::toast(variant: 'success', text: 'Marked as looked at.');
     }
 
     public function queueUnpaid(int $profileId, DesignerFinanceService $finance): void
@@ -99,8 +98,7 @@ new #[Title('Payouts')] class extends Component {
     {
         return DesignerPayoutAccount::query()
             ->with('designerProfile.user')
-            ->whereNot('status', PayoutAccountStatus::Rejected)
-            ->whereNull('identity_verified_at')
+            ->needsAdministratorLook()
             ->oldest('updated_at')
             ->get();
     }
@@ -162,12 +160,12 @@ new #[Title('Payouts')] class extends Component {
 
     @if ($accounts->isNotEmpty())
         <section class="designer-panel overflow-hidden">
-            <div class="designer-panel-header"><h2 class="designer-section-title">Payout details to check</h2></div>
+            <div class="designer-panel-header"><h2 class="designer-section-title">Bank details to look at</h2></div>
             <div class="divide-y divide-asonex-gold/15">
                 @foreach ($accounts as $account)
                     <div wire:key="account-{{ $account->id }}" class="flex flex-col gap-4 p-5 sm:p-6 xl:flex-row xl:items-center xl:justify-between">
-                        <div class="min-w-0 text-sm"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $account->designerProfile->brand_name }} · {{ $account->designerProfile->user?->name }}</h3><p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $account->bank_name }} · {{ $account->account_number }} · {{ $account->account_name }}</p><p class="mt-1 font-semibold {{ $account->isVerified() ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-800 dark:text-amber-300' }}">{{ $account->isVerified() ? 'Bank details verified automatically. Check the ID.' : 'The bank name needs your check.' }}</p><a href="{{ route('payout-accounts.document', $account) }}" class="inline-flex min-h-11 items-center gap-1.5 font-bold text-asonex-emerald dark:text-asonex-gold"><flux:icon.arrow-down-tray class="size-4" /> {{ $account->identity_document->label() }}</a></div>
-                        <div class="flex shrink-0 flex-wrap gap-2"><button type="button" wire:click="confirmRejection('account', {{ $account->id }})" class="designer-button-danger">Needs changes</button>@if ($account->isVerified())<button type="button" wire:click="confirmIdentity({{ $account->id }})" wire:confirm="Have you checked that the document matches {{ $account->account_name }}?" wire:loading.attr="disabled" class="designer-button">Confirm ID</button>@else<button type="button" wire:click="verifyAccount({{ $account->id }})" wire:confirm="Have you checked that the name matches the identity document?" wire:loading.attr="disabled" class="designer-button">Verify</button>@endif</div>
+                        <div class="min-w-0 text-sm"><h3 class="font-semibold text-asonex-charcoal dark:text-white">{{ $account->designerProfile->brand_name }} · {{ $account->designerProfile->user?->name }}</h3><p class="mt-1 text-zinc-600 dark:text-zinc-300">{{ $account->bank_name }} · {{ $account->account_number }} · {{ $account->account_name }}</p><p class="mt-1 font-semibold text-amber-800 dark:text-amber-300">{{ $account->isVerified() ? 'Verified by Paystack, but the bank name differs from the designer. Payouts continue.' : 'Saved before automatic checks. Verify it or ask for new details.' }}</p></div>
+                        <div class="flex shrink-0 flex-wrap gap-2"><button type="button" wire:click="confirmRejection('account', {{ $account->id }})" class="designer-button-danger">Needs changes</button>@if ($account->isVerified())<button type="button" wire:click="markAccountReviewed({{ $account->id }})" wire:loading.attr="disabled" class="designer-button">Looks fine</button>@else<button type="button" wire:click="verifyAccount({{ $account->id }})" wire:confirm="Verify {{ $account->account_name }} with Paystack?" wire:loading.attr="disabled" class="designer-button">Verify</button>@endif</div>
                     </div>
                 @endforeach
             </div>

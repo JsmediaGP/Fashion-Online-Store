@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Enums\CancellationRequestStatus;
 use App\Enums\DesignerApplicationStatus;
 use App\Enums\IssueStatus;
-use App\Enums\PayoutAccountStatus;
 use App\Enums\TransferStatus;
 use App\Enums\UserRole;
 use App\Models\DesignerApplication;
@@ -56,7 +55,7 @@ class DashboardController extends Controller
             'admin.cancellation-requests.index' => OrderCancellationRequest::query()->whereIn('status', [CancellationRequestStatus::PendingReview, CancellationRequestStatus::RefundPending])->count(),
             'admin.payouts.index' => $user->can('manage-payouts')
                 ? DesignerPayout::query()->where('status', TransferStatus::PendingApproval)->count()
-                    + DesignerPayoutAccount::query()->where('status', PayoutAccountStatus::Pending)->count()
+                    + DesignerPayoutAccount::query()->needsAdministratorLook()->count()
                 : 0,
         ];
     }
