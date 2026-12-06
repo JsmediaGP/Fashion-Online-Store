@@ -39,6 +39,7 @@ use App\Http\Controllers\DesignerStatementExportController;
 use App\Http\Controllers\DesignerStorefrontController;
 use App\Http\Controllers\DesignerStudioController;
 use App\Http\Controllers\FulfilmentProofController;
+use App\Http\Controllers\LegalAcceptanceController;
 use App\Http\Controllers\MeasurementProfileController;
 use App\Http\Controllers\OrderIssueActionController;
 use App\Http\Controllers\OrderIssueAttachmentController;
@@ -60,8 +61,9 @@ Route::get('/', ShopController::class)->name('home');
 Route::get('shop', ShopController::class)->name('shop');
 Route::get('designers/{designerProfile:slug}', [DesignerStorefrontController::class, 'show'])->name('designers.show');
 Route::get('products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
-foreach (['terms', 'privacy', 'returns', 'help'] as $page) {
-    Route::get($page, PolicyPageController::class)->name("policies.{$page}");
+foreach (['terms', 'privacy', 'returns', 'help', 'designers' => 'designer-agreement'] as $page => $path) {
+    $page = is_int($page) ? $path : $page;
+    Route::get($path, PolicyPageController::class)->name("policies.{$page}");
 }
 
 Route::get('contact', [ContactController::class, 'create'])->name('contact.create');
@@ -79,6 +81,8 @@ Route::middleware(['guest', 'throttle:actions'])->group(function (): void {
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('agreements', [LegalAcceptanceController::class, 'show'])->name('legal.accept');
+    Route::post('agreements', [LegalAcceptanceController::class, 'store'])->middleware('throttle:actions')->name('legal.accept.store');
     Route::get('account', AccountController::class)->name('account.overview');
     Route::get('account/orders', [AccountOrderController::class, 'index'])->name('account.orders.index');
     Route::get('account/orders/{order}', [AccountOrderController::class, 'show'])->name('account.orders.show');

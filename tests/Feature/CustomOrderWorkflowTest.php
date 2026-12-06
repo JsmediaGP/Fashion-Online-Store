@@ -101,7 +101,7 @@ class CustomOrderWorkflowTest extends TestCase
         $this->actingAs($profile->user)->get(route('designer.custom-requests.index'))->assertOk();
         $this->actingAs($profile->user)->get(route('designer.custom-requests.show', $customRequest))->assertOk()->assertSee($customRequest->reference);
 
-        $response = $this->actingAs($customer)->post(route('account.custom-requests.quotes.accept', [$customRequest, $quote]));
+        $response = $this->actingAs($customer)->post(route('account.custom-requests.quotes.accept', [$customRequest, $quote]), ['accept_terms' => '1']);
 
         $response->assertRedirect();
         $response->assertSessionHasNoErrors();
@@ -131,6 +131,25 @@ class CustomOrderWorkflowTest extends TestCase
         $this->assertDatabaseCount('custom_quotes', 0);
     }
 
+    public function test_accepting_a_quote_requires_agreeing_to_the_terms(): void
+    {
+        [, $profile] = $this->designer();
+        $customer = User::factory()->create();
+        $customRequest = $this->customRequest($customer, $profile);
+        $quote = CustomQuote::factory()->for($customRequest)->create([
+            'designer_profile_id' => $profile->id,
+            'status' => CustomQuoteStatus::Sent,
+            'expires_at' => now()->addDays(3),
+        ]);
+
+        $this->actingAs($customer)
+            ->post(route('account.custom-requests.quotes.accept', [$customRequest, $quote]))
+            ->assertSessionHasErrors(['accept_terms' => 'Tick the box to agree to the terms and returns policy.']);
+
+        $this->assertSame(CustomQuoteStatus::Sent, $quote->refresh()->status);
+        $this->assertDatabaseCount('orders', 0);
+    }
+
     public function test_customer_cannot_accept_a_quote_after_the_request_is_closed(): void
     {
         [, $profile] = $this->designer();
@@ -143,7 +162,7 @@ class CustomOrderWorkflowTest extends TestCase
         ]);
 
         $this->actingAs($customer)
-            ->post(route('account.custom-requests.quotes.accept', [$customRequest, $quote]))
+            ->post(route('account.custom-requests.quotes.accept', [$customRequest, $quote]), ['accept_terms' => '1'])
             ->assertSessionHasErrors(['quote' => 'This quote is no longer available.']);
 
         $this->assertDatabaseCount('orders', 0);

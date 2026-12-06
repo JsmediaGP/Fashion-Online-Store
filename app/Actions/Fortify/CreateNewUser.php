@@ -6,6 +6,7 @@ use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Services\LegalAcceptance;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
@@ -24,14 +25,18 @@ class CreateNewUser implements CreatesNewUsers
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
             'onboarding_path' => ['nullable', 'in:customer,designer'],
-        ])->validate();
+            'terms' => ['accepted'],
+        ], ['terms.accepted' => 'Tick the box to agree to the terms and privacy policy.'])->validate();
 
-        return User::create([
+        $user = User::create([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => $input['password'],
             'role' => UserRole::Customer,
             'onboarding_path' => $input['onboarding_path'] ?? 'customer',
         ]);
+        app(LegalAcceptance::class)->acceptTerms($user);
+
+        return $user;
     }
 }

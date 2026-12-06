@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureLegalTermsAccepted;
 use App\Http\Middleware\ThrottleAccountForms;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddSecurityHeaders::class,
         ], append: [
             EnsureAccountIsActive::class,
+            EnsureLegalTermsAccepted::class,
             ThrottleAccountForms::class,
         ]);
 

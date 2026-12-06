@@ -32,6 +32,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property UserRole $role
  * @property AccountStatus $status
  * @property string|null $suspension_reason
+ * @property string|null $terms_version
+ * @property Carbon|null $terms_accepted_at
+ * @property string|null $designer_agreement_version
+ * @property Carbon|null $designer_agreement_accepted_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -58,6 +62,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'role' => UserRole::class,
             'status' => AccountStatus::class,
             'suspended_at' => 'immutable_datetime',
+            'terms_accepted_at' => 'immutable_datetime',
+            'designer_agreement_accepted_at' => 'immutable_datetime',
         ];
     }
 
@@ -118,6 +124,30 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function canReviewDesignerApplications(): bool
     {
         return $this->role->canReviewDesignerApplications();
+    }
+
+    public function hasAcceptedCurrentTerms(): bool
+    {
+        return $this->terms_version === config('marketplace.policy_version');
+    }
+
+    public function hasAcceptedCurrentDesignerAgreement(): bool
+    {
+        return $this->designer_agreement_version === config('marketplace.designer_agreement_version');
+    }
+
+    /**
+     * Determine whether this customer or designer must agree to the current terms before continuing.
+     * The Asonex team works under its own staff rules instead.
+     */
+    public function needsLegalAcceptance(): bool
+    {
+        if ($this->canReviewDesignerApplications()) {
+            return false;
+        }
+
+        return ! $this->hasAcceptedCurrentTerms()
+            || ($this->role === UserRole::Designer && ! $this->hasAcceptedCurrentDesignerAgreement());
     }
 
     /**

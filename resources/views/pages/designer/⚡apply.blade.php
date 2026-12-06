@@ -4,6 +4,7 @@ use App\Actions\Designers\SubmitDesignerApplication;
 use App\Enums\BusinessRegistrationType;
 use App\Enums\DesignerApplicationStatus;
 use App\Models\DesignerApplication;
+use App\Services\LegalAcceptance;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -24,6 +25,7 @@ new #[Title('Designer application')] class extends Component {
     public string $instagram_handle = '';
     public string $registration_type = '';
     public string $registration_number = '';
+    public bool $acceptsAgreement = false;
 
     /** @var array<int, string> */
     public array $categoryOptions = [
@@ -88,15 +90,19 @@ new #[Title('Designer application')] class extends Component {
             'instagram_handle' => ['nullable', 'string', 'max:100', 'regex:/^@?[A-Za-z0-9._]+$/'],
             'registration_type' => ['nullable', Rule::enum(BusinessRegistrationType::class)],
             'registration_number' => ['nullable', 'required_with:registration_type', 'string', 'max:30', 'regex:/^[A-Za-z0-9\/\-\s]+$/'],
+            'acceptsAgreement' => ['accepted'],
         ], [
+            'acceptsAgreement.accepted' => 'Tick the box to agree to the designer agreement.',
             'registration_number.required_with' => 'Enter the registration number, or choose "Not registered yet".',
             'registration_number.regex' => 'Use only the letters and numbers on your certificate, such as RC 1234567 or BN 3456789.',
             'categories.required' => 'Select at least one category.',
             'bio.min' => 'Tell us a little more about your work (at least 80 characters).',
             'instagram_handle.regex' => 'Enter an Instagram username such as @fashionhub.',
         ]);
+        unset($data['acceptsAgreement']);
 
         $submitDesignerApplication->handle(Auth::user(), $data);
+        app(LegalAcceptance::class)->acceptDesignerAgreement(Auth::user());
         Flux::toast(variant: 'success', text: 'Your application has been submitted for review.');
         $this->redirectRoute('designer.application', navigate: true);
     }
@@ -250,7 +256,13 @@ new #[Title('Designer application')] class extends Component {
                 </section>
 
                 <div class="flex flex-col gap-4 border-t border-asonex-gold/15 pt-7 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="max-w-md text-sm leading-6 text-zinc-500 dark:text-zinc-400">By submitting, you confirm that these details are accurate and that the work shown belongs to your business.</p>
+                    <div class="max-w-xl">
+                        <label class="flex items-start gap-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300">
+                            <input type="checkbox" wire:model="acceptsAgreement" class="mt-1 size-4 shrink-0 rounded border-asonex-gold/50 text-asonex-emerald focus:ring-asonex-emerald">
+                            <span>I confirm these details are accurate and the work shown belongs to my business, and I agree to the <a href="{{ route('policies.designers') }}" target="_blank" class="font-semibold text-asonex-emerald underline dark:text-asonex-gold">designer agreement</a>, including how fees and refunds are recovered from my earnings.</span>
+                        </label>
+                        @error('acceptsAgreement')<p class="mt-1 text-sm font-medium text-red-600">{{ $message }}</p>@enderror
+                    </div>
                     <flux:button type="submit" variant="primary" class="shrink-0" data-test="submit-designer-application">Submit application</flux:button>
                 </div>
             </form>

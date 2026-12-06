@@ -139,6 +139,10 @@ class WorkflowTestSeeder extends Seeder
             'role' => UserRole::Customer,
             'status' => AccountStatus::Active,
             'email_verified_at' => now(),
+            'terms_version' => config('marketplace.policy_version'),
+            'terms_accepted_at' => now(),
+            'designer_agreement_version' => config('marketplace.designer_agreement_version'),
+            'designer_agreement_accepted_at' => now(),
             ...$attributes,
         ]);
     }

@@ -33,12 +33,12 @@ class DesignerOnboardingTest extends TestCase
             ->set('brand_name', '')
             ->set('categories', [])
             ->call('submit')
-            ->assertHasErrors(['brand_name', 'business_phone', 'city', 'state', 'categories', 'bio']);
+            ->assertHasErrors(['brand_name', 'business_phone', 'city', 'state', 'categories', 'bio', 'acceptsAgreement']);
     }
 
     public function test_a_customer_can_submit_the_application_from_the_onboarding_page(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['designer_agreement_version' => null, 'designer_agreement_accepted_at' => null]);
 
         Livewire::actingAs($user)
             ->test('pages::designer.apply')
@@ -51,6 +51,7 @@ class DesignerOnboardingTest extends TestCase
             ->set('bio', 'A Nigerian fashion studio creating thoughtful contemporary pieces with careful finishing for everyday life and special occasions.')
             ->set('portfolio_url', 'https://example.com/lookbook')
             ->set('instagram_handle', '@ayostitches')
+            ->set('acceptsAgreement', true)
             ->call('submit')
             ->assertHasNoErrors()
             ->assertRedirect(route('designer.application'));
@@ -60,6 +61,8 @@ class DesignerOnboardingTest extends TestCase
             'brand_name' => 'Ayo Stitches',
             'status' => DesignerApplicationStatus::UnderReview->value,
         ]);
+        $this->assertSame(config('marketplace.designer_agreement_version'), $user->refresh()->designer_agreement_version);
+        $this->assertNotNull($user->designer_agreement_accepted_at);
     }
 
     public function test_a_customer_cannot_open_the_designer_studio(): void

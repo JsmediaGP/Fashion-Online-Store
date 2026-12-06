@@ -38,6 +38,10 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+            'terms_version' => config('marketplace.policy_version'),
+            'terms_accepted_at' => now(),
+            'designer_agreement_version' => config('marketplace.designer_agreement_version'),
+            'designer_agreement_accepted_at' => now(),
         ];
     }
 
@@ -49,6 +53,19 @@ class UserFactory extends Factory
     public function designer(): static
     {
         return $this->state(fn () => ['role' => UserRole::Designer]);
+    }
+
+    /**
+     * Indicate that the user has not accepted any terms or agreements yet.
+     */
+    public function withoutLegalAcceptance(): static
+    {
+        return $this->state(fn () => [
+            'terms_version' => null,
+            'terms_accepted_at' => null,
+            'designer_agreement_version' => null,
+            'designer_agreement_accepted_at' => null,
+        ]);
     }
 
     public function suspended(): static

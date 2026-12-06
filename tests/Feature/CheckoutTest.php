@@ -98,6 +98,19 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('orders', 0);
     }
 
+    public function test_an_order_requires_agreeing_to_the_terms(): void
+    {
+        [, $variant, $profile] = $this->publishedProduct(stock: 6);
+        $customer = User::factory()->create();
+        app(CartService::class)->add($customer, $variant, 1);
+
+        $this->actingAs($customer)
+            ->post(route('checkout.store'), $this->checkoutData($profile, FulfilmentMethod::Pickup, ['accept_terms' => null]))
+            ->assertSessionHasErrors(['accept_terms' => 'Tick the box to agree to the terms and returns policy.']);
+
+        $this->assertDatabaseEmpty('orders');
+    }
+
     public function test_customer_can_place_a_delivery_order(): void
     {
         [$product, $variant, $profile] = $this->publishedProduct(stock: 6);
@@ -218,6 +231,7 @@ class CheckoutTest extends TestCase
             'contact_email' => 'Customer@Example.com',
             'contact_phone' => '+2348011112222',
             'fulfilment_methods' => [$profile->id => $method->value],
+            'accept_terms' => '1',
             'address_line_one' => '12 Allen Avenue',
             'address_line_two' => 'Near the roundabout',
             'city' => 'Ikeja',

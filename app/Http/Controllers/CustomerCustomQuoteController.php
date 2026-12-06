@@ -15,6 +15,8 @@ class CustomerCustomQuoteController extends Controller
 {
     public function accept(Request $request, CustomRequest $customRequest, CustomQuote $customQuote, CustomQuoteService $service): RedirectResponse
     {
+        $request->validate(['accept_terms' => ['accepted']], ['accept_terms.accepted' => 'Tick the box to agree to the terms and returns policy.']);
+
         /** @var User $user */
         $user = $request->user();
         $order = $service->accept($customRequest, $customQuote, $user);

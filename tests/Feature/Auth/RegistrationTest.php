@@ -31,12 +31,28 @@ class RegistrationTest extends TestCase
             'email' => 'test@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'terms' => '1',
         ]);
 
         $response->assertSessionHasNoErrors()
             ->assertRedirect(route('home', absolute: false));
 
         $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'terms_version' => config('marketplace.policy_version')]);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'legal.terms_accepted']);
+    }
+
+    public function test_registration_requires_agreeing_to_the_terms(): void
+    {
+        $this->post(route('register.store'), [
+            'name' => 'John Doe',
+            'email' => 'test@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertSessionHasErrors(['terms' => 'Tick the box to agree to the terms and privacy policy.']);
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
     }
 
     public function test_designer_registration_records_the_onboarding_path(): void
@@ -47,6 +63,7 @@ class RegistrationTest extends TestCase
             'password' => 'password',
             'password_confirmation' => 'password',
             'onboarding_path' => 'designer',
+            'terms' => '1',
         ]);
 
         $response->assertSessionHasNoErrors()

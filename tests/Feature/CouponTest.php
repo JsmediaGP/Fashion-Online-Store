@@ -170,7 +170,7 @@ class CouponTest extends TestCase
      */
     private function checkout(DesignerProfile $profile, array $overrides = []): array
     {
-        return ['contact_name' => 'Ada', 'contact_email' => 'ada@example.com', 'contact_phone' => '+2348011112222', 'fulfilment_methods' => [$profile->id => FulfilmentMethod::Pickup->value], ...$overrides];
+        return ['contact_name' => 'Ada', 'contact_email' => 'ada@example.com', 'contact_phone' => '+2348011112222', 'fulfilment_methods' => [$profile->id => FulfilmentMethod::Pickup->value], 'accept_terms' => '1', ...$overrides];
     }
 
     /** @return array{User, ProductVariant, DesignerProfile} */

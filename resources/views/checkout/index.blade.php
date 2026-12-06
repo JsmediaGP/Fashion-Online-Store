@@ -108,8 +108,12 @@
                             @error('coupon_code')<p role="alert" class="mt-2 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         </div>
                         <div class="flex items-end justify-between gap-4 border-t border-asonex-gold/20 pt-4"><span class="font-semibold">Total before delivery</span><span class="text-xl font-bold" x-text="coupon ? coupon.total : @js('₦'.number_format(($subtotalMinor + $platformFeeMinor) / 100, 2))">₦{{ number_format(($subtotalMinor + $platformFeeMinor) / 100, 2) }}</span></div>
+                        <label class="flex items-start gap-3 text-xs leading-5 text-black/70">
+                            <input type="checkbox" name="accept_terms" value="1" required @checked(old('accept_terms')) class="mt-0.5 size-4 shrink-0 rounded border-asonex-gold/50 text-asonex-emerald focus:ring-asonex-emerald">
+                            <span>I agree to the <a href="{{ route('policies.terms') }}" target="_blank" class="font-semibold text-asonex-emerald underline">terms</a> and <a href="{{ route('policies.returns') }}" target="_blank" class="font-semibold text-asonex-emerald underline">returns policy</a>, including reporting problems within {{ config('marketplace.report_hours.ready_to_wear') }} hours of delivery ({{ config('marketplace.report_hours.custom') }} hours for custom orders).</span>
+                        </label>
+                        @error('accept_terms')<p role="alert" class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                         <button type="submit" class="w-full designer-button">Continue order</button>
-                        <p class="text-center text-xs leading-5 text-black/60">By continuing you accept the <a href="{{ route('policies.terms') }}" target="_blank" class="font-semibold text-asonex-emerald underline">terms</a> and <a href="{{ route('policies.returns') }}" target="_blank" class="font-semibold text-asonex-emerald underline">returns policy</a>.</p>
                         <p class="text-center text-xs leading-5 text-black/60">Pickup orders can proceed to payment. For delivery, you will pay only after accepting the designer's route-specific quote.</p>
                     </div>
                 </aside>

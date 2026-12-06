@@ -122,15 +122,25 @@ return [
     | Policies and Support
     |--------------------------------------------------------------------------
     |
-    | Every order records the policy version it was placed under. Change the
-    | version whenever the wording of a policy changes. The support address is
-    | hidden from the public pages until it is set.
+    | Every order records the policy version it was placed under, and every
+    | customer and designer records the versions they agreed to. Change a
+    | version whenever its wording changes in a way people must agree to again;
+    | they are then asked to accept it the next time they visit. The business
+    | details are shown on the policy pages once they are set.
     |
     */
 
-    'policy_version' => '2026-12-04',
+    'policy_version' => '2026-12-06',
+
+    'designer_agreement_version' => '2026-12-06',
 
     'support_email' => env('MARKETPLACE_SUPPORT_EMAIL'),
+
+    'business' => [
+        'name' => env('MARKETPLACE_BUSINESS_NAME'),
+        'registration' => env('MARKETPLACE_BUSINESS_REGISTRATION'),
+        'address' => env('MARKETPLACE_BUSINESS_ADDRESS'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

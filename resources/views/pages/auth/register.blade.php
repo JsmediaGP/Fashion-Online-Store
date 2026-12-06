@@ -78,14 +78,20 @@
                 viewable
             />
 
+            <div>
+                <label class="flex items-start gap-3 text-sm leading-6 text-[#555555]">
+                    <input type="checkbox" name="terms" value="1" required @checked(old('terms')) class="mt-1 size-4 shrink-0 rounded border-asonex-gold/50 text-asonex-emerald focus:ring-asonex-emerald">
+                    <span>I agree to the <a href="{{ route('policies.terms') }}" target="_blank" class="font-semibold text-asonex-emerald underline">terms</a>, <a href="{{ route('policies.returns') }}" target="_blank" class="font-semibold text-asonex-emerald underline">returns policy</a> and <a href="{{ route('policies.privacy') }}" target="_blank" class="font-semibold text-asonex-emerald underline">privacy policy</a>.@if ($isDesigner) As a designer, I will also be asked to accept the <a href="{{ route('policies.designers') }}" target="_blank" class="font-semibold text-asonex-emerald underline">designer agreement</a> when I apply.@endif</span>
+                </label>
+                @error('terms')<p class="mt-1 text-sm font-medium text-red-600">{{ $message }}</p>@enderror
+            </div>
+
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full !rounded-xl" data-test="register-user-button">
                     {{ $isDesigner ? __('Continue to designer application') : __('Create customer account') }}
                 </flux:button>
             </div>
         </form>
-
-        <p class="text-center text-sm leading-6 text-[#555555]">By creating an account you accept the <a href="{{ route('policies.terms') }}" class="font-semibold text-asonex-emerald underline">terms</a> and <a href="{{ route('policies.privacy') }}" class="font-semibold text-asonex-emerald underline">privacy policy</a>.</p>
 
         @if ($isDesigner)
             <p class="rounded-xl border border-asonex-gold/30 bg-asonex-gold/10 px-4 py-3 text-sm leading-6 text-asonex-charcoal">Designer accounts are reviewed before products or custom services can be published. Creating an account does not guarantee approval.</p>

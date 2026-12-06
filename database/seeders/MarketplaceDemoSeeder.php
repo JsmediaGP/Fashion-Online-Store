@@ -139,6 +139,10 @@ class MarketplaceDemoSeeder extends Seeder
             'role' => UserRole::Administrator,
             'status' => AccountStatus::Active,
             'email_verified_at' => now(),
+            'terms_version' => config('marketplace.policy_version'),
+            'terms_accepted_at' => now(),
+            'designer_agreement_version' => config('marketplace.designer_agreement_version'),
+            'designer_agreement_accepted_at' => now(),
         ]);
     }
 
@@ -159,6 +163,10 @@ class MarketplaceDemoSeeder extends Seeder
             'role' => UserRole::Designer,
             'status' => AccountStatus::Active,
             'email_verified_at' => now(),
+            'terms_version' => config('marketplace.policy_version'),
+            'terms_accepted_at' => now(),
+            'designer_agreement_version' => config('marketplace.designer_agreement_version'),
+            'designer_agreement_accepted_at' => now(),
         ]);
         $application = DesignerApplication::query()->create([
             'user_id' => $user->id,
@@ -320,6 +328,10 @@ class MarketplaceDemoSeeder extends Seeder
             'role' => UserRole::Customer,
             'status' => AccountStatus::Active,
             'email_verified_at' => now(),
+            'terms_version' => config('marketplace.policy_version'),
+            'terms_accepted_at' => now(),
+            'designer_agreement_version' => config('marketplace.designer_agreement_version'),
+            'designer_agreement_accepted_at' => now(),
         ]), $accounts);
     }
 

@@ -13,6 +13,7 @@ class PolicyPageController extends Controller
             'policies.terms' => 'policies.terms',
             'policies.privacy' => 'policies.privacy',
             'policies.returns' => 'policies.returns',
+            'policies.designers' => 'policies.designers',
             default => 'policies.help',
         };
 

@@ -15,6 +15,7 @@ class PolicyPageTest extends TestCase
     #[TestWith(['privacy', 'Nigeria Data Protection Act 2023'])]
     #[TestWith(['returns', 'How long you have'])]
     #[TestWith(['help', 'What is the platform fee?'])]
+    #[TestWith(['designers', 'Keep every sale on Asonex'])]
     public function test_anyone_can_read_the_policies(string $page, string $text): void
     {
         $this->get(route("policies.{$page}"))->assertOk()->assertSee($text);
@@ -38,6 +39,23 @@ class PolicyPageTest extends TestCase
         $this->get(route('policies.help'))->assertSee('mailto:help@asonex.test', false);
     }
 
+    public function test_business_details_are_shown_only_once_they_are_set(): void
+    {
+        config(['marketplace.business' => ['name' => null, 'registration' => null, 'address' => null]]);
+        $this->get(route('policies.terms'))->assertDontSee('Asonex is run by');
+
+        config(['marketplace.business' => ['name' => 'Asonex Limited', 'registration' => 'RC 1234567', 'address' => '1 Broad Street, Lagos']]);
+        $this->get(route('policies.terms'))->assertSee('Asonex is run by Asonex Limited (RC 1234567), 1 Broad Street, Lagos.');
+        $this->get(route('policies.privacy'))->assertSee('Our address is 1 Broad Street, Lagos.');
+    }
+
+    public function test_the_designer_agreement_shows_its_own_version(): void
+    {
+        config(['marketplace.policy_version' => '2026-01-01', 'marketplace.designer_agreement_version' => '2026-02-02']);
+
+        $this->get(route('policies.designers'))->assertSee('Version 2026-02-02')->assertDontSee('Version 2026-01-01');
+    }
+
     public function test_the_draft_notice_disappears_in_production(): void
     {
         $this->get(route('policies.terms'))->assertSee('A lawyer must check this wording');
@@ -50,7 +68,7 @@ class PolicyPageTest extends TestCase
     {
         $response = $this->get(route('home'));
 
-        foreach (['terms', 'privacy', 'returns', 'help'] as $page) {
+        foreach (['terms', 'privacy', 'returns', 'help', 'designers'] as $page) {
             $response->assertSee(route("policies.{$page}"));
         }
     }

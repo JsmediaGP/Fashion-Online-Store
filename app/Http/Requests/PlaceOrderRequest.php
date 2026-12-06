@@ -41,7 +41,14 @@ class PlaceOrderRequest extends FormRequest
             'customer_note' => ['nullable', 'string', 'max:500'],
             'save_address' => ['sometimes', 'boolean'],
             'coupon_code' => ['nullable', 'string', 'max:40'],
+            'accept_terms' => ['accepted'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['accept_terms.accepted' => 'Tick the box to agree to the terms and returns policy.'];
     }
 
     protected function prepareForValidation(): void
