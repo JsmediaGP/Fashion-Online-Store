@@ -23,9 +23,9 @@ class PolicyPageTest extends TestCase
 
     public function test_policies_show_the_configured_rules(): void
     {
-        config(['marketplace.report_days.ready_to_wear' => 9, 'marketplace.platform_fee.percent' => 7.5, 'marketplace.unpaid_order_hours' => 33]);
+        config(['marketplace.report_hours.ready_to_wear' => 9, 'marketplace.hidden_fault_days' => 11, 'marketplace.platform_fee.percent' => 7.5, 'marketplace.unpaid_order_hours' => 33]);
 
-        $this->get(route('policies.returns'))->assertSee('9 days after delivery');
+        $this->get(route('policies.returns'))->assertSee('9 hours after delivery')->assertSee('up to 11 days after delivery');
         $this->get(route('policies.terms'))->assertSee('7.5% of the items')->assertSee('33 hours');
     }
 

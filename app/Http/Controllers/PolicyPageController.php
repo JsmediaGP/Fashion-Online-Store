@@ -18,7 +18,9 @@ class PolicyPageController extends Controller
 
         return view($view, [
             'fee' => config('marketplace.platform_fee'),
-            'reportDays' => config('marketplace.report_days'),
+            'reportHours' => config('marketplace.report_hours'),
+            'hiddenFaultDays' => (int) config('marketplace.hidden_fault_days'),
+            'deliveryProofHours' => (int) config('marketplace.delivery_proof_hours'),
             'deadlines' => config('marketplace.issue_deadline_days'),
             'unpaidHours' => (int) config('marketplace.unpaid_order_hours'),
             'quoteHours' => (int) config('marketplace.delivery_quote_hours'),

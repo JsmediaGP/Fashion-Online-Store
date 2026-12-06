@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\FulfilmentConfirmationMethod;
+use Carbon\CarbonImmutable;
 use Database\Factories\OrderFulfilmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -30,6 +31,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dispatched_at
  * @property Carbon|null $ready_for_pickup_at
  * @property Carbon|null $confirmed_at
+ * @property string|null $delivery_proof_path
+ * @property string|null $delivery_proof_original_name
+ * @property string|null $delivery_proof_mime
+ * @property CarbonImmutable|null $delivery_claimed_at
+ * @property CarbonImmutable|null $not_received_at
+ * @property string|null $not_received_note
  */
 #[Fillable([
     'designer_order_id', 'provider_name', 'service_name', 'tracking_reference',
@@ -37,6 +44,8 @@ use Illuminate\Support\Carbon;
     'confirmation_code', 'confirmation_code_hash', 'confirmation_attempts',
     'confirmed_by_user_id', 'confirmation_method', 'expected_delivery_at',
     'dispatched_at', 'ready_for_pickup_at', 'confirmed_at',
+    'delivery_proof_path', 'delivery_proof_original_name', 'delivery_proof_mime',
+    'delivery_claimed_at', 'not_received_at', 'not_received_note',
 ])]
 #[Hidden(['confirmation_code', 'confirmation_code_hash'])]
 class OrderFulfilment extends Model
@@ -53,7 +62,21 @@ class OrderFulfilment extends Model
             'dispatched_at' => 'immutable_datetime',
             'ready_for_pickup_at' => 'immutable_datetime',
             'confirmed_at' => 'immutable_datetime',
+            'delivery_claimed_at' => 'immutable_datetime',
+            'not_received_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Get when the order confirms itself if the customer does not say it is missing.
+     */
+    public function autoConfirmsAt(): ?CarbonImmutable
+    {
+        if ($this->delivery_claimed_at === null || $this->not_received_at !== null || $this->confirmed_at !== null) {
+            return null;
+        }
+
+        return $this->delivery_claimed_at->addHours((int) config('marketplace.delivery_proof_hours'));
     }
 
     /** @return BelongsTo<DesignerOrder, $this> */

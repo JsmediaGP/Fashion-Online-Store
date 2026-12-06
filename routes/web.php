@@ -14,6 +14,7 @@ use App\Http\Controllers\CustomerCustomQuoteController;
 use App\Http\Controllers\CustomerDeliveryConfirmationController;
 use App\Http\Controllers\CustomerDeliveryQuoteController;
 use App\Http\Controllers\CustomerFittingAppointmentController;
+use App\Http\Controllers\CustomerMissingDeliveryController;
 use App\Http\Controllers\CustomerOrderCancellationController;
 use App\Http\Controllers\CustomProductionImageController;
 use App\Http\Controllers\CustomRequestAttachmentController;
@@ -24,6 +25,7 @@ use App\Http\Controllers\DeliveryAddressController;
 use App\Http\Controllers\DesignerCustomQuoteController;
 use App\Http\Controllers\DesignerCustomRequestController;
 use App\Http\Controllers\DesignerDeliveryConfirmationController;
+use App\Http\Controllers\DesignerDeliveryProofController;
 use App\Http\Controllers\DesignerDeliveryQuoteController;
 use App\Http\Controllers\DesignerEarningsController;
 use App\Http\Controllers\DesignerFittingAppointmentController;
@@ -149,6 +151,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('account/orders/{order}/designer-orders/{designerOrder}/confirm-delivery', CustomerDeliveryConfirmationController::class)
         ->middleware('throttle:sensitive')
         ->name('account.orders.delivery-confirmation.store');
+    Route::post('account/orders/{order}/designer-orders/{designerOrder}/not-received', CustomerMissingDeliveryController::class)
+        ->middleware('throttle:sensitive')
+        ->name('account.orders.not-received.store');
     Route::post('account/orders/{order}/designer-orders/{designerOrder}/review', DesignerReviewController::class)
         ->middleware('throttle:sensitive')
         ->name('account.orders.reviews.store');
@@ -205,6 +210,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('designer/orders/{designerOrder}/confirm-delivery', DesignerDeliveryConfirmationController::class)
         ->middleware([EnsureUserIsDesigner::class, 'throttle:sensitive'])
         ->name('designer.orders.delivery-confirmation.store');
+    Route::post('designer/orders/{designerOrder}/delivery-proof', DesignerDeliveryProofController::class)
+        ->middleware([EnsureUserIsDesigner::class, 'throttle:sensitive'])
+        ->name('designer.orders.delivery-proof.store');
     Route::patch('designer/orders/{designerOrder}/delivery-quote', DesignerDeliveryQuoteController::class)
         ->middleware([EnsureUserIsDesigner::class, 'throttle:actions'])
         ->name('designer.orders.delivery-quote.update');

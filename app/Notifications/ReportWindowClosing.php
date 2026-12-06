@@ -24,7 +24,9 @@ class ReportWindowClosing extends MarketplaceNotification
 
     protected function message(): string
     {
-        return "You have less than 24 hours to report a problem with {$this->designerOrderReference}. If everything is fine, you do not need to do anything.";
+        $hours = (int) config('marketplace.report_reminder_hours');
+
+        return "You have less than {$hours} hours to report a problem with {$this->designerOrderReference}. If everything is fine, you do not need to do anything.";
     }
 
     protected function path(): string

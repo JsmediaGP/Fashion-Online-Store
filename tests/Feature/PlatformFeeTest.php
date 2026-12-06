@@ -54,7 +54,7 @@ class PlatformFeeTest extends TestCase
         $this->assertSame(50000, app(PlatformFee::class)->shareFor($designerOrder, 1000000));
     }
 
-    public function test_fee_is_refunded_to_the_customer_but_not_charged_to_the_designer(): void
+    public function test_fee_refunded_for_a_designer_fault_is_charged_to_the_designer(): void
     {
         $order = Order::factory()->create(['payment_status' => PaymentStatus::Paid, 'subtotal_minor' => 4500000, 'platform_fee_minor' => 225000, 'total_minor' => 4725000]);
         $designerOrder = DesignerOrder::factory()->for($order)->create(['status' => OrderStatus::Delivered, 'subtotal_minor' => 4500000, 'total_minor' => 4500000]);
@@ -63,7 +63,7 @@ class PlatformFeeTest extends TestCase
         $this->assertSame(4725000, $issue->amountDueMinor());
         $this->actingAs(User::factory()->administrator()->create())->post(route('issues.refund', $issue), ['refund_reference' => 'RF-1'])->assertSessionHasNoErrors();
 
-        $this->assertSame(4500000, $designerOrder->refresh()->payout_deduction_minor);
+        $this->assertSame(4725000, $designerOrder->refresh()->payout_deduction_minor);
         $this->assertSame(PaymentStatus::Refunded, $order->refresh()->payment_status);
     }
 }

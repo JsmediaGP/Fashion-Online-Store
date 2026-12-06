@@ -96,6 +96,22 @@
                                     <p class="mt-2 font-mono text-3xl font-bold tracking-[0.28em] text-asonex-charcoal">{{ $fulfilment->confirmation_code }}</p>
                                     <p class="mt-2 text-xs leading-5 text-black/60">Give this code only after receiving and checking your order. You may also confirm receipt yourself below.</p>
                                 </div>
+                                @if ($fulfilment->not_received_at)
+                                    <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">You told us this order has not arrived. Our team is checking the designer’s delivery proof and will update you. If it arrives, confirm it below.</div>
+                                @elseif ($fulfilment->delivery_claimed_at)
+                                    <div class="mt-4 rounded-2xl border border-asonex-wine/20 bg-white px-4 py-3 text-sm leading-6">
+                                        <p><strong>The designer says this order was delivered</strong> on {{ $fulfilment->delivery_claimed_at->format('D, j M, g:i A') }}. It will be confirmed automatically on <strong>{{ $fulfilment->autoConfirmsAt()->format('D, j M, g:i A') }}</strong>.</p>
+                                        <a href="{{ route('fulfilments.proof', [$fulfilment->id, 'kind' => 'delivery']) }}" class="mt-2 inline-flex items-center gap-2 font-bold text-asonex-emerald"><flux:icon.document-arrow-down class="size-4" /> View delivery proof</a>
+                                        <details class="mt-3"><summary class="cursor-pointer font-semibold text-asonex-wine">I have not received it</summary>
+                                            <form method="POST" action="{{ route('account.orders.not-received.store', [$order->order_number, $designerOrder->reference]) }}" class="mt-3 space-y-3">@csrf
+                                                <label for="not_received_note_{{ $designerOrder->id }}" class="designer-label">What happened?</label>
+                                                <textarea id="not_received_note_{{ $designerOrder->id }}" name="not_received_note" rows="3" minlength="10" maxlength="1000" required class="designer-input" placeholder="For example: no rider came, or the parcel at the park was not mine.">{{ old('not_received_note') }}</textarea>
+                                                @error('not_received_note')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                                                <button type="submit" class="designer-button-outline w-full">Tell Asonex it has not arrived</button>
+                                            </form>
+                                        </details>
+                                    </div>
+                                @endif
                                 <form method="POST" action="{{ route('account.orders.delivery-confirmation.store', [$order->order_number, $designerOrder->reference]) }}" class="mt-4">@csrf<button type="submit" class="w-full designer-button">I have received this order</button></form>
                             @elseif ($fulfilment->confirmed_at)
                                 <p class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700"><flux:icon.check-circle class="size-5" /> Receipt confirmed {{ $fulfilment->confirmed_at->format('d M Y, g:i A') }}</p>
@@ -107,8 +123,10 @@
                             <div>
                                 <h3 class="font-semibold">Is something wrong?</h3>
                                 <p class="mt-1 text-sm leading-6 text-black/60">
-                                    @if ($designerOrder->canReportIssue())
-                                        You can report a problem until {{ $designerOrder->report_window_ends_at->format('D, j M, g:i A') }}.
+                                    @if ($designerOrder->canReportIssue() && $designerOrder->reportWindowIsOpen())
+                                        You can report a problem until {{ $designerOrder->report_window_ends_at->format('D, j M, g:i A') }}. A faulty item can still be reported until {{ $designerOrder->hiddenFaultDeadline()->format('D, j M') }}.
+                                    @elseif ($designerOrder->canReportIssue())
+                                        You can still report a faulty or badly made item until {{ $designerOrder->hiddenFaultDeadline()->format('D, j M, g:i A') }}.
                                     @elseif ($designerOrder->issues->contains(fn ($issue) => $issue->status->isOpen()))
                                         You have an open case for this order.
                                     @else

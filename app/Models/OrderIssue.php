@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property IssueRemedy $remedy
  * @property IssueParty $responsible_party
  * @property IssueStatus $status
+ * @property bool $reported_after_window
  * @property string $description
  * @property string|null $designer_response
  * @property string|null $decision_note
@@ -46,7 +47,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 #[Fillable([
     'reference', 'order_id', 'designer_order_id', 'order_item_id', 'opened_by_user_id',
     'decided_by_user_id', 'refunded_by_user_id', 'alteration_designer_order_id', 'reason',
-    'remedy', 'responsible_party', 'status', 'description', 'designer_response',
+    'remedy', 'responsible_party', 'reported_after_window', 'status', 'description', 'designer_response',
     'decision_note', 'refund_amount_minor', 'platform_fee_refund_minor', 'alteration_fee_minor', 'return_cost_minor',
     'return_provider', 'return_tracking', 'refund_reference', 'due_at', 'decided_at',
     'refunded_at', 'resolved_at',
@@ -62,6 +63,7 @@ class OrderIssue extends Model
             'reason' => IssueReason::class,
             'remedy' => IssueRemedy::class,
             'responsible_party' => IssueParty::class,
+            'reported_after_window' => 'boolean',
             'status' => IssueStatus::class,
             'due_at' => 'immutable_datetime',
             'decided_at' => 'immutable_datetime',
@@ -144,11 +146,12 @@ class OrderIssue extends Model
     }
 
     /**
-     * Get the part of the refund that comes out of the designer's earnings.
+     * Get the part of the refund that comes out of the designer's earnings. When the designer is at fault
+     * this includes the platform fee returned to the customer, so Asonex does not pay for their mistake.
      */
     public function designerCostMinor(): int
     {
-        return ($this->remedy === IssueRemedy::Refund ? (int) $this->refund_amount_minor : 0) + $this->reimbursementMinor();
+        return $this->amountDueMinor();
     }
 
     /**
@@ -156,7 +159,9 @@ class OrderIssue extends Model
      */
     public function amountDueMinor(): int
     {
-        return $this->designerCostMinor() + ($this->remedy === IssueRemedy::Refund ? (int) $this->platform_fee_refund_minor : 0);
+        $refund = $this->remedy === IssueRemedy::Refund ? (int) $this->refund_amount_minor + (int) $this->platform_fee_refund_minor : 0;
+
+        return $refund + $this->reimbursementMinor();
     }
 
     public static function formatMinor(?int $amount): string

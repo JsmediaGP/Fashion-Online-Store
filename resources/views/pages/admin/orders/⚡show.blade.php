@@ -2,15 +2,33 @@
 
 use App\Enums\PaymentStatus;
 use App\Models\Order;
+use App\Services\OrderFulfilmentService;
+use Flux\Flux;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 new #[Title('Order details')] class extends Component {
     public Order $order;
 
+    public string $deliveryOutcome = '';
+
+    public string $deliveryNote = '';
+
     public function mount(Order $order): void
     {
         $this->order = $order;
+    }
+
+    public function resolveDelivery(int $designerOrderId, OrderFulfilmentService $fulfilment): void
+    {
+        $this->validate(
+            ['deliveryOutcome' => ['required', 'in:delivered,redeliver,cancel'], 'deliveryNote' => ['required', 'string', 'min:10', 'max:1000']],
+            attributes: ['deliveryOutcome' => 'decision', 'deliveryNote' => 'note'],
+        );
+
+        $fulfilment->resolveNotReceived($this->order->designerOrders()->findOrFail($designerOrderId), auth()->user(), $this->deliveryOutcome, $this->deliveryNote);
+        $this->reset('deliveryOutcome', 'deliveryNote');
+        Flux::toast(variant: 'success', text: 'Your decision was saved and both sides were told.');
     }
 
     public function details(): Order
@@ -75,6 +93,29 @@ new #[Title('Order details')] class extends Component {
                         @endforeach
                     </dl>
                     @if ($designerOrder->cancellation_reason)<p class="border-t border-asonex-gold/15 px-5 py-4 text-sm text-red-700 sm:px-6 dark:text-red-300">Cancellation reason: {{ $designerOrder->cancellation_reason }}</p>@endif
+                    @if ($designerOrder->status === \App\Enums\OrderStatus::Shipped && $designerOrder->fulfilment?->not_received_at)
+                        @php($proof = $designerOrder->fulfilment)
+                        <div class="space-y-4 border-t border-amber-200 bg-amber-50 px-5 py-5 text-sm sm:px-6 dark:border-amber-900 dark:bg-amber-950/30">
+                            <div>
+                                <h3 class="font-semibold text-amber-900 dark:text-amber-200">The customer says this order has not arrived</h3>
+                                <p class="mt-1 leading-6 text-amber-900 dark:text-amber-200">Reported {{ $proof->not_received_at->format('d M, g:i A') }}: “{{ $proof->not_received_note }}”</p>
+                                <p class="mt-2 flex flex-wrap gap-4">
+                                    @if ($proof->proof_path)<a href="{{ route('fulfilments.proof', $proof->id) }}" class="font-bold text-asonex-emerald dark:text-asonex-gold">Dispatch proof</a>@endif
+                                    @if ($proof->delivery_proof_path)<a href="{{ route('fulfilments.proof', [$proof->id, 'kind' => 'delivery']) }}" class="font-bold text-asonex-emerald dark:text-asonex-gold">Delivery proof</a>@endif
+                                    @if ($proof->tracking_reference || $proof->waybill_number)<span>{{ $proof->provider_name }} {{ $proof->tracking_reference ?? $proof->waybill_number }}</span>@endif
+                                </p>
+                            </div>
+                            <form wire:submit="resolveDelivery({{ $designerOrder->id }})" class="space-y-3">
+                                <flux:radio.group wire:model="deliveryOutcome" label="Decision">
+                                    <flux:radio value="delivered" label="It was delivered: confirm it" />
+                                    <flux:radio value="redeliver" label="Not delivered yet: the designer must deliver it" />
+                                    <flux:radio value="cancel" label="Not delivered: cancel and refund in full (designer pays)" />
+                                </flux:radio.group>
+                                <flux:textarea wire:model="deliveryNote" label="Note for the customer and designer" rows="3" />
+                                <flux:button type="submit" variant="primary">Save decision</flux:button>
+                            </form>
+                        </div>
+                    @endif
                 </section>
             @endforeach
 

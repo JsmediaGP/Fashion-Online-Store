@@ -36,6 +36,7 @@ class OrderIssueService
         private ReportWindowService $reportWindows,
         private AuditLogger $audit,
         private PlatformFee $platformFee,
+        private DesignerFinanceService $finance,
     ) {}
 
     /**
@@ -54,6 +55,12 @@ class OrderIssueService
 
             if (! $lockedOrder->canReportIssue()) {
                 throw ValidationException::withMessages(['reason' => 'A problem can no longer be reported for this order.']);
+            }
+
+            $isLateReport = ! $lockedOrder->reportWindowIsOpen();
+
+            if ($isLateReport && ! $reason->canBeReportedLate()) {
+                throw ValidationException::withMessages(['reason' => 'The time to report this kind of problem has ended. Only a faulty or badly made item can still be reported, until '.$lockedOrder->hiddenFaultDeadline()?->format('D, j M, g:i A').'.']);
             }
 
             if (! in_array($remedy, $reason->remedies($lockedOrder->isCustomWork()), true)) {
@@ -85,6 +92,7 @@ class OrderIssueService
                 'reason' => $reason,
                 'remedy' => $remedy,
                 'responsible_party' => $reason->responsibleParty(),
+                'reported_after_window' => $isLateReport,
                 'status' => IssueStatus::AwaitingDesigner,
                 'description' => trim($data['description']),
                 'due_at' => $this->dueAt(IssueStatus::AwaitingDesigner),
@@ -97,12 +105,16 @@ class OrderIssueService
             }
 
             $this->reportWindows->refreshPayout($lockedOrder);
-            $this->audit->record($customer, 'order_issue.opened', $issue, ['reason' => $reason->value, 'remedy' => $remedy->value]);
+            $this->audit->record($customer, 'order_issue.opened', $issue, ['reason' => $reason->value, 'remedy' => $remedy->value, 'reported_after_window' => $isLateReport]);
 
             return $issue;
         }));
 
         $this->notifyDesigner($issue, 'A customer reported a problem', "{$issue->reason->label()} was reported on {$designerOrder->reference}. Respond within ".$this->deadlineDays(IssueStatus::AwaitingDesigner).' days.');
+
+        if ($issue->reported_after_window) {
+            $this->notifyStaff($issue);
+        }
 
         return $issue;
     }
@@ -319,6 +331,11 @@ class OrderIssueService
 
             $designerOrder = DesignerOrder::query()->findOrFail($issue->designer_order_id);
             $designerOrder->update(['payout_deduction_minor' => (int) $designerOrder->payout_deduction_minor + $issue->designerCostMinor()]);
+
+            if ($designerOrder->settled_at !== null) {
+                $this->finance->recoverAfterSettlement($designerOrder, $issue->designerCostMinor(), "issue:{$issue->id}", "Refund for case {$issue->reference} on {$designerOrder->reference}");
+            }
+
             $this->finish($issue, IssueStatus::Resolved);
             Order::query()->lockForUpdate()->findOrFail($issue->order_id)->refreshRefundStatus();
             $this->audit->record($administrator, 'order_issue.refunded', $issue, [

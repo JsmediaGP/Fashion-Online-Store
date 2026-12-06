@@ -45,7 +45,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $processing_at
  * @property Carbon|null $shipped_at
  * @property Carbon|null $ready_for_pickup_at
- * @property Carbon|null $delivered_at
+ * @property CarbonImmutable|null $delivered_at
  * @property Carbon|null $cancelled_at
  */
 #[Fillable([
@@ -146,10 +146,26 @@ class DesignerOrder extends Model
         return $this->customRequest()->exists() || $this->alterationIssue()->exists();
     }
 
+    /**
+     * Determine whether any problem may still be reported, not only a faulty item.
+     */
+    public function reportWindowIsOpen(): bool
+    {
+        return (bool) $this->report_window_ends_at?->isFuture();
+    }
+
+    /**
+     * Get the last moment a faulty item may be reported, after the normal report period.
+     */
+    public function hiddenFaultDeadline(): ?CarbonImmutable
+    {
+        return $this->delivered_at?->addDays((int) config('marketplace.hidden_fault_days'));
+    }
+
     public function canReportIssue(): bool
     {
         return $this->status === OrderStatus::Delivered
-            && $this->report_window_ends_at?->isFuture()
+            && ($this->reportWindowIsOpen() || (bool) $this->hiddenFaultDeadline()?->isFuture())
             && $this->order->payment_status === PaymentStatus::Paid
             && ! $this->issues()->open()->exists();
     }

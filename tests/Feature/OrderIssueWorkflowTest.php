@@ -120,14 +120,35 @@ class OrderIssueWorkflowTest extends TestCase
             ->assertSessionHasErrors(['photos' => 'Add at least one photo showing the problem.']);
     }
 
-    public function test_report_is_refused_after_the_period_or_while_another_case_is_open(): void
+    public function test_report_is_refused_while_another_case_is_open(): void
     {
         [$customer, , $designerOrder] = $this->deliveredOrder();
         $this->report($customer, $designerOrder);
+
         $this->actingAs($customer)->post(route('account.issues.store', $designerOrder->reference), $this->reportData())->assertSessionHasErrors('reason');
 
+        $this->assertDatabaseCount('order_issues', 1);
+    }
+
+    public function test_after_the_period_only_a_hidden_fault_can_be_reported_until_its_deadline(): void
+    {
+        [$customer, , $designerOrder] = $this->deliveredOrder();
+        $staff = User::factory()->create(['role' => UserRole::Staff]);
+        Notification::fake();
+        $this->travel(25)->hours();
+        $this->artisan('orders:process-issues')->assertSuccessful();
+
+        $this->actingAs($customer)
+            ->post(route('account.issues.store', $designerOrder->reference), $this->reportData(['reason' => 'not_as_described']))
+            ->assertSessionHasErrors('reason');
+
+        $issue = $this->report($customer, $designerOrder);
+        $this->assertTrue($issue->reported_after_window);
+        $this->assertSame(IssueStatus::AwaitingDesigner, $issue->status);
+        Notification::assertSentTo($staff, OrderIssueUpdated::class);
+
         [$lateCustomer, , $lateOrder] = $this->deliveredOrder();
-        $this->travel(49)->hours();
+        $this->travel(7)->days();
         $this->actingAs($lateCustomer)->post(route('account.issues.store', $lateOrder->reference), $this->reportData())->assertSessionHasErrors('reason');
 
         $this->assertDatabaseCount('order_issues', 1);

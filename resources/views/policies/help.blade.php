@@ -14,7 +14,7 @@
             ['Why can I not send a request to a designer?', 'They may be away, fully booked or not taking orders. Their page shows the reason.'],
         ],
         'Problems and refunds' => [
-            ['My item is wrong or faulty. What do I do?', "Open the order and choose Report a problem within {$reportDays['ready_to_wear']} days for ready-to-wear or {$reportDays['custom']} days for custom orders. Add photos."],
+            ['My item is wrong or faulty. What do I do?', "Open the order and choose Report a problem within {$reportHours['ready_to_wear']} hours of delivery for ready-to-wear or {$reportHours['custom']} hours for custom orders. Add photos. A fault that only shows when you wear the item can still be reported for up to {$hiddenFaultDays} days."],
             ['How do I cancel?', 'Open the order and choose Request cancellation. The page shows whether a refund is due.'],
             ['When will I get my refund?', 'Refunds return to the payment method you used. Your bank may need several working days.'],
         ],

@@ -9,6 +9,7 @@ enum LedgerEntryType: string
     case OrderSettled = 'order_settled';
     case PayoutReserved = 'payout_reserved';
     case PayoutReturned = 'payout_returned';
+    case RefundRecovered = 'refund_recovered';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum LedgerEntryType: string
             self::OrderSettled => 'Order settled',
             self::PayoutReserved => 'Payout',
             self::PayoutReturned => 'Payout returned',
+            self::RefundRecovered => 'Refund recovered',
         };
     }
 }

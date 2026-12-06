@@ -10,6 +10,11 @@ use App\Enums\CancellationRequestStatus;
 use App\Enums\CustomRequestStatus;
 use App\Enums\FabricSource;
 use App\Enums\FulfilmentMethod;
+use App\Enums\IssueParty;
+use App\Enums\IssueReason;
+use App\Enums\IssueRemedy;
+use App\Enums\IssueStatus;
+use App\Enums\LedgerEntryType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PayoutAccountStatus;
@@ -24,6 +29,7 @@ use App\Models\DesignerPayout;
 use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\OrderCancellationRequest;
+use App\Models\OrderIssue;
 use App\Models\User;
 use App\Notifications\CustomRequestUpdated;
 use App\Notifications\DesignerPayoutUpdated;
@@ -31,6 +37,7 @@ use App\Services\AccountNameMatcher;
 use App\Services\DesignerFinanceService;
 use App\Services\DesignerOrderWorkflow;
 use App\Services\OrderCancellationService;
+use App\Services\PlatformFee;
 use App\Services\ReportWindowService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
@@ -156,23 +163,59 @@ class DesignerFinanceTest extends TestCase
         $this->assertLedgerIsConsistent($profile);
     }
 
-    public function test_designer_who_cancels_owes_the_upfront_payment_and_it_is_recovered_later(): void
+    public function test_designer_who_cancels_owes_the_upfront_payment_and_platform_fee_and_it_is_recovered_later(): void
     {
         $profile = $this->verifiedDesigner();
         $designerOrder = $this->customOrder($profile, 10000000);
+        $fee = $designerOrder->order->platform_fee_minor;
         $this->startWork($designerOrder);
         $this->finance()->approve($designerOrder->payouts()->sole(), $this->admin());
 
         app(OrderCancellationService::class)->cancelByDesigner($designerOrder, $profile->user, 'I can no longer complete this outfit.');
-        $this->assertSame(-2000000, $this->balance($profile));
+        $this->assertSame(-2000000 - $fee, $this->balance($profile));
         $this->assertStringContainsString('owe Asonex', $this->finance()->advanceFor($this->customOrder($profile, 5000000))['reason']);
 
         $next = $this->paidOrder($profile, OrderStatus::Delivered, 3000000);
         $this->deliverAndClose($next);
 
-        $this->assertSame(1000000, $next->payouts()->sole()->amount_minor);
-        $this->assertSame(2000000, $next->refresh()->recoveredMinor());
+        $this->assertSame(1000000 - $fee, $next->payouts()->sole()->amount_minor);
+        $this->assertSame(2000000 + $fee, $next->refresh()->recoveredMinor());
         $this->assertSame(0, $next->remainingMinor());
+        $this->assertSame(0, $this->balance($profile));
+        $this->assertLedgerIsConsistent($profile);
+    }
+
+    public function test_refund_after_the_designer_was_paid_is_recovered_from_later_earnings(): void
+    {
+        $profile = $this->verifiedDesigner();
+        $designerOrder = $this->paidOrder($profile, OrderStatus::Delivered, 4500000);
+        $this->deliverAndClose($designerOrder);
+        $this->finance()->approve($designerOrder->payouts()->sole(), $this->admin());
+
+        $this->refundHiddenFault($designerOrder, 1000000);
+
+        $this->assertSame(-1050000, $this->balance($profile));
+        $this->assertDatabaseHas('designer_ledger_entries', ['designer_order_id' => $designerOrder->id, 'type' => LedgerEntryType::RefundRecovered->value, 'amount_minor' => -1050000]);
+
+        $next = $this->paidOrder($profile, OrderStatus::Delivered, 3000000);
+        $this->deliverAndClose($next);
+
+        $this->assertSame(1950000, $next->payouts()->sole()->amount_minor);
+        $this->assertSame(0, $this->balance($profile));
+        $this->assertLedgerIsConsistent($profile);
+    }
+
+    public function test_refund_before_the_payout_is_sent_reduces_that_payout(): void
+    {
+        $profile = $this->verifiedDesigner();
+        $designerOrder = $this->paidOrder($profile, OrderStatus::Delivered, 4500000);
+        $this->deliverAndClose($designerOrder);
+        $original = $designerOrder->payouts()->sole();
+
+        $this->refundHiddenFault($designerOrder, 1000000);
+
+        $this->assertSame(TransferStatus::Rejected, $original->refresh()->status);
+        $this->assertSame(3450000, $designerOrder->payouts()->where('status', TransferStatus::PendingApproval)->sole()->amount_minor);
         $this->assertSame(0, $this->balance($profile));
         $this->assertLedgerIsConsistent($profile);
     }
@@ -186,7 +229,7 @@ class DesignerFinanceTest extends TestCase
         app(OrderCancellationService::class)->cancelByDesigner($designerOrder, $profile->user, 'I can no longer complete this outfit.');
 
         $this->assertSame(TransferStatus::Rejected, $designerOrder->payouts()->sole()->status);
-        $this->assertSame(0, $this->balance($profile));
+        $this->assertSame(-$designerOrder->order->platform_fee_minor, $this->balance($profile));
         $this->assertLedgerIsConsistent($profile);
     }
 
@@ -553,6 +596,22 @@ class DesignerFinanceTest extends TestCase
             $running += $entry->amount_minor;
             $this->assertSame($running, $entry->balance_after_minor);
         }
+    }
+
+    private function refundHiddenFault(DesignerOrder $designerOrder, int $amount): void
+    {
+        $issue = OrderIssue::factory()->for($designerOrder)->for($designerOrder->order)->create([
+            'status' => IssueStatus::RefundPending,
+            'reason' => IssueReason::Faulty,
+            'remedy' => IssueRemedy::Refund,
+            'responsible_party' => IssueParty::Designer,
+            'reported_after_window' => true,
+            'refund_amount_minor' => $amount,
+            'platform_fee_refund_minor' => app(PlatformFee::class)->shareFor($designerOrder, $amount),
+        ]);
+
+        $this->actingAs($this->admin())->post(route('issues.refund', $issue), ['refund_reference' => 'RF-LATE'])->assertSessionHasNoErrors();
+        $designerOrder->refresh();
     }
 
     private function verifiedDesigner(string $accountNumber = '0123456789', string $brand = 'Ayo Stitches'): DesignerProfile

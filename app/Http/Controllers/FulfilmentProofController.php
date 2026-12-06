@@ -24,14 +24,15 @@ class FulfilmentProofController extends Controller
             UserRole::Staff, UserRole::Administrator => true,
         };
 
-        abort_unless($canAccess && filled($record->proof_path), 404);
+        [$path, $name] = $request->query('kind') === 'delivery'
+            ? [$record->delivery_proof_path, $record->delivery_proof_original_name ?: 'delivery-proof']
+            : [$record->proof_path, $record->proof_original_name ?: 'dispatch-proof'];
+
+        abort_unless($canAccess && filled($path), 404);
 
         $disk = Storage::disk('local');
-        abort_unless($disk->exists((string) $record->proof_path), 404);
+        abort_unless($disk->exists((string) $path), 404);
 
-        return $disk->download(
-            (string) $record->proof_path,
-            $record->proof_original_name ?: 'dispatch-proof',
-        );
+        return $disk->download((string) $path, $name);
     }
 }

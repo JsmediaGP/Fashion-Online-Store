@@ -57,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::define('review-designer-applications', fn (User $user): bool => $user->canReviewDesignerApplications());
         Gate::define('moderate-products', fn (User $user): bool => $user->canReviewDesignerApplications());
+        Gate::define('resolve-delivery-disputes', fn (User $user): bool => $user->canReviewDesignerApplications());
 
         foreach (['manage-users', 'view-payments', 'record-refunds', 'view-audit-log', 'manage-payouts'] as $ability) {
             Gate::define($ability, fn (User $user): bool => $user->role === UserRole::Administrator);

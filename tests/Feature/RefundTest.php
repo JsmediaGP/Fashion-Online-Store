@@ -51,7 +51,7 @@ class RefundTest extends TestCase
         $this->actingAs($this->admin())->post(route('admin.issues.refund', $issue))->assertSessionHas('status', '₦47,250.00 was refunded. Send the remaining ₦2,500.00 by bank transfer.');
 
         $this->assertSame(IssueStatus::Resolved, $issue->refresh()->status);
-        $this->assertSame(4750000, $issue->designerOrder->payout_deduction_minor);
+        $this->assertSame(4975000, $issue->designerOrder->payout_deduction_minor);
     }
 
     public function test_a_case_is_never_refunded_twice(): void

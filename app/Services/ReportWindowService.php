@@ -17,10 +17,10 @@ class ReportWindowService
      */
     public function start(DesignerOrder $designerOrder): void
     {
-        $days = (int) config($designerOrder->isCustomWork() ? 'marketplace.report_days.custom' : 'marketplace.report_days.ready_to_wear');
+        $hours = (int) config($designerOrder->isCustomWork() ? 'marketplace.report_hours.custom' : 'marketplace.report_hours.ready_to_wear');
 
         $designerOrder->update([
-            'report_window_ends_at' => ($designerOrder->delivered_at ?? now())->addDays($days),
+            'report_window_ends_at' => ($designerOrder->delivered_at ?? now())->addHours($hours),
             'payout_status' => PayoutStatus::Holding,
         ]);
     }
@@ -54,7 +54,7 @@ class ReportWindowService
             ->with('order.user')
             ->where('payout_status', PayoutStatus::Holding)
             ->whereNull('report_reminder_sent_at')
-            ->whereBetween('report_window_ends_at', [now(), now()->addDay()])
+            ->whereBetween('report_window_ends_at', [now(), now()->addHours((int) config('marketplace.report_reminder_hours'))])
             ->chunkById(100, function ($orders) use (&$sent): void {
                 foreach ($orders as $designerOrder) {
                     $designerOrder->update(['report_reminder_sent_at' => now()]);

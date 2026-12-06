@@ -164,6 +164,39 @@ class DesignerFinanceService
     }
 
     /**
+     * Recover a refund made after an order was settled. Unsent payouts for the order are recalculated,
+     * and anything already paid is taken from the designer's next earnings.
+     */
+    public function recoverAfterSettlement(DesignerOrder $designerOrder, int $amountMinor, string $key, string $description): void
+    {
+        if ($amountMinor <= 0) {
+            return;
+        }
+
+        DB::transaction(function () use ($designerOrder, $amountMinor, $key, $description): void {
+            $profile = $this->lockProfile($designerOrder);
+            $lockedOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($designerOrder->id);
+
+            if (DesignerLedgerEntry::query()->where('entry_key', "recovery:{$key}")->exists()) {
+                return;
+            }
+
+            $lockedOrder->payouts()
+                ->where('kind', PayoutKind::Final)
+                ->where('status', TransferStatus::PendingApproval)
+                ->get()
+                ->each(fn (DesignerPayout $payout) => $this->returnPayout($profile, $payout, TransferStatus::Rejected, 'Recalculated after a refund on this order.'));
+
+            $this->record($profile, "recovery:{$key}", LedgerEntryType::RefundRecovered, -$amountMinor, $description, $lockedOrder);
+            $lockedOrder->update([
+                'settlement_minor' => (int) $lockedOrder->settlement_minor - $amountMinor,
+                'final_payable_minor' => max(0, (int) $lockedOrder->final_payable_minor - $amountMinor),
+            ]);
+            $this->queueFinalPayout($profile, $lockedOrder);
+        });
+    }
+
+    /**
      * Create payouts for settled orders that could not be queued earlier.
      */
     public function queueUnpaid(DesignerProfile $profile): int

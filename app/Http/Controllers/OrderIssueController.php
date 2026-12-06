@@ -45,10 +45,12 @@ class OrderIssueController extends Controller
         $order = $this->customerDesignerOrder($request, $designerOrder);
         abort_unless($order->canReportIssue(), 404);
         $isCustomWork = $order->isCustomWork();
+        $isLateReport = ! $order->reportWindowIsOpen();
 
         return view('issues.create', [
             'designerOrder' => $order,
-            'options' => collect(IssueReason::availableFor($isCustomWork))->map(fn (IssueReason $reason): array => [
+            'isLateReport' => $isLateReport,
+            'options' => collect(IssueReason::availableFor($isCustomWork, $isLateReport))->map(fn (IssueReason $reason): array => [
                 'value' => $reason->value,
                 'label' => $reason->label(),
                 'explanation' => $reason->explanation(),

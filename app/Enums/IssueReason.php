@@ -58,9 +58,19 @@ enum IssueReason: string
         };
     }
 
-    /** @return list<self> */
-    public static function availableFor(bool $isCustomWork): array
+    /**
+     * Determine whether this problem may be reported after the normal report period, because it may
+     * only show once the item is worn.
+     */
+    public function canBeReportedLate(): bool
     {
-        return array_values(array_filter(self::cases(), fn (self $reason): bool => $reason->remedies($isCustomWork) !== []));
+        return $this === self::Faulty;
+    }
+
+    /** @return list<self> */
+    public static function availableFor(bool $isCustomWork, bool $isLateReport = false): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $reason): bool => $reason->remedies($isCustomWork) !== []
+            && (! $isLateReport || $reason->canBeReportedLate())));
     }
 }

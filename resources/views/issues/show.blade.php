@@ -18,6 +18,7 @@
                     <p class="designer-eyebrow">{{ $issue->reference }}</p>
                     <h1 class="designer-page-title break-words !text-2xl sm:!text-3xl">{{ $issue->reason->label() }}</h1>
                     <p class="designer-page-copy">{{ $issue->item?->product_name ?? 'Whole order' }} · {{ $issue->designerOrder->designer_brand_name }} · {{ $issue->designerOrder->reference }}</p>
+                    @if ($issue->reported_after_window)<p class="mt-2 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">Reported after the usual period: hidden fault</p>@endif
                 </div>
                 <span class="designer-pill w-fit shrink-0">{{ $status->label() }}</span>
             </div>

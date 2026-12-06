@@ -102,18 +102,55 @@ class OrderCancellationService
 
             $this->ensureNoOpenRequest($lockedDesignerOrder);
             $record = $this->createRequest($lockedDesignerOrder, $designer, CancellationRequester::Designer, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, $reason, $lockedDesignerOrder->total_minor);
+            $feeRefund = $this->platformFee->shareFor($lockedDesignerOrder);
             $record->update([
-                'platform_fee_refund_minor' => $this->platformFee->shareFor($lockedDesignerOrder),
+                'platform_fee_refund_minor' => $feeRefund,
                 'reviewed_by_user_id' => $designer->id,
                 'reviewed_at' => now(),
             ]);
             $this->cancelDesignerOrder($lockedDesignerOrder, $reason);
-            $this->settleCancelled($lockedDesignerOrder, $lockedDesignerOrder->total_minor);
+            $this->settleCancelled($lockedDesignerOrder, $lockedDesignerOrder->total_minor + $feeRefund);
 
             return $record->refresh();
         });
 
         $this->notifyNewRequest($cancellationRequest);
+
+        return $cancellationRequest;
+    }
+
+    /**
+     * Cancel a shipped order that Asonex found was never delivered. The customer gets everything back,
+     * and the designer owes what they were paid plus the platform fee.
+     */
+    public function cancelUndelivered(DesignerOrder $designerOrder, User $staff, string $reason): OrderCancellationRequest
+    {
+        Gate::forUser($staff)->authorize('resolve-delivery-disputes');
+
+        $cancellationRequest = DB::transaction(function () use ($designerOrder, $staff, $reason): OrderCancellationRequest {
+            $lockedDesignerOrder = DesignerOrder::query()->lockForUpdate()->findOrFail($designerOrder->id);
+            $order = Order::query()->lockForUpdate()->findOrFail($lockedDesignerOrder->order_id);
+
+            if ($order->payment_status !== PaymentStatus::Paid || $lockedDesignerOrder->status !== OrderStatus::Shipped) {
+                throw ValidationException::withMessages(['delivery' => 'Only a paid order that is still on its way can be cancelled as undelivered.']);
+            }
+
+            $this->ensureNoOpenRequest($lockedDesignerOrder);
+            $record = $this->createRequest($lockedDesignerOrder, $staff, CancellationRequester::Administrator, CancellationRequestStatus::RefundPending, CancellationEligibility::FullRefund, $reason, $lockedDesignerOrder->total_minor);
+            $feeRefund = $this->platformFee->shareFor($lockedDesignerOrder);
+            $record->update([
+                'platform_fee_refund_minor' => $feeRefund,
+                'reviewed_by_user_id' => $staff->id,
+                'reviewed_at' => now(),
+            ]);
+            $this->cancelDesignerOrder($lockedDesignerOrder, $reason, returnStock: false);
+            $this->settleCancelled($lockedDesignerOrder, $lockedDesignerOrder->total_minor + $feeRefund);
+            $this->audit->record($staff, 'cancellation.undelivered', $record, ['designer_order' => $lockedDesignerOrder->reference, 'refund_amount_minor' => $record->refund_amount_minor]);
+
+            return $record->refresh();
+        });
+
+        $this->notifyAdministrators($cancellationRequest->load('order.user', 'designerOrder.designerProfile.user'));
 
         return $cancellationRequest;
     }
@@ -333,9 +370,12 @@ class OrderCancellationService
         return $record;
     }
 
-    private function cancelDesignerOrder(DesignerOrder $designerOrder, string $reason): void
+    private function cancelDesignerOrder(DesignerOrder $designerOrder, string $reason, bool $returnStock = true): void
     {
-        $this->returnStock($designerOrder);
+        if ($returnStock) {
+            $this->returnStock($designerOrder);
+        }
+
         $designerOrder->update([
             'status' => OrderStatus::Cancelled,
             'cancellation_reason' => trim($reason),
@@ -355,6 +395,10 @@ class OrderCancellationService
 
     /**
      * Close a paid order in the designer's account, keeping only what was not refunded.
+     */
+    /**
+     * Close the designer's account for a cancelled order. The amount may include the platform fee
+     * returned to the customer when the designer cancelled, which the designer then owes.
      */
     private function settleCancelled(DesignerOrder $designerOrder, int $refundAmount): void
     {

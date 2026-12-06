@@ -25,16 +25,23 @@ return [
     | Problem Reports
     |--------------------------------------------------------------------------
     |
-    | Customers may report a problem for this many days after delivery. Designer
-    | payout is held until the period ends. The case deadlines limit how long
-    | each party may take before the case moves on by itself.
+    | Customers may report a problem for this many hours after delivery is
+    | confirmed, and are reminded shortly before the period ends. Designer
+    | payout is held until it ends. A faulty item may still be reported for a
+    | few days after that; any refund is then recovered from the designer.
+    | The case deadlines limit how long each party may take before the case
+    | moves on by itself.
     |
     */
 
-    'report_days' => [
-        'ready_to_wear' => (int) env('MARKETPLACE_REPORT_DAYS', 2),
-        'custom' => (int) env('MARKETPLACE_CUSTOM_REPORT_DAYS', 3),
+    'report_hours' => [
+        'ready_to_wear' => (int) env('MARKETPLACE_REPORT_HOURS', 24),
+        'custom' => (int) env('MARKETPLACE_CUSTOM_REPORT_HOURS', 48),
     ],
+
+    'report_reminder_hours' => (int) env('MARKETPLACE_REPORT_REMINDER_HOURS', 6),
+
+    'hidden_fault_days' => (int) env('MARKETPLACE_HIDDEN_FAULT_DAYS', 7),
 
     'issue_deadline_days' => [
         'awaiting_designer' => 2,
@@ -44,6 +51,19 @@ return [
         'alteration_returned' => 3,
         'awaiting_fee_acceptance' => 3,
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Delivery Proof
+    |--------------------------------------------------------------------------
+    |
+    | When a designer uploads proof of delivery, the order is confirmed by
+    | itself after this many hours unless the customer says it has not
+    | arrived. Asonex then decides.
+    |
+    */
+
+    'delivery_proof_hours' => (int) env('MARKETPLACE_DELIVERY_PROOF_HOURS', 72),
 
     /*
     |--------------------------------------------------------------------------

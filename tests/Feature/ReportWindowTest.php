@@ -39,13 +39,13 @@ class ReportWindowTest extends TestCase
         app(OrderFulfilmentService::class)->confirmByCustomer($designerOrder, $customer);
 
         $designerOrder->refresh();
-        $this->assertSame('2026-12-03 10:00:00', $designerOrder->report_window_ends_at->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-12-02 10:00:00', $designerOrder->report_window_ends_at->format('Y-m-d H:i:s'));
         $this->assertSame(PayoutStatus::Holding, $designerOrder->payout_status);
     }
 
-    #[TestWith([false, '2026-12-03 10:00:00'])]
-    #[TestWith([true, '2026-12-04 10:00:00'])]
-    public function test_custom_orders_have_one_more_day(bool $custom, string $endsAt): void
+    #[TestWith([false, '2026-12-02 10:00:00'])]
+    #[TestWith([true, '2026-12-03 10:00:00'])]
+    public function test_ready_to_wear_has_24_hours_and_custom_orders_have_48(bool $custom, string $endsAt): void
     {
         $this->travelTo('2026-12-01 10:00:00');
 
@@ -54,12 +54,12 @@ class ReportWindowTest extends TestCase
         $this->assertSame($endsAt, $designerOrder->report_window_ends_at->format('Y-m-d H:i:s'));
     }
 
-    public function test_customer_is_reminded_once_the_day_before_the_period_ends(): void
+    public function test_customer_is_reminded_once_in_the_last_six_hours(): void
     {
         [$customer] = $this->deliveredOrder();
         Notification::fake();
 
-        $this->travel(23)->hours();
+        $this->travel(17)->hours();
         $this->artisan('orders:process-issues')->assertSuccessful();
         Notification::assertNothingSent();
 
@@ -74,7 +74,7 @@ class ReportWindowTest extends TestCase
     {
         [$customer, , $designerOrder] = $this->deliveredOrder();
 
-        $this->travel(47)->hours();
+        $this->travel(23)->hours();
         $this->artisan('orders:process-issues')->assertSuccessful();
         $this->assertSame(PayoutStatus::Holding, $designerOrder->refresh()->payout_status);
 
@@ -84,6 +84,9 @@ class ReportWindowTest extends TestCase
         $this->assertSame(PayoutStatus::Eligible, $designerOrder->refresh()->payout_status);
         $this->assertNotNull($designerOrder->payout_eligible_at);
         $this->assertSame(4850000, $designerOrder->payoutAmountMinor());
+        $this->actingAs($customer)->get(route('account.issues.create', $designerOrder->reference))->assertOk()->assertSee('you can now only report a faulty or badly made item');
+
+        $this->travel(6)->days();
         $this->actingAs($customer)->get(route('account.issues.create', $designerOrder->reference))->assertNotFound();
     }
 

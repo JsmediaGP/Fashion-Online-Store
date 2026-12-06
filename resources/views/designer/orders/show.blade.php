@@ -143,7 +143,7 @@
                             <div><label for="dispatch_note" class="designer-label">Customer update <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional)</span></label><textarea id="dispatch_note" name="fulfilment_note" rows="3" class="mt-2 designer-input">{{ old('fulfilment_note') }}</textarea></div>
                             <button type="submit" class="designer-button w-full">Record dispatch and notify customer</button>
                         </form>
-                        <details class="mt-5 border-t border-asonex-gold/15 pt-5"><summary class="cursor-pointer text-sm font-semibold text-red-600 dark:text-red-400">Cancel this order</summary><form method="POST" action="{{ route('designer.orders.status.update', $designerOrder->reference) }}" class="mt-4 space-y-3">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><textarea name="cancellation_reason" rows="3" required class="designer-input" placeholder="Explain the cancellation to the customer."></textarea><p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">Cancelling a paid order creates a full-refund obligation for operations to complete.</p><button type="submit" class="designer-button-danger w-full">Cancel and request refund</button></form></details>
+                        <details class="mt-5 border-t border-asonex-gold/15 pt-5"><summary class="cursor-pointer text-sm font-semibold text-red-600 dark:text-red-400">Cancel this order</summary><form method="POST" action="{{ route('designer.orders.status.update', $designerOrder->reference) }}" class="mt-4 space-y-3">@csrf @method('PATCH')<input type="hidden" name="status" value="cancelled"><textarea name="cancellation_reason" rows="3" required class="designer-input" placeholder="Explain the cancellation to the customer."></textarea><p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">Cancelling a paid order gives the customer a full refund, including their platform fee. That fee is taken from your future earnings.</p><button type="submit" class="designer-button-danger w-full">Cancel and request refund</button></form></details>
                     @elseif (in_array($designerOrder->status, [\App\Enums\OrderStatus::Shipped, \App\Enums\OrderStatus::ReadyForPickup], true))
                         @if ($designerOrder->fulfilment)
                             <div class="mt-5 space-y-3 rounded-xl bg-zinc-50 p-4 text-sm dark:bg-zinc-800">
@@ -151,7 +151,24 @@
                                 @if($designerOrder->fulfilment->tracking_reference)<p><span class="text-zinc-500 dark:text-zinc-400">Tracking:</span> <strong>{{ $designerOrder->fulfilment->tracking_reference }}</strong></p>@endif
                                 @if($designerOrder->fulfilment->waybill_number)<p><span class="text-zinc-500 dark:text-zinc-400">Waybill:</span> <strong>{{ $designerOrder->fulfilment->waybill_number }}</strong></p>@endif
                                 @if($designerOrder->fulfilment->proof_path)<a href="{{ route('fulfilments.proof', $designerOrder->fulfilment->id) }}" class="inline-flex font-bold text-asonex-emerald dark:text-asonex-gold">Download dispatch proof</a>@endif
+                                @if($designerOrder->fulfilment->delivery_proof_path)<a href="{{ route('fulfilments.proof', [$designerOrder->fulfilment->id, 'kind' => 'delivery']) }}" class="ml-4 inline-flex font-bold text-asonex-emerald dark:text-asonex-gold">Download delivery proof</a>@endif
                             </div>
+                        @endif
+                        @php($deliveryProof = $designerOrder->fulfilment)
+                        @if ($designerOrder->status === \App\Enums\OrderStatus::Shipped && $deliveryProof)
+                            @if ($deliveryProof->not_received_at)
+                                <div class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"><strong class="block">The customer says this order has not arrived.</strong>“{{ $deliveryProof->not_received_note }}” Asonex is checking your delivery proof and will decide. Have your courier or rider details ready.</div>
+                            @elseif ($deliveryProof->delivery_claimed_at)
+                                <div class="mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">You marked this order as delivered. It is confirmed automatically on <strong>{{ $deliveryProof->autoConfirmsAt()->format('D, j M, g:i A') }}</strong> unless the customer says it has not arrived.</div>
+                            @else
+                                <form method="POST" action="{{ route('designer.orders.delivery-proof.store', $designerOrder->reference) }}" enctype="multipart/form-data" class="mt-5 space-y-3 rounded-xl border border-asonex-gold/25 p-4">@csrf
+                                    <p class="text-sm font-semibold text-asonex-charcoal dark:text-white">Delivered, but no handover code?</p>
+                                    <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">Upload proof, such as a photo of the customer with the parcel, the rider’s delivery note or the motor-park receipt. The customer then has {{ config('marketplace.delivery_proof_hours') }} hours to say it has not arrived; otherwise the order is confirmed.</p>
+                                    <input type="file" name="delivery_proof" accept=".jpg,.jpeg,.png,.webp,.pdf" required class="designer-input">
+                                    @error('delivery_proof')<p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
+                                    <button type="submit" class="designer-button-outline w-full">Mark as delivered with proof</button>
+                                </form>
+                            @endif
                         @endif
                         <div class="mt-5 rounded-xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">At handover, ask the customer for the private six-digit code shown in their account. Do not ask for it before they receive the order.</div>
                         <form method="POST" action="{{ route('designer.orders.delivery-confirmation.store', $designerOrder->reference) }}" class="mt-5 space-y-4">@csrf<div><label for="confirmation_code" class="designer-label">Customer handover code</label><input id="confirmation_code" name="confirmation_code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required class="mt-2 designer-input font-mono text-xl tracking-[0.25em]" />@error('confirmation_code')<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror</div><button type="submit" class="designer-button w-full">Confirm handover</button></form>
@@ -216,7 +233,7 @@
                                     <label for="cancellation_reason" class="designer-label">Reason for cancellation</label>
                                     <textarea id="cancellation_reason" name="cancellation_reason" rows="3" required class="designer-input">{{ old('cancellation_reason') }}</textarea>
                                     @error('cancellation_reason')<p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>@enderror
-                                    <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">Cancelling a paid order creates a full-refund obligation for operations to complete.</p>
+                                    <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">Cancelling a paid order gives the customer a full refund, including their platform fee. That fee is taken from your future earnings.</p>
                                     <button type="submit" class="designer-button-danger w-full">Cancel and request refund</button>
                                 </form>
                             </details>

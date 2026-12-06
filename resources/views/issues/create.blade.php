@@ -3,8 +3,10 @@
         <header class="designer-page-header">
             <a href="{{ route('account.orders.show', $designerOrder->order->order_number) }}" class="designer-back-link"><flux:icon.arrow-left class="size-4" /> Back to order</a>
             <h1 class="designer-page-title mt-3">Report a problem</h1>
-            <p class="designer-page-copy">{{ $designerOrder->designer_brand_name }} · {{ $designerOrder->reference }}. Report by {{ $designerOrder->report_window_ends_at->format('D, j M Y, g:i A') }}.</p>
+            <p class="designer-page-copy">{{ $designerOrder->designer_brand_name }} · {{ $designerOrder->reference }}. Report by {{ ($isLateReport ? $designerOrder->hiddenFaultDeadline() : $designerOrder->report_window_ends_at)->format('D, j M Y, g:i A') }}.</p>
         </header>
+
+        @if ($isLateReport)<div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">The usual time to report has ended, so you can now only report a faulty or badly made item, such as a seam that split or dye that ran. Add clear photos. Our team checks every late report.</div>@endif
 
         @if (session('status'))<div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">{{ session('status') }}</div>@endif
         @if ($errors->any())<div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{{ $errors->first() }}</div>@endif
