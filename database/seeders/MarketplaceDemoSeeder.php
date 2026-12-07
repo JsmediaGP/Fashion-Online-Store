@@ -24,14 +24,13 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
-class MarketplaceDemoSeeder extends Seeder
+class MarketplaceDemoSeeder extends DemoSeeder
 {
     use WithoutModelEvents;
 

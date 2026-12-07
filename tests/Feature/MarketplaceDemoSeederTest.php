@@ -14,6 +14,7 @@ use Database\Seeders\MarketplaceDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Tests\TestCase;
 
 class MarketplaceDemoSeederTest extends TestCase
@@ -67,5 +68,23 @@ class MarketplaceDemoSeederTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('50 products');
+    }
+
+    public function test_demo_data_refuses_to_load_on_the_live_site(): void
+    {
+        $this->app->detectEnvironment(fn (): string => 'production');
+
+        $this->assertThrows(
+            fn () => $this->artisan('db:seed', ['--force' => true])->run(),
+            RuntimeException::class,
+            'Demo data cannot be loaded on the live site',
+        );
+        $this->assertThrows(
+            fn () => $this->artisan('db:seed', ['--class' => MarketplaceDemoSeeder::class, '--force' => true])->run(),
+            RuntimeException::class,
+        );
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('products', 0);
     }
 }

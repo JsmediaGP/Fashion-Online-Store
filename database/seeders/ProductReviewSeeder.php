@@ -4,9 +4,8 @@ namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
 use App\Models\OrderItem;
-use Illuminate\Database\Seeder;
 
-class ProductReviewSeeder extends Seeder
+class ProductReviewSeeder extends DemoSeeder
 {
     /**
      * Run the database seeds.

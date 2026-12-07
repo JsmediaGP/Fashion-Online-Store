@@ -3,9 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\DeliveryQuote;
-use Illuminate\Database\Seeder;
 
-class DeliveryQuoteSeeder extends Seeder
+class DeliveryQuoteSeeder extends DemoSeeder
 {
     /**
      * Run the database seeds.

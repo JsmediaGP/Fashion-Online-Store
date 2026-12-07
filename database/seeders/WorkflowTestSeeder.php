@@ -43,7 +43,6 @@ use App\Services\PlatformFee;
 use App\Services\ReportWindowService;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -52,7 +51,7 @@ use Illuminate\Support\Facades\Notification;
  * Accounts and orders placed at the exact point where each workflow can be tested.
  * Requires the accounts and products created by MarketplaceDemoSeeder.
  */
-class WorkflowTestSeeder extends Seeder
+class WorkflowTestSeeder extends DemoSeeder
 {
     use WithoutModelEvents;
 

@@ -5,9 +5,8 @@ namespace Database\Seeders;
 use App\Enums\OrderStatus;
 use App\Models\DesignerOrder;
 use App\Models\OrderFulfilment;
-use Illuminate\Database\Seeder;
 
-class OrderFulfilmentSeeder extends Seeder
+class OrderFulfilmentSeeder extends DemoSeeder
 {
     /**
      * Run the database seeds.
