@@ -537,6 +537,8 @@ class MarketplaceDemoSeeder extends Seeder
             'products/demo/model-lagos.jpg' => public_path('images/editorial/model-lagos.jpg'),
             'products/demo/designers-studio.jpg' => public_path('images/editorial/designers-studio.jpg'),
             'products/demo/hero-abuja.jpg' => public_path('images/editorial/hero-abuja.jpg'),
+            'designer-profiles/demo/logo.jpg' => public_path('images/editorial/model-lagos.jpg'),
+            'designer-profiles/demo/cover.jpg' => public_path('images/editorial/designers-studio.jpg'),
         ];
 
         foreach ($sources as $target => $source) {

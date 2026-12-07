@@ -60,6 +60,10 @@ class MarketplaceDemoSeederTest extends TestCase
         Storage::disk('public')->assertExists('products/demo-seed/designer-01/product-01/image-01.jpg');
         Storage::disk('local')->assertExists('fulfilment-proofs/demo/dispatch-proof.jpg');
 
+        foreach ($designerProfiles as $designerProfile) {
+            Storage::disk('public')->assertExists([$designerProfile->logo_path, $designerProfile->cover_image_path]);
+        }
+
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('50 products');
