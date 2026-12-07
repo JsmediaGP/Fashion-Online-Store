@@ -27,7 +27,7 @@
                 class="absolute inset-0"
                 aria-label="View {{ $product->name }}"
             >
-                <img src="{{ asset('storage/'.$image->path) }}" alt="{{ $image->alt_text ?: $product->name }}" class="size-full object-cover transition duration-500 group-hover:scale-[1.035]" />
+                <img src="{{ asset('storage/'.$image->path) }}" alt="{{ $image->alt_text ?: $product->name }}" loading="lazy" decoding="async" class="size-full object-cover transition duration-500 group-hover:scale-[1.035]" />
             </a>
         @empty
             <a href="{{ route('products.show', $product) }}" class="absolute inset-0 flex items-center justify-center text-black/25" aria-label="View {{ $product->name }}">

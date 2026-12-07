@@ -51,13 +51,17 @@ use App\Http\Controllers\PaystackWebhookController;
 use App\Http\Controllers\PolicyPageController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReviewController;
+use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\ShopController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Middleware\EnsureUserCanReviewDesignerApplications;
 use App\Http\Middleware\EnsureUserIsDesigner;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShopController::class)->name('home');
+Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('robots.txt', RobotsController::class)->name('robots');
 Route::get('shop', ShopController::class)->name('shop');
 Route::get('designers/{designerProfile:slug}', [DesignerStorefrontController::class, 'show'])->name('designers.show');
 Route::get('products/{product:slug}', [ProductController::class, 'show'])->name('products.show');

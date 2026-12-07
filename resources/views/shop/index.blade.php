@@ -1,4 +1,10 @@
-<x-layouts::marketplace title="Shop Nigerian fashion">
+<x-layouts::marketplace
+    :title="$seo['title']"
+    :description="$seo['description']"
+    :canonical="$seo['canonical']"
+    :indexable="$seo['indexable']"
+    :structured-data="$seo['structured_data']"
+>
     <section class="border-b border-asonex-gold/25 bg-linear-to-br from-asonex-emerald via-[#0F5A43] to-asonex-charcoal text-white">
         <div class="mx-auto grid max-w-7xl gap-7 px-5 py-9 sm:px-8 md:grid-cols-[1fr_auto] md:items-center lg:py-12">
             <div>

@@ -1,4 +1,11 @@
-<x-layouts::marketplace :title="$designerProfile->brand_name">
+<x-layouts::marketplace
+    :title="$designerProfile->brand_name.' - Nigerian fashion designer'.($designerProfile->city ? ' in '.$designerProfile->city : '')"
+    :description="$designerProfile->bio ?: 'Shop ready-to-wear and made-to-order pieces from '.$designerProfile->brand_name.' on Asonex.'"
+    :image="($designerProfile->cover_image_path ?? $designerProfile->logo_path) ? asset('storage/'.($designerProfile->cover_image_path ?? $designerProfile->logo_path)) : null"
+    type="profile"
+    :canonical="route('designers.show', $designerProfile)"
+    :structured-data="app(\App\Services\StructuredData::class)->designer($designerProfile)"
+>
             <div class="relative h-[20rem] overflow-hidden bg-asonex-charcoal sm:h-[28rem]">
                 @if ($designerProfile->cover_image_path)
                     <img src="{{ asset('storage/'.$designerProfile->cover_image_path) }}" alt="{{ $designerProfile->brand_name }} cover" class="size-full object-cover" />

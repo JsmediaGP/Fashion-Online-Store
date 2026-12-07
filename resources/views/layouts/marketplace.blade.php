@@ -1,8 +1,45 @@
+@props([
+    'title' => 'Shop Nigerian fashion',
+    'description' => 'Shop ready-to-wear and made-to-order pieces from independent Nigerian fashion designers.',
+    'image' => null,
+    'type' => 'website',
+    'canonical' => null,
+    'indexable' => null,
+    'structuredData' => [],
+])
+
+@php
+    $indexable ??= request()->routeIs('home', 'shop', 'products.show', 'designers.show', 'policies.*', 'contact.create');
+    $canonical ??= url()->current();
+    $shareTitle = $title === config('app.name') ? $title : $title.' - '.config('app.name');
+    $description = Str::limit(Str::squish($description), 160);
+    $image ??= asset('images/brand/share.jpg');
+@endphp
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        @include('partials.head', ['title' => $title ?? 'Shop Nigerian fashion'])
-        <meta name="description" content="Shop ready-to-wear and made-to-order pieces from independent Nigerian fashion designers." />
+        @include('partials.head', ['title' => $title, 'indexable' => $indexable])
+        <meta name="description" content="{{ $description }}" />
+        @if ($indexable)
+            <link rel="canonical" href="{{ $canonical }}" />
+        @endif
+        <meta property="og:site_name" content="{{ config('app.name') }}" />
+        <meta property="og:locale" content="en_NG" />
+        <meta property="og:type" content="{{ $type }}" />
+        <meta property="og:title" content="{{ $shareTitle }}" />
+        <meta property="og:description" content="{{ $description }}" />
+        <meta property="og:url" content="{{ $canonical }}" />
+        <meta property="og:image" content="{{ $image }}" />
+        <meta name="twitter:card" content="summary_large_image" />
+        @if (config('marketplace.x_handle'))
+            <meta name="twitter:site" content="{{ config('marketplace.x_handle') }}" />
+        @endif
+        @if ($indexable)
+            @foreach ($structuredData as $item)
+                <script type="application/ld+json">{!! json_encode($item, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+            @endforeach
+        @endif
     </head>
     <body class="asonex-light min-h-screen bg-asonex-ivory text-asonex-charcoal antialiased">
         <div class="border-b border-asonex-gold/25 bg-white">

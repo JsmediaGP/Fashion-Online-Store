@@ -144,6 +144,25 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Search Engines and Link Previews
+    |--------------------------------------------------------------------------
+    |
+    | The public social profiles listed for Asonex in Google results, as a
+    | comma-separated list of full links, and the X handle shown on link
+    | previews. Search engines are only allowed in when the app runs in
+    | production, so test and demo copies of the site stay out of results.
+    |
+    */
+
+    'social_profiles' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+        'MARKETPLACE_SOCIAL_PROFILES',
+        'https://www.instagram.com/asonexng,https://x.com/asonexng',
+    ))))),
+
+    'x_handle' => env('MARKETPLACE_X_HANDLE', '@asonexng'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Custom Order Monitoring
     |--------------------------------------------------------------------------
     |

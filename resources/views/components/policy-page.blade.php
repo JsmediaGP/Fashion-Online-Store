@@ -2,7 +2,7 @@
 
 @php($business = config('marketplace.business'))
 
-<x-layouts::marketplace :title="$title">
+<x-layouts::marketplace :title="$title" :description="$intro">
     <div class="mx-auto w-full max-w-5xl px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
         <header class="designer-page-header">
             <p class="designer-eyebrow">Asonex Nigeria</p>

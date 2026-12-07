@@ -1,4 +1,11 @@
-<x-layouts::marketplace :title="$product->name">
+<x-layouts::marketplace
+    :title="$product->name.' by '.$product->designerProfile->brand_name"
+    :description="$product->formattedPriceRange().'. '.$product->description"
+    :image="$product->images->isNotEmpty() ? asset('storage/'.$product->images->first()->path) : null"
+    type="product"
+    :canonical="route('products.show', $product)"
+    :structured-data="app(\App\Services\StructuredData::class)->product($product)"
+>
         <div class="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-14">
             <div class="mb-7 text-sm text-black/60"><a href="{{ route('designers.show', $product->designerProfile) }}" class="font-semibold text-asonex-emerald">{{ $product->designerProfile->brand_name }}</a> / {{ $product->category->name }}</div>
             <div class="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14">

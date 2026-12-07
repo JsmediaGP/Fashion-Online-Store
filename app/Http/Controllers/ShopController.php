@@ -7,8 +7,10 @@ use App\Enums\ProductType;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Services\StructuredData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -72,7 +74,38 @@ class ShopController extends Controller
                 ->get()
             : collect();
 
-        return view('shop.index', compact('products', 'categories', 'sizes', 'colours', 'filters', 'featured'));
+        $seo = $this->seo($filters, $categories, $products->currentPage());
+
+        return view('shop.index', compact('products', 'categories', 'sizes', 'colours', 'filters', 'featured', 'seo'));
+    }
+
+    /**
+     * Category pages are offered to search engines; searches and other filtered views are not, so Google
+     * does not list thousands of near-identical pages.
+     *
+     * @param  array{q: string, category: string, type: string, size: string, color: string, min_price: ?int, max_price: ?int, in_stock: bool, sort: string}  $filters
+     * @param  Collection<int, Category>  $categories
+     * @return array{title: string, description: string, canonical: string, indexable: bool, structured_data: list<array<string, mixed>>}
+     */
+    private function seo(array $filters, Collection $categories, int $page): array
+    {
+        $category = $categories->firstWhere('slug', $filters['category']);
+        $isNarrowed = $filters['q'] !== '' || $filters['type'] !== '' || $filters['size'] !== '' || $filters['color'] !== ''
+            || $filters['min_price'] !== null || $filters['max_price'] !== null || $filters['in_stock'];
+        $isHome = $category === null && $page === 1;
+
+        return [
+            'title' => $category ? "{$category->name} from Nigerian designers" : 'Shop Nigerian fashion',
+            'description' => $category?->description ?: ($category
+                ? "Shop {$category->name} made by independent Nigerian fashion designers. Ready-to-wear and made-to-order, paid safely through Asonex."
+                : 'Shop ready-to-wear and made-to-order pieces from independent Nigerian fashion designers.'),
+            'canonical' => $isHome ? route('home') : route('shop', array_filter([
+                'category' => $category?->slug,
+                'page' => $page > 1 ? $page : null,
+            ])),
+            'indexable' => ! $isNarrowed && ($filters['category'] === '' || $category !== null),
+            'structured_data' => $isHome ? [app(StructuredData::class)->organization()] : [],
+        ];
     }
 
     /** @return array{q: string, category: string, type: string, size: string, color: string, min_price: ?int, max_price: ?int, in_stock: bool, sort: string} */
