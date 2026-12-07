@@ -14,6 +14,7 @@ use App\Models\DesignerProfile;
 use App\Models\Order;
 use App\Models\OrderIssue;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -41,7 +42,7 @@ class AccountDeletionTest extends TestCase
         return [
             'waiting for payment' => [['status' => OrderStatus::AwaitingPayment]],
             'being made' => [['status' => OrderStatus::Processing]],
-            'still inside the report period' => [['status' => OrderStatus::Delivered, 'report_window_ends_at' => '2099-01-01']],
+            'still inside the report period' => [['status' => OrderStatus::Delivered, 'report_window_ends_at' => CarbonImmutable::now()->addWeek()]],
         ];
     }
 
