@@ -27,8 +27,9 @@
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2"><h2 class="designer-section-title !text-lg">{{ $designerOrder->designer_brand_name }}</h2><span class="rounded-full bg-asonex-emerald/10 px-2.5 py-1 text-[0.65rem] font-bold text-asonex-emerald">{{ $designerOrder->items->count() }} {{ Str::plural('item', $designerOrder->items->count()) }}</span></div>
                             <p class="mt-1 text-xs break-words text-black/60">{{ $designerOrder->reference }} · {{ $designerOrder->fulfilment_method->label() }}</p>
+                            <p class="mt-1.5 text-sm font-semibold text-asonex-wine sm:hidden">{{ $designerOrder->status->label() }}</p>
                         </div>
-                        <div class="flex max-w-[45%] shrink-0 items-center gap-3 text-right sm:max-w-none"><p class="text-sm font-semibold text-asonex-wine">{{ $designerOrder->status->label() }}</p><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/5 transition group-open:rotate-180"><flux:icon.chevron-down class="size-4" /></span></div>
+                        <div class="flex shrink-0 items-center gap-3 text-right"><p class="hidden text-sm font-semibold text-asonex-wine sm:block">{{ $designerOrder->status->label() }}</p><span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-black/5 transition group-open:rotate-180"><flux:icon.chevron-down class="size-4" /></span></div>
                     </summary>
                     <div class="divide-y divide-asonex-gold/15">
                         @foreach ($designerOrder->items as $item)
@@ -51,7 +52,7 @@
                                                 @csrf
                                                 <input type="hidden" name="review_item_id" value="{{ $item->id }}" />
                                                 <fieldset><legend class="sr-only">Product rating</legend><div class="flex flex-wrap gap-2">@foreach(range(5, 1) as $rating)<label class="cursor-pointer"><input type="radio" name="product_rating" value="{{ $rating }}" class="peer sr-only" @checked((int) old('review_item_id') === $item->id && (int) old('product_rating') === $rating) required><span class="inline-flex rounded-lg border border-black/15 bg-white px-3 py-2 text-sm font-bold peer-checked:border-asonex-emerald peer-checked:bg-asonex-emerald peer-checked:text-white">{{ $rating }} ★</span></label>@endforeach</div></fieldset>
-                                                <div><label for="product_review_comment_{{ $item->id }}" class="sr-only">Product review</label><textarea id="product_review_comment_{{ $item->id }}" name="comment" rows="2" maxlength="1000" placeholder="Share what you liked about this product (optional)" class="designer-input">{{ (int) old('review_item_id') === $item->id ? old('comment') : '' }}</textarea></div>
+                                                <div><label for="product_review_comment_{{ $item->id }}" class="sr-only">Product review</label><textarea id="product_review_comment_{{ $item->id }}" name="comment" rows="3" maxlength="1000" placeholder="Share what you liked about this product (optional)" class="designer-input">{{ (int) old('review_item_id') === $item->id ? old('comment') : '' }}</textarea></div>
                                                 <button type="submit" class="designer-button">Publish product rating</button>
                                             </form>
                                         @endif

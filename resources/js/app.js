@@ -7,7 +7,30 @@ const updateScrollFade = (element) => {
     element.classList.toggle('asonex-scroll-fade-start', element.scrollLeft > 4);
 };
 
+/**
+ * Scrolls a tab row so its current tab sits in the middle, so it is never hidden or cut off at the edge.
+ */
+const revealActiveTab = (element) => {
+    const active = element.querySelector('[aria-current="page"], [aria-current="true"], [aria-pressed="true"], .designer-filter-pill-active');
+
+    if (!active || element.scrollWidth <= element.clientWidth) {
+        return;
+    }
+
+    const row = element.getBoundingClientRect();
+    const tab = active.getBoundingClientRect();
+    element.scrollLeft += (tab.left + tab.width / 2) - (row.left + row.width / 2);
+};
+
 const updateAllScrollFades = () => document.querySelectorAll('[data-scroll-fade]').forEach(updateScrollFade);
+
+const revealAllActiveTabs = () => document.querySelectorAll('[data-scroll-fade]').forEach((element) => {
+    revealActiveTab(element);
+    updateScrollFade(element);
+});
+
+document.addEventListener('DOMContentLoaded', revealAllActiveTabs);
+document.addEventListener('livewire:navigated', revealAllActiveTabs);
 
 document.addEventListener('scroll', (event) => {
     if (event.target instanceof Element && event.target.matches('[data-scroll-fade]')) {

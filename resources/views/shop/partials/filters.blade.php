@@ -34,8 +34,8 @@
 
     <label class="flex min-h-10 items-center gap-3 text-sm font-medium"><input type="checkbox" name="in_stock" value="1" @checked($filters['in_stock']) class="rounded accent-asonex-emerald text-asonex-emerald focus:ring-asonex-emerald" /> Show available products only</label>
 
-    <div class="grid grid-cols-2 gap-3">
-        <button type="submit" class="designer-button">Apply filters</button>
-        <a href="{{ route('home') }}" class="designer-button-outline">Clear</a>
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+        <button type="submit" class="designer-button whitespace-nowrap px-4">Apply filters</button>
+        <a href="{{ route('home') }}" class="designer-button-outline px-4">Clear</a>
     </div>
 </form>

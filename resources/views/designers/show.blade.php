@@ -23,8 +23,8 @@
             </div>
 
             @if (session('status'))<div class="mx-auto max-w-7xl px-5 pt-6 sm:px-8"><div role="status" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{{ session('status') }}</div></div>@endif
-            <div class="mx-auto grid max-w-7xl gap-12 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:py-16">
-                <div>
+            <div class="mx-auto grid max-w-7xl gap-10 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-14 lg:py-16">
+                <div class="order-1 lg:col-start-1 lg:row-start-1">
                     <p class="designer-eyebrow !text-asonex-wine">About the brand</p>
                     <p class="mt-5 max-w-3xl font-display text-xl leading-relaxed text-asonex-charcoal sm:text-3xl">{{ $designerProfile->bio }}</p>
 
@@ -33,8 +33,10 @@
                             <span class="rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium">{{ $category }}</span>
                         @endforeach
                     </div>
+                </div>
 
-                    <section class="mt-14 border-t border-asonex-gold/20 pt-10">
+                <div class="order-3 lg:col-start-1 lg:row-start-2">
+                    <section class="border-t border-asonex-gold/20 pt-10">
                         <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
                             <div><p class="designer-eyebrow !text-asonex-wine">Collection</p><h2 class="mt-2 font-display text-3xl font-semibold">Ready-to-wear pieces</h2></div>
                             <span class="text-sm text-black/60">{{ $designerProfile->products->count() }} approved {{ Str::plural('piece', $designerProfile->products->count()) }}</span>
@@ -64,7 +66,7 @@
                     </section>
                 </div>
 
-                <aside class="h-fit designer-panel p-6 lg:sticky lg:top-36">
+                <aside class="order-2 h-fit designer-panel p-6 lg:sticky lg:top-36 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
                     <h2 class="font-display text-2xl font-semibold">Work with this designer</h2>
                     <div class="mt-6 space-y-4 text-sm">
                         @if ($designerProfile->offers_ready_to_wear)<div class="flex justify-between gap-4"><span class="text-black/60">Ready-to-wear</span><span class="font-semibold">{{ $designerProfile->is_accepting_orders ? 'Available' : 'Paused' }}</span></div>@endif
